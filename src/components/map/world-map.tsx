@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { UserBar } from "@/components/brand/user-bar";
-import type { FuzzyVariant } from "@/components/game/fuzzy";
-import { useWallet } from "@/components/shop/use-wallet";
+import { useEquippedLook } from "@/avatar/use-equipped-look";
 import { ISLAND_COUNT, islandStatus, tallLayout, type IslandStatus } from "@/components/scene3d/archipelago-layout";
 import type { ArchApi } from "@/components/scene3d/archipelago";
 import { PLAYABLE_LEVELS } from "@/engine/levels";
@@ -42,7 +41,7 @@ function Archipelago() {
   const t = useT();
   const router = useRouter();
   const state = useMapState();
-  const { wallet } = useWallet();
+  const look = useEquippedLook();
   const boxRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
@@ -78,9 +77,7 @@ function Archipelago() {
     return () => ro.disconnect();
   }, []);
 
-  const variant = (wallet?.avatar.variant as FuzzyVariant | undefined) ?? "cyan";
-  const outfit = { hat: wallet?.avatar.hat, glasses: wallet?.avatar.glasses, neck: wallet?.avatar.neck };
-  const outfitKey = JSON.stringify(outfit);
+  const lookRef = useRef(look);
   const picked = useRef<(i: number) => void>(() => {});
   const hovered = useRef<(i: number | null) => void>(() => {});
 
@@ -95,7 +92,7 @@ function Archipelago() {
         const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         made = createArchipelago(
           hostRef.current,
-          { variant, outfit },
+          { look: lookRef.current },
           { calm, tall, onFail: () => setGl(false), onPick: (i) => picked.current(i), onHover: (i) => hovered.current(i), onArrive: () => sfx("win") },
         );
         setApi(made);
@@ -110,7 +107,13 @@ function Archipelago() {
       setApi(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gl, tall, variant, outfitKey]);
+  }, [gl, tall]);
+
+  // Equipar algo en la tienda cambia el personaje del mapa sin rehacer la escena
+  useEffect(() => {
+    lookRef.current = look;
+    api?.setLook(look);
+  }, [api, look]);
 
   // Estados reales (progreso) → escena; y el viaje del robot cuando se abre un mundo nuevo
   const traveled = useRef(false);

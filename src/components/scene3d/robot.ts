@@ -40,7 +40,7 @@ export function roundBox(w: number, h: number, d: number, r: number, bevel: numb
 const std = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.05, ...extra });
 const glowMat = (color: string) => new THREE.MeshBasicMaterial({ color });
 
-function hatOf(id: string, mats: THREE.Material[], geos: THREE.BufferGeometry[]): THREE.Group | null {
+export function hatOf(id: string, mats: THREE.Material[], geos: THREE.BufferGeometry[]): THREE.Group | null {
   const g = new THREE.Group();
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0, rx = 0, rz = 0) => {
     geos.push(geo);
@@ -116,7 +116,7 @@ function hatOf(id: string, mats: THREE.Material[], geos: THREE.BufferGeometry[])
   return g;
 }
 
-function glassesOf(id: string, mats: THREE.Material[], geos: THREE.BufferGeometry[]): THREE.Group | null {
+export function glassesOf(id: string, mats: THREE.Material[], geos: THREE.BufferGeometry[]): THREE.Group | null {
   const g = new THREE.Group();
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z = 0, rz = 0) => {
     geos.push(geo);
@@ -174,7 +174,7 @@ function glassesOf(id: string, mats: THREE.Material[], geos: THREE.BufferGeometr
   return g;
 }
 
-function neckOf(id: string, mats: THREE.Material[], geos: THREE.BufferGeometry[]): { front: THREE.Group; back: THREE.Group } {
+export function neckOf(id: string, mats: THREE.Material[], geos: THREE.BufferGeometry[]): { front: THREE.Group; back: THREE.Group } {
   const front = new THREE.Group();
   const back = new THREE.Group();
   const add = (to: THREE.Group, geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => {

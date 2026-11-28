@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import type { FuzzyVariant, Outfit } from "@/components/game/fuzzy";
+import type { Look } from "@/avatar/look";
+import { createFuzzy3D, type Fuzzy3D } from "@/components/avatar3d/fuzzy3d";
 import { biomeFor, type Biome } from "./biomes";
 import {
   ISLAND_COUNT,
@@ -13,12 +14,14 @@ import {
   type SegState,
 } from "./archipelago-layout";
 import { col, mix, paint, prep, put, merge, still, slab } from "./geo";
-import { createRobot, type Mood } from "./robot";
+type Mood = "idle" | "happy" | "bump";
 import { buildWorld, starGeometry, type Quality, type World } from "./world";
 
 export type ArchApi = {
   /** Estado de cada isla y mundo actual (número de nivel, 1–10) según el progreso real. */
   setStates: (states: IslandStatus[], current: number | null) => void;
+  /** Cambia el aspecto del personaje (lo que el estudiante tiene equipado) sin rehacer el mapa. */
+  setLook: (look: Look) => void;
   /** Etiquetas HTML (una por isla) que siguen a su isla en pantalla. */
   setLabels: (els: (HTMLElement | null)[] | null) => void;
   setBubble: (el: HTMLElement | null) => void;
@@ -112,7 +115,7 @@ type Isl = {
  * Archipiélago de diez mundos flotantes. Cada isla es la del bioma de su mundo (la misma tubería 3D de los retos) y se une
  * a la siguiente con piedras flotantes. No decide nada: dibuja los estados que le pasa la pantalla (progreso real).
  */
-export function createArchipelago(host: HTMLElement, init: { variant: FuzzyVariant; outfit?: Outfit }, opts: Opts): ArchApi {
+export function createArchipelago(host: HTMLElement, init: { look: Look }, opts: Opts): ArchApi {
   const coarse = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 720;
   const weak = coarse || (navigator.hardwareConcurrency ?? 8) <= 4;
   const quality: Quality = { shadows: true, shadowSize: weak ? 1024 : 2048, particles: 0, lowPower: weak, lite: true };
@@ -671,17 +674,57 @@ export function createArchipelago(host: HTMLElement, init: { variant: FuzzyVaria
   const queue: { at: number; fn: () => void }[] = [];
 
   // ── Robot guía ────────────────────────────────────────────────────────────────────────────────
-  const robot = createRobot(init.variant, init.outfit);
-  const ROBOT_S = opts.tall ? 1.35 : 1.75;
+  // El personaje sale de la fuente única (Look): el mismo Fuzzy 3D de la tienda, con su traje, mochila y mascota.
+  const robotRoot = new THREE.Group();
+  const robotInner = new THREE.Group();
+  robotRoot.add(robotInner);
+  let av: Fuzzy3D | null = null;
+  let petG: THREE.Group | null = null;
+  let gone = false;
+  let lookToken = 0;
+  const robot = {
+    root: robotRoot,
+    inner: robotInner,
+    setMood: (m: Mood) => av?.setMood(m),
+    pose: (a: number, b: boolean) => av?.pose(a, b),
+    armsPose: (l: number, r: number) => av?.armsPose(l, r),
+    dispose: () => {
+      av?.dispose();
+      if (petG) scene.remove(petG);
+    },
+  };
+  const ROBOT_S = opts.tall ? 1.15 : 1.45;
   robot.root.scale.setScalar(ROBOT_S);
   robot.root.visible = false;
   scene.add(robot.root);
+  const petPos = new THREE.Vector3();
+  async function applyLook(look: Look) {
+    const my = ++lookToken;
+    const next = await createFuzzy3D(look);
+    if (gone || my !== lookToken) {
+      next.dispose();
+      return;
+    }
+    if (av) {
+      robotInner.remove(av.root);
+      if (petG) scene.remove(petG);
+      av.dispose();
+    }
+    av = next;
+    robotInner.add(next.root);
+    petG = next.pet;
+    if (petG) {
+      petG.scale.setScalar(ROBOT_S * 1.4);
+      petPos.copy(robotRoot.position).add(new THREE.Vector3(0.5 * ROBOT_S, 0, 0.3 * ROBOT_S));
+      scene.add(petG);
+    }
+    next.setMood(mood);
+  }
   const robotGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: "#8ff3c8", transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
   robotGlow.scale.set(1.5, 1.5, 1);
   robotGlow.visible = false;
   scene.add(robotGlow);
   let mood: Mood = "idle";
-  robot.setMood("idle");
   let robotIsl = -1;
   const rPos = new THREE.Vector3();
   let wps: THREE.Vector3[] = [];
@@ -969,6 +1012,15 @@ export function createArchipelago(host: HTMLElement, init: { variant: FuzzyVaria
     const jump = cheering ? Math.abs(Math.sin((t - cheerStart) * 7)) * 0.4 * ROBOT_S : 0;
     const bob = calm || wps.length ? 0 : Math.sin(t * 2.2) * 0.012;
     robot.root.position.set(rPos.x, rPos.y + hop + jump + bob, rPos.z);
+    av?.update(t, dt, calm);
+    if (petG) {
+      const side = new THREE.Vector3(Math.cos(yawCur), 0, -Math.sin(yawCur)).multiplyScalar(0.62 * ROBOT_S);
+      const want = new THREE.Vector3(rPos.x + side.x + 0.1 * ROBOT_S, rPos.y, rPos.z + side.z + 0.3 * ROBOT_S);
+      petPos.lerp(want, Math.min(1, dt * (wps.length ? 6 : 3)));
+      petG.position.set(petPos.x, petPos.y + (cheering ? Math.abs(Math.sin((t - cheerStart) * 8 + 1)) * 0.25 * ROBOT_S : 0), petPos.z);
+      petG.rotation.y = Math.atan2(rPos.x - petPos.x, rPos.z - petPos.z);
+      petG.visible = robot.root.visible;
+    }
     robotGlow.position.set(rPos.x, rPos.y + 0.03, rPos.z);
     (robotGlow.material as THREE.SpriteMaterial).opacity = (wps.length ? 0.25 : 0.5) + (calm ? 0 : Math.sin(t * 2) * 0.08);
     yawCur += (yawGoal - yawCur) * Math.min(1, dt * 9);
@@ -1006,6 +1058,7 @@ export function createArchipelago(host: HTMLElement, init: { variant: FuzzyVaria
     renderer.render(scene, camera);
   }
   raf = requestAnimationFrame(frame);
+  void applyLook(init.look);
 
   const io = new IntersectionObserver((en) => {
     running = en[0]?.isIntersecting ?? true;
@@ -1022,6 +1075,9 @@ export function createArchipelago(host: HTMLElement, init: { variant: FuzzyVaria
   canvas.addEventListener("webglcontextlost", onLost);
 
   return {
+    setLook(look) {
+      void applyLook(look);
+    },
     setStates(s, cur) {
       states = s;
       current = cur;
@@ -1083,6 +1139,7 @@ export function createArchipelago(host: HTMLElement, init: { variant: FuzzyVaria
       });
     },
     dispose() {
+      gone = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();

@@ -1,8 +1,9 @@
 import * as THREE from "three";
-import { PALETTE, type FuzzyVariant } from "@/components/game/fuzzy";
+import type { Look, SuitId } from "@/avatar/look";
+import { PALETTE } from "@/components/game/fuzzy";
 import { loadModel } from "@/components/scene3d/assets3d";
 import { crease, mix, paint } from "@/components/scene3d/geo";
-import { roundBox } from "@/components/scene3d/robot";
+import { glassesOf, hatOf, neckOf, roundBox } from "@/components/scene3d/robot";
 import { starGeometry } from "@/components/scene3d/world";
 
 /**
@@ -10,16 +11,18 @@ import { starGeometry } from "@/components/scene3d/world";
  * Un «look» describe qué lleva puesto; los trajes completos cambian la silueta, no solo el color.
  */
 export type Expression = "idle" | "happy" | "wink" | "wow" | "love" | "bump" | "sleepy";
-export type SuitId = "astro" | "ninja";
-export type PackId = "explorer";
-export type GearId = "headphones";
-export type PetId = "p_frog" | "p_panda" | "p_bee";
-export type Look = { variant: FuzzyVariant; suit?: SuitId | null; pack?: PackId | null; gear?: GearId | null; pet?: PetId | null };
+export type { Look, SuitId, PackId, GearId, PetId } from "@/avatar/look";
 
 export type Fuzzy3D = {
   root: THREE.Group;
   /** Compañero (si lleva) para colocarlo junto al personaje. */
   pet: THREE.Group | null;
+  /** Para que las escenas lo muevan como al robot de siempre (salto, aplastamiento). */
+  inner: THREE.Group;
+  setMood: (m: "idle" | "happy" | "bump") => void;
+  /** Brazos arriba (0–1) y parpadeo forzado desde fuera. */
+  pose: (armsUp: number, blink: boolean) => void;
+  armsPose: (left: number, right: number) => void;
   setExpression: (e: Expression) => void;
   /** Aura de conjunto completo. */
   setAura: (on: boolean) => void;
@@ -419,6 +422,33 @@ export async function createFuzzy3D(look: Look): Promise<Fuzzy3D> {
     }
   }
 
+  // ── Artículos de la tienda actual (sombrero, gafas, accesorio): mismo aspecto que el Fuzzy de siempre, a la escala del nuevo ─
+  const legacyHatOk = look.suit !== "astro";
+  if (look.hat && legacyHatOk) {
+    const h = hatOf(look.hat, kit.mats, kit.geos);
+    if (h) {
+      h.position.set(0, 0.84, 0);
+      h.scale.setScalar(1.12);
+      inner.add(h);
+    }
+  }
+  if (look.glasses && look.suit !== "ninja") {
+    const gl = glassesOf(look.glasses, kit.mats, kit.geos);
+    if (gl) {
+      gl.position.set(0, 0.52, faceZ + 0.075);
+      gl.scale.setScalar(1.12);
+      inner.add(gl);
+    }
+  }
+  if (look.neck) {
+    const n = neckOf(look.neck, kit.mats, kit.geos);
+    n.front.position.set(0, 0.25, 0);
+    n.back.position.set(0, 0.44, -0.04);
+    n.front.scale.setScalar(1.1);
+    n.back.scale.setScalar(1.1);
+    inner.add(n.front, n.back);
+  }
+
   // ── Aura de conjunto ─────────────────────────────────────────────────────────────────────
   const auraG = new THREE.Group();
   const auraTex = (() => {
@@ -479,12 +509,34 @@ export async function createFuzzy3D(look: Look): Promise<Fuzzy3D> {
     }
   }
 
+  const armUp = [0, 0];
+  let forceBlink = false;
+  let moodBump = false;
   let blinkT = 2.2;
   let aura = false;
   paintFace();
   return {
     root,
     pet,
+    inner,
+    setMood(m) {
+      moodBump = m === "bump";
+      if (m === "bump") expr = "bump";
+      else if (m === "happy") expr = "happy";
+      else expr = "idle";
+      faceDirty = true;
+    },
+    armsPose(l, r) {
+      armUp[0] = l;
+      armUp[1] = r;
+    },
+    pose(up, blink) {
+      armUp[0] = armUp[1] = up;
+      if (forceBlink !== blink) {
+        forceBlink = blink;
+        faceDirty = true;
+      }
+    },
     setExpression(e) {
       if (e !== expr) {
         expr = e;
@@ -501,15 +553,18 @@ export async function createFuzzy3D(look: Look): Promise<Fuzzy3D> {
       inner.scale.set(1 - Math.sin(t * 2) * 0.006 * k, 1 + Math.sin(t * 2) * 0.012 * k, 1 - Math.sin(t * 2) * 0.006 * k);
       inner.rotation.z = Math.sin(t * 0.9) * 0.025 * k;
       inner.rotation.y = Math.sin(t * 0.6) * 0.06 * k;
-      arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * (0.22 + Math.sin(t * 2 + i) * 0.04 * k)));
+      arms.forEach((a, i) => {
+        a.rotation.z = (i ? 1 : -1) * (0.22 + armUp[i] * 2.3 + Math.sin(t * 2 + i) * 0.04 * k * (1 - armUp[i]));
+        a.position.y = 0.45 + armUp[i] * 0.12;
+      });
       bulb.scale.setScalar(1 + Math.sin(t * 4) * 0.2 * k);
       legs.forEach((l, i) => (l.position.y = 0.17 + (expr === "happy" ? Math.max(0, Math.sin(t * 8 + i * Math.PI)) * 0.02 : 0)));
       flutter.forEach((f) => (f.g.rotation.x = Math.sin(t * 5 + f.ph) * f.amp * k + 0.25));
       if (helmet) (helmet.material as THREE.MeshPhysicalMaterial).opacity = 0.2 + Math.sin(t * 1.5) * 0.02 * k;
       // parpadeo
       blinkT -= dt;
-      let nb = 0;
-      if (blinkT < 0) {
+      let nb = forceBlink ? 1 : 0;
+      if (!forceBlink && blinkT < 0) {
         const ph = -blinkT / 0.18;
         nb = ph >= 1 ? 0 : 1 - Math.abs(ph * 2 - 1);
         if (ph >= 1) blinkT = 2 + ((t * 7919) % 2.4);
@@ -538,6 +593,7 @@ export async function createFuzzy3D(look: Look): Promise<Fuzzy3D> {
       kit.dispose();
       petMats.forEach((m) => m.dispose());
       void crease;
+      void moodBump;
     },
   };
 }
