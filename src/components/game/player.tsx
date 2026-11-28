@@ -79,6 +79,19 @@ export function Player({ level, total }: Props) {
   const snapshots = result?.snapshots ?? initial;
   const finished = result !== null && !playing && index >= snapshots.length - 1;
 
+  // El premio aparece cuando el robot ya pisó la meta y celebró (no antes), y no tapa la pista: va abajo y se puede cerrar.
+  const [reveal, setReveal] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  useEffect(() => {
+    if (!finished || !result) {
+      setReveal(false);
+      setDismissed(false);
+      return;
+    }
+    const id = window.setTimeout(() => setReveal(true), result.status === "win" ? 1700 : 800);
+    return () => window.clearTimeout(id);
+  }, [finished, result]);
+
   useEffect(() => {
     if (!playing || !result) return;
     if (index >= result.snapshots.length - 1) {
@@ -275,12 +288,30 @@ export function Player({ level, total }: Props) {
             </p>
           )}
 
-          {finished && result && (
-            <div className="absolute inset-0 z-20 grid place-items-center overflow-auto bg-[#0b1440]/25 p-3">
+          {finished && result && reveal && dismissed && (
+            <button
+              type="button"
+              onClick={() => setDismissed(false)}
+              className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-white/95 px-4 py-2 text-sm font-extrabold text-[#0b1440] shadow-lg"
+            >
+              {result.status === "win" ? "🏆" : "↩"} {t("play.showResult")}
+            </button>
+          )}
+          {finished && result && reveal && !dismissed && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-3 lg:justify-start">
               <Card
-                className={`w-full max-w-md text-center ${result.status === "win" ? "win-card" : ""}`}
+                className={`pointer-events-auto relative max-h-[70%] w-full max-w-sm overflow-auto text-center ${result.status === "win" ? "win-card" : ""}`}
                 role="status"
               >
+                <button
+                  type="button"
+                  onClick={() => setDismissed(true)}
+                  aria-label={t("play.hideResult")}
+                  title={t("play.hideResult")}
+                  className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-surface-2 text-sm font-black text-muted hover:text-fg"
+                >
+                  ✕
+                </button>
                 {result.status === "win" ? (
                   <>
                     <Burst />
