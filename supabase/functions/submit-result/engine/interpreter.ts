@@ -44,6 +44,8 @@ export function run(level: Level, program: Block[]): RunResult {
   let steps = 0;
   let failure: FailReason | null = null;
   let done = false;
+  // Tras llegar a la meta el programa SIGUE (para que el robot termine el recorrido); lo que pase después solo detiene la animación
+  let halted = false;
   // datos del programa: la variable «pasos», la lista de giros y el giro actual
   let pasos = 1;
   let list: Turn[] = [];
@@ -63,7 +65,8 @@ export function run(level: Level, program: Block[]): RunResult {
   const tick = () => {
     steps += 1;
     if (steps > MAX_STEPS) {
-      failure = "step-limit";
+      if (done) halted = true;
+      else failure = "step-limit";
       return false;
     }
     return true;
@@ -89,21 +92,26 @@ export function run(level: Level, program: Block[]): RunResult {
   const stepForward = (blockId: string) => {
     const { nx, ny } = ahead();
     if (isWall(nx, ny)) {
+      // después de la meta no cuenta como choque: la animación simplemente termina
+      if (done) {
+        halted = true;
+        return false;
+      }
       push(blockId, true);
       failure = "wall";
       return false;
     }
     x = nx;
     y = ny;
-    if (map.coins.has(`${x},${y}`)) taken.add(`${x},${y}`);
-    if (x === map.goal.x && y === map.goal.y) done = true;
+    if (!done && map.coins.has(`${x},${y}`)) taken.add(`${x},${y}`);
+    if (!done && x === map.goal.x && y === map.goal.y) done = true;
     push(blockId);
     return true;
   };
 
   const exec = (list_: Block[]) => {
     for (const block of list_) {
-      if (done || failure) return;
+      if (halted || failure) return;
       switch (block.type) {
         case "def":
         case "list":
@@ -113,14 +121,14 @@ export function run(level: Level, program: Block[]): RunResult {
           for (let i = 0; i < block.times; i++) {
             if (!tick()) return;
             exec(block.body);
-            if (done || failure) return;
+            if (halted || failure) return;
           }
           continue;
         case "while": {
           while (evalCond(block.cond)) {
             if (!tick()) return;
             exec(block.body);
-            if (done || failure) return;
+            if (halted || failure) return;
           }
           continue;
         }
@@ -133,7 +141,8 @@ export function run(level: Level, program: Block[]): RunResult {
           if (!tick()) return;
           if (!body) continue;
           if (depth >= MAX_CALL_DEPTH) {
-            failure = "step-limit";
+            if (done) halted = true;
+            else failure = "step-limit";
             return;
           }
           depth += 1;
@@ -147,7 +156,7 @@ export function run(level: Level, program: Block[]): RunResult {
             if (!tick()) return;
             item = turn;
             exec(block.body);
-            if (done || failure) return;
+            if (halted || failure) return;
           }
           item = saved;
           continue;
@@ -166,7 +175,7 @@ export function run(level: Level, program: Block[]): RunResult {
         case "movevar":
           for (let i = 0; i < pasos; i++) {
             if (!tick()) return;
-            if (!stepForward(block.id) || done) return;
+            if (!stepForward(block.id)) return;
           }
           continue;
         case "turnitem":
