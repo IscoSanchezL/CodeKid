@@ -1284,3 +1284,32 @@ button[role="tab"][aria-selected="true"] {
     transform: none;
   }
 }
+
+
+/* ── Mundo de aventuras del tablero: movimiento ambiental suave ─────────── */
+.bd-drift { animation: bd-drift linear infinite; }
+@keyframes bd-drift { from { transform: translateX(0); } to { transform: translateX(var(--dist, 1200px)); } }
+.bd-sway { animation: bd-sway 4.2s ease-in-out infinite alternate; }
+@keyframes bd-sway { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+.bd-float { animation: bd-float 6s ease-in-out infinite alternate; }
+@keyframes bd-float { from { transform: translateY(-4px); } to { transform: translateY(5px); } }
+.bd-fall { animation: bd-fall 1.1s linear infinite; }
+@keyframes bd-fall { to { stroke-dashoffset: -44; } }
+.bd-fall line { stroke-dashoffset: 0; }
+.bd-mist { animation: bd-mist 2.4s ease-in-out infinite alternate; }
+@keyframes bd-mist { from { opacity: 0.45; transform: scale(0.92); } to { opacity: 0.85; transform: scale(1.08); } }
+.bd-mist { transform-box: fill-box; transform-origin: 50% 50%; }
+.bd-pollen { animation: bd-pollen ease-in-out infinite; opacity: 0; }
+@keyframes bd-pollen {
+  0% { opacity: 0; transform: translate(0, 0); }
+  25% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(26px, -70px); }
+}
+.bd-light { animation: bd-light 7s ease-in-out infinite alternate; }
+@keyframes bd-light { from { opacity: 0.1; } to { opacity: 0.32; } }
+.bd-rays { animation: bd-rays 90s linear infinite; }
+@keyframes bd-rays { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .bd-drift, .bd-sway, .bd-float, .bd-fall, .bd-mist, .bd-pollen, .bd-light, .bd-rays { animation: none !important; }
+  .bd-pollen { opacity: 0.5; }
+}

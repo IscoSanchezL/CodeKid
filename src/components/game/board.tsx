@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { parseLevel } from "@/engine/interpreter";
 import type { Level, Snapshot } from "@/engine/types";
 import { SkyPiece, type SkyKind } from "@/components/scenery/sky";
+import { Cloud, FarIslet, Mountains, PropArt, WorldDefs, type Prop } from "@/components/scenery/island";
 import { Fuzzy, type FuzzyVariant, type Outfit } from "./fuzzy";
 import { useT } from "@/i18n";
 
@@ -93,13 +94,13 @@ export function Board({
   const { ref, size } = useBox();
   // El escenario se ensancha o alarga para tener la misma forma que su contenedor (el cielo llena todo)
   const baseW = Math.max(cols + 3, 7) * T;
-  const baseH = Math.max(rows + 3, 5) * T;
+  const baseH = Math.max(rows + 3.6, 5.6) * T;
   const aspect = size.w > 0 && size.h > 0 ? size.w / size.h : baseW / baseH;
   const W = Math.max(baseW, baseH * aspect);
   const H = W / aspect;
   const scale = size.w > 0 ? size.w / W : 1;
   const ox = (W - cols * T) / 2;
-  const oy = (H - rows * T) / 2;
+  const oy = (H - rows * T) / 2 - T * 0.3;
 
   const cells = useMemo(() => {
     const out: { x: number; y: number; ch: string }[] = [];
@@ -109,54 +110,80 @@ export function Board({
     return out;
   }, [level]);
 
-  // Cielo: globos, nubes y mariposas repartidos fuera del camino (posiciones fijas por reto)
-  const decor = useMemo(() => {
+  // Isla flotante: el camino más un margen de césped de una casilla alrededor (posiciones fijas por reto)
+  const world = useMemo(() => {
+    const seed = level.level * 10 + level.challenge;
     const isPath = (x: number, y: number) =>
       x >= 0 && y >= 0 && x < cols && y < rows && level.rows[y][x] !== "#";
-    const seed = level.level * 10 + level.challenge;
-    const items: {
-      key: string;
-      kind: SkyKind;
-      x: number;
-      y: number;
-      s: number;
-      v: number;
-    }[] = [];
+    const land = new Map<string, { x: number; y: number; path: boolean }>();
+    for (let y = -1; y <= rows; y++) {
+      for (let x = -1; x <= cols; x++) {
+        const path = isPath(x, y);
+        const near = path || isPath(x - 1, y) || isPath(x + 1, y) || isPath(x, y - 1) || isPath(x, y + 1);
+        if (near) land.set(`${x},${y}`, { x, y, path });
+      }
+    }
+    const isLand = (x: number, y: number) => land.has(`${x},${y}`);
+    const tiles = [...land.values()].sort((a, b) => a.y - b.y || a.x - b.x);
+
+    // Decoración sobre el césped (nunca sobre el camino ni tapándolo)
+    const props: { key: string; kind: Prop; x: number; y: number; s: number; v: number }[] = [];
+    for (const c of tiles) {
+      if (c.path) continue;
+      const h = hash(c.x, c.y, seed);
+      const tallOk =
+        !isPath(c.x, c.y - 1) &&
+        !isPath(c.x, c.y - 2) &&
+        !isPath(c.x - 1, c.y - 1) &&
+        !isPath(c.x + 1, c.y - 1);
+      let kind: Prop | null = null;
+      if (h < 0.34) kind = tallOk ? (h < 0.14 ? "pine" : "tree") : h < 0.2 ? "flowers" : "rock";
+      else if (h < 0.42) kind = "bush";
+      else if (h < 0.56) kind = "flowers";
+      else if (h < 0.62) kind = "rock";
+      else if (h < 0.68) kind = "mushroom";
+      else if (h < 0.88) kind = "tuft";
+      if (!kind) continue;
+      props.push({
+        key: `p${c.x},${c.y}`,
+        kind,
+        x: ox + c.x * T + T / 2 + (hash(c.x, c.y, seed + 1) - 0.5) * 16,
+        y: oy + c.y * T + T * 0.74 + (hash(c.x, c.y, seed + 2) - 0.5) * 8,
+        s: 0.9 + hash(c.x, c.y, seed + 3) * 0.25,
+        v: Math.floor(h * 100),
+      });
+    }
+    props.sort((a, b) => a.y - b.y);
+
+    // Cielo lejano: globos y mariposas fuera de la isla
+    const sky: { key: string; kind: SkyKind; x: number; y: number; s: number; v: number }[] = [];
     const minX = -Math.ceil(ox / T);
     const maxX = cols + Math.ceil(ox / T);
     const minY = -Math.ceil(oy / T);
     const maxY = rows + Math.ceil(oy / T);
     for (let cy = minY; cy < maxY; cy++) {
       for (let cx = minX; cx < maxX; cx++) {
-        if (isPath(cx, cy)) continue;
+        let nearLand = false;
+        for (let dy = -2; dy <= 1 && !nearLand; dy++)
+          for (let dx = -1; dx <= 1 && !nearLand; dx++) if (isLand(cx + dx, cy + dy)) nearLand = true;
+        if (nearLand) continue;
         const h = hash(cx, cy, seed);
-        const px = ox + cx * T + T / 2 + (hash(cx, cy, seed + 1) - 0.5) * 24;
-        const py = oy + cy * T + T * 0.8 + (hash(cx, cy, seed + 2) - 0.5) * 12;
-        const s = 0.9 + hash(cx, cy, seed + 3) * 0.3;
-        // Los globos altos no se ponen justo debajo del camino (taparían las casillas)
-        const tallOk =
-          !isPath(cx, cy - 1) &&
-          !isPath(cx, cy - 2) &&
-          !isPath(cx - 1, cy - 1) &&
-          !isPath(cx + 1, cy - 1);
         let kind: SkyKind | null = null;
-        if (h < 0.025) kind = tallOk ? "balloon" : null;
-        else if (h < 0.04) kind = tallOk ? "bunch" : null;
-        else if (h < 0.15) kind = "cloud";
-        else if (h < 0.18) kind = "hole";
-        else if (h < 0.19) kind = "butterfly";
+        if (h < 0.03) kind = "balloon";
+        else if (h < 0.05) kind = "bunch";
+        else if (h < 0.075) kind = "butterfly";
         if (!kind) continue;
-        items.push({
+        sky.push({
           key: `${cx},${cy}`,
           kind,
-          x: px,
-          y: kind === "butterfly" ? py - 22 : py,
-          s,
+          x: ox + cx * T + T / 2,
+          y: oy + cy * T + T * 0.8 - (kind === "butterfly" ? 22 : 0),
+          s: 0.9 + hash(cx, cy, seed + 3) * 0.3,
           v: Math.floor(h * 60),
         });
       }
     }
-    return items.sort((a, b) => a.y - b.y);
+    return { seed, tiles, isLand, props, sky };
   }, [level, cols, rows, ox, oy]);
 
   const i = Math.min(index, snapshots.length - 1);
@@ -180,7 +207,7 @@ export function Board({
       ref={ref}
       className="absolute inset-0 overflow-hidden rounded-3xl border-4 border-white shadow-card"
       style={{
-        background: "linear-gradient(180deg,#c4f1ff,#a6e6fa)",
+        background: "linear-gradient(180deg,#5fc6ff,#e4f6ff)",
       }}
     >
       <div
@@ -204,157 +231,212 @@ export function Board({
           role="img"
           aria-label={t("play.board")}
         >
-          <defs>
-            <linearGradient id="bd-grass" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#c4f1ff" />
-              <stop offset="100%" stopColor="#a6e6fa" />
-            </linearGradient>
-            <linearGradient id="bd-tile" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#6fe0fb" />
-              <stop offset="100%" stopColor="#14b0e6" />
-            </linearGradient>
-            <linearGradient id="bd-start" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#f4fffa" />
-              <stop offset="100%" stopColor="#bff3d6" />
-            </linearGradient>
-            <linearGradient id="bd-goal" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fff3b0" />
-              <stop offset="100%" stopColor="#ffd43b" />
-            </linearGradient>
-            <filter id="bd-glow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="6" />
-            </filter>
-          </defs>
+          <WorldDefs />
 
-          <rect width={W} height={H} fill="url(#bd-grass)" />
-          {/* resplandor del camino */}
-          <g filter="url(#bd-glow)" opacity="0.95">
-            {cells.map(({ x, y }) => (
-              <rect
-                key={`g${x}-${y}`}
-                x={ox + x * T - 4}
-                y={oy + y * T - 4}
-                width={T + 8}
-                height={T + 8}
-                rx="18"
-                fill="#ffffff"
+          {/* cielo cálido con sol y rayos suaves */}
+          <rect width={W} height={H} fill="url(#w-sky)" />
+          <circle cx={W * 0.84} cy={H * 0.14} r={Math.min(W, H) * 0.34} fill="url(#w-sun)" />
+          <g className="bd-rays" style={{ transformOrigin: `${W * 0.84}px ${H * 0.14}px` }} opacity="0.16">
+            {Array.from({ length: 8 }, (_, k) => (
+              <path
+                key={k}
+                d={`M${W * 0.84} ${H * 0.14} L${W * 0.84 - 26} ${H * 0.14 - Math.max(W, H)} L${W * 0.84 + 26} ${H * 0.14 - Math.max(W, H)} Z`}
+                fill="#fff6c8"
+                transform={`rotate(${k * 45} ${W * 0.84} ${H * 0.14})`}
               />
             ))}
           </g>
 
-          {/* casillas del camino */}
-          {cells.map(({ x, y, ch }) => {
-            const px = ox + x * T;
-            const py = oy + y * T;
-            return (
-              <g key={`t${x}-${y}`}>
-                <rect
-                  x={px + 1.5}
-                  y={py + 1.5}
-                  width={T - 3}
-                  height={T - 3}
-                  rx="9"
-                  fill={
-                    ch === "G"
-                      ? "#ffffff"
-                      : ch === "S"
-                        ? "url(#bd-start)"
-                        : "url(#bd-tile)"
-                  }
-                  stroke={ch === "S" ? "#22a45d" : "#0c92c8"}
-                  strokeOpacity="0.35"
-                  strokeWidth="1.5"
-                />
-                <rect
-                  x={px + 6}
-                  y={py + 5}
-                  width={T - 12}
-                  height={(T - 12) * 0.3}
-                  rx="6"
-                  fill="#fff"
-                  opacity="0.32"
-                />
-                <rect
-                  x={px + 6}
-                  y={py + T - 12}
-                  width={T - 12}
-                  height="5"
-                  rx="2.5"
-                  fill="#0a7fb3"
-                  opacity="0.18"
-                />
-                {ch === "S" && (
-                  <>
-                    <rect
-                      x={px + 6}
-                      y={py + 6}
-                      width={T - 12}
-                      height={T - 12}
-                      rx="7"
-                      fill="none"
-                      stroke="#22c55e"
-                      strokeWidth="2.5"
-                      strokeDasharray="5 4"
-                    />
-                    <g transform={`translate(${px + 14} ${py + 20})`}>
-                      <rect
-                        x="-1.3"
-                        y="-14"
-                        width="2.6"
-                        height="18"
-                        rx="1"
-                        fill="#6b7280"
-                      />
-                      <path d="M1 -14 H15 L12 -9 L15 -4 H1 Z" fill="#22c55e" />
+          {/* nubes lejanas, montañas y bruma */}
+          {[0, 1, 2].map((k) => (
+            <g
+              key={`fc${k}`}
+              opacity="0.55"
+              transform={`translate(${-160} ${H * (0.12 + k * 0.17)})`}
+            >
+              <g
+                className="bd-drift"
+                style={{
+                  ["--dist" as string]: `${W + 360}px`,
+                  animationDuration: `${150 + k * 40}s`,
+                  animationDelay: `${-(k * 53 + (world.seed % 40))}s`,
+                }}
+              >
+                <Cloud s={0.8 + k * 0.15} />
+              </g>
+            </g>
+          ))}
+          <Mountains w={W} y0={H * 0.98} />
+          <rect x="0" y={H * 0.6} width={W} height={H * 0.4} fill="url(#w-mist)" />
+
+          {/* islotes lejanos con árbol y cascada */}
+          {[
+            { x: 0.13, y: 0.3, s: 0.85, falls: true },
+            { x: 0.87, y: 0.6, s: 0.95, falls: false },
+            { x: 0.62, y: 0.09, s: 0.7, falls: false },
+            { x: 0.2, y: 0.8, s: 0.7, falls: false },
+          ].map((f, k) => (
+            <g
+              key={`fi${k}`}
+              transform={`translate(${W * f.x} ${H * f.y})`}
+            >
+              <g className="bd-float" style={{ animationDelay: `${k * -1.7}s` }}>
+                <FarIslet s={f.s * (T / 64)} falls={f.falls} />
+              </g>
+            </g>
+          ))}
+
+          {/* globos y mariposas del cielo */}
+          {world.sky.map((d) => (
+            <g
+              key={d.key}
+              className={d.kind === "balloon" || d.kind === "bunch" ? "sky-bob" : undefined}
+              style={{ animationDelay: `${(d.v % 5) * -1}s` }}
+            >
+              <SkyPiece kind={d.kind} x={d.x} y={d.y} s={d.s} v={d.v} />
+            </g>
+          ))}
+
+          {/* nubes cercanas que pasan despacio */}
+          {[0, 1, 2, 3].map((k) => (
+            <g key={`nc${k}`} transform={`translate(${-160} ${H * (0.06 + k * 0.24) + (world.seed % 5) * 6})`}>
+              <g
+                className="bd-drift"
+                style={{
+                  ["--dist" as string]: `${W + 360}px`,
+                  animationDuration: `${95 + k * 23}s`,
+                  animationDelay: `${-(k * 37 + (world.seed % 30))}s`,
+                }}
+              >
+                <Cloud s={1 + (k % 2) * 0.25} />
+              </g>
+            </g>
+          ))}
+
+          {/* sombra de la isla sobre la bruma */}
+          <ellipse
+            cx={ox + (cols * T) / 2}
+            cy={oy + rows * T + T * 1.6}
+            rx={(cols * T) / 2 + T}
+            ry={T * 0.35}
+            fill="#5a7fb0"
+            opacity="0.16"
+            filter="url(#w-soft)"
+          />
+
+          {/* roca que cuelga bajo la isla */}
+          {world.tiles
+            .filter((c) => !world.isLand(c.x, c.y + 1))
+            .map((c) => {
+              const px = ox + c.x * T;
+              const py = oy + c.y * T + T + 13;
+              const depth = 16 + hash(c.x, c.y, world.seed + 9) * 30;
+              const lean = (hash(c.x, c.y, world.seed + 4) - 0.5) * 16;
+              return (
+                <g key={`r${c.x}-${c.y}`}>
+                  <path
+                    d={`M${px + 1} ${py - 2} L${px + T - 1} ${py - 2} Q${px + T - 6} ${py + depth * 0.55} ${px + T / 2 + lean} ${py + depth} Q${px + 8} ${py + depth * 0.5} ${px + 1} ${py - 2} Z`}
+                    fill="url(#w-rock)"
+                  />
+                  <path
+                    d={`M${px + 6} ${py} Q${px + 14} ${py + depth * 0.5} ${px + T / 2 + lean - 4} ${py + depth * 0.8}`}
+                    stroke="#fff"
+                    strokeOpacity="0.15"
+                    strokeWidth="3"
+                    fill="none"
+                    strokeLinecap="round"
+                  />
+                  {hash(c.x, c.y, world.seed + 11) > 0.9 && (
+                    <g className="glint" transform={`translate(${px + T / 2 + lean} ${py + depth})`}>
+                      <path d="M0 0 L-4 -9 L0 -16 L4 -9 Z" fill="#7df9ff" />
                     </g>
-                  </>
-                )}
-                {ch === "G" && (
-                  <g>
-                    {Array.from({ length: 16 }, (_, k) => {
-                      const cx = k % 4;
-                      const cy = Math.floor(k / 4);
-                      const size = (T - 12) / 4;
-                      return (cx + cy) % 2 === 0 ? (
-                        <rect
-                          key={k}
-                          x={px + 6 + cx * size}
-                          y={py + 6 + cy * size}
-                          width={size}
-                          height={size}
-                          fill="#1f2937"
-                        />
-                      ) : null;
-                    })}
-                    <rect
-                      x={px + 6}
-                      y={py + 6}
-                      width={T - 12}
-                      height={T - 12}
-                      rx="3"
-                      fill="none"
-                      stroke="#1f2937"
-                      strokeWidth="1.5"
-                    />
-                  </g>
-                )}
+                  )}
+                </g>
+              );
+            })}
+
+          {/* costado de tierra con capas */}
+          {world.tiles
+            .filter((c) => !world.isLand(c.x, c.y + 1))
+            .map((c) => {
+              const px = ox + c.x * T;
+              const py = oy + c.y * T + T - 1;
+              return (
+                <g key={`e${c.x}-${c.y}`}>
+                  <rect x={px - 0.5} y={py} width={T + 1} height="14" fill="url(#w-earth)" />
+                  <rect x={px - 0.5} y={py + 5} width={T + 1} height="2" fill="#5b3a20" opacity="0.28" />
+                  <circle cx={px + 10 + hash(c.x, c.y, 5) * 40} cy={py + 9} r="2.2" fill="#e2b27c" opacity="0.7" />
+                  <rect x={px - 0.5} y={py} width={T + 1} height="3" fill="#2f8a3d" opacity="0.55" />
+                </g>
+              );
+            })}
+
+          {/* césped de la isla */}
+          {world.tiles.map((c) => {
+            const px = ox + c.x * T;
+            const py = oy + c.y * T;
+            const alt = (c.x + c.y) % 2 === 0;
+            return (
+              <g key={`l${c.x}-${c.y}`}>
+                <rect x={px - 0.5} y={py - 0.5} width={T + 1} height={T + 1} rx="3" fill="url(#w-grass)" />
+                <rect x={px} y={py} width={T} height={T} fill={alt ? "#fff" : "#1f7a3a"} opacity="0.07" />
+                <ellipse cx={px + 14 + hash(c.x, c.y, 21) * 30} cy={py + 18 + hash(c.x, c.y, 22) * 30} rx="9" ry="3.4" fill="#2f9a4a" opacity="0.18" />
+                {!world.isLand(c.x, c.y - 1) && <rect x={px} y={py} width={T} height="4" rx="2" fill="#d6ffb0" opacity="0.7" />}
+                {!world.isLand(c.x - 1, c.y) && <rect x={px} y={py} width="4" height={T} fill="#d6ffb0" opacity="0.45" />}
               </g>
             );
           })}
 
-          {/* paisaje */}
-          {decor.map((d) => (
-            <g
-              key={d.key}
-              className={
-                d.kind === "balloon" || d.kind === "bunch"
-                  ? "sky-bob"
-                  : undefined
-              }
-              style={{ animationDelay: `${(d.v % 5) * -1}s` }}
-              opacity={d.kind === "cloud" ? 0.6 : 1}
-            >
-              <SkyPiece kind={d.kind} x={d.x} y={d.y} s={d.s} v={d.v} />
+          {/* camino de piedra */}
+          {world.tiles
+            .filter((c) => c.path)
+            .map((c) => {
+              const ch = level.rows[c.y][c.x];
+              const px = ox + c.x * T;
+              const py = oy + c.y * T;
+              const fill = ch === "G" ? "url(#w-gold)" : ch === "S" ? "url(#w-mint)" : "url(#w-sand)";
+              const rim = ch === "S" ? "#35a86a" : ch === "G" ? "#d9a300" : "#c99a4c";
+              return (
+                <g key={`t${c.x}-${c.y}`}>
+                  <rect x={px + 3} y={py + 7} width={T - 6} height={T - 6} rx="10" fill={rim} opacity="0.85" />
+                  <rect x={px + 3} y={py + 3} width={T - 6} height={T - 6} rx="10" fill={fill} stroke={rim} strokeOpacity="0.55" strokeWidth="1.6" />
+                  <rect x={px + 8} y={py + 7} width={T - 16} height={(T - 16) * 0.28} rx="6" fill="#fff" opacity="0.5" />
+                  {ch !== "S" && ch !== "G" && (
+                    <g fill="#b98a3e" opacity="0.2">
+                      <ellipse cx={px + 18 + hash(c.x, c.y, 31) * 8} cy={py + T - 18} rx="5" ry="3" />
+                      <ellipse cx={px + T - 20} cy={py + 24 + hash(c.x, c.y, 32) * 10} rx="4" ry="2.6" />
+                    </g>
+                  )}
+                  {ch === "S" && (
+                    <>
+                      <rect x={px + 9} y={py + 9} width={T - 18} height={T - 18} rx="8" fill="none" stroke="#22c55e" strokeWidth="2.5" strokeDasharray="5 4" />
+                      <g transform={`translate(${px + 15} ${py + 22})`}>
+                        <rect x="-1.3" y="-14" width="2.6" height="18" rx="1" fill="#6b7280" />
+                        <path d="M1 -14 H15 L12 -9 L15 -4 H1 Z" fill="#22c55e" />
+                      </g>
+                    </>
+                  )}
+                  {ch === "G" && (
+                    <g>
+                      {Array.from({ length: 16 }, (_, k) => {
+                        const cx = k % 4;
+                        const cy = Math.floor(k / 4);
+                        const size = (T - 20) / 4;
+                        return (cx + cy) % 2 === 0 ? (
+                          <rect key={k} x={px + 10 + cx * size} y={py + 10 + cy * size} width={size} height={size} fill="#1f2937" />
+                        ) : null;
+                      })}
+                      <rect x={px + 10} y={py + 10} width={T - 20} height={T - 20} rx="3" fill="none" stroke="#1f2937" strokeWidth="1.5" />
+                    </g>
+                  )}
+                </g>
+              );
+            })}
+
+          {/* árboles, flores y rocas */}
+          {world.props.map((d) => (
+            <g key={d.key} transform={`translate(${d.x} ${d.y}) scale(${d.s})`}>
+              <PropArt kind={d.kind} v={d.v} />
             </g>
           ))}
 
@@ -396,6 +478,27 @@ export function Board({
           >
             <Flag />
           </g>
+        </svg>
+
+        {/* partículas ambientales y luz cálida que respira */}
+        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="pointer-events-none absolute inset-0" aria-hidden>
+          {Array.from({ length: 16 }, (_, k) => {
+            const h1 = hash(k, 1, world.seed);
+            const h2 = hash(k, 2, world.seed);
+            const h3 = hash(k, 3, world.seed);
+            return (
+              <circle
+                key={k}
+                className="bd-pollen"
+                cx={h1 * W}
+                cy={H * (0.18 + h2 * 0.7)}
+                r={1.6 + h3 * 2.2}
+                fill={k % 3 === 0 ? "#fff6a8" : "#ffffff"}
+                style={{ animationDuration: `${7 + h3 * 7}s`, animationDelay: `${-h2 * 9}s` }}
+              />
+            );
+          })}
+          <rect className="bd-light" width={W} height={H} fill="url(#w-sun)" opacity="0.2" style={{ mixBlendMode: "soft-light" }} />
         </svg>
 
         {/* sombra y personaje */}
