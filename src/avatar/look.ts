@@ -72,3 +72,9 @@ export function parseDemo(raw: string | null | undefined, base: Look): Look {
   }
   return out;
 }
+
+/** Prueba un artículo de la tienda actual sobre un aspecto (no guarda nada). */
+export function applyItem(look: Look, slot: "color" | "hat" | "glasses" | "neck", id: string | null): Look {
+  if (slot === "color") return id ? { ...look, variant: id.replace(/^color-/, "") as FuzzyVariant } : look;
+  return { ...look, [slot]: id };
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lookFromAvatar, lookKey, parseDemo } from "./look";
+import { applyItem, lookFromAvatar, lookKey, parseDemo } from "./look";
 
 describe("fuente única del avatar", () => {
   it("un avatar antiguo (solo color y accesorios) sigue siendo válido", () => {
@@ -30,5 +30,16 @@ describe("fuente única del avatar", () => {
     const base = lookFromAvatar({ variant: "green" });
     expect(parseDemo("astro,explorer,p_panda", base)).toMatchObject({ variant: "green", suit: "astro", pack: "explorer", pet: "p_panda" });
     expect(parseDemo(null, base)).toBe(base);
+  });
+});
+
+describe("probador", () => {
+  it("probar un artículo cambia solo esa ranura y no toca el original", () => {
+    const base = lookFromAvatar({ variant: "cyan", hat: "hat-cap" });
+    const a = applyItem(base, "hat", "hat-crown");
+    const b = applyItem(base, "color", "color-gold");
+    expect(a).toMatchObject({ variant: "cyan", hat: "hat-crown" });
+    expect(b).toMatchObject({ variant: "gold", hat: "hat-cap" });
+    expect(base.hat).toBe("hat-cap");
   });
 });
