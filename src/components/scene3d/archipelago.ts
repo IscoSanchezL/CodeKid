@@ -197,35 +197,35 @@ export function createArchipelago(host: HTMLElement, init: { variant: FuzzyVaria
     }
     puffGeo.setAttribute("color", new THREE.BufferAttribute(arr, 3));
   }
-  const cloudMat = track(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  const cloudMat = track(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true, opacity: 0.72, depthWrite: false }));
   let seed = 11;
   const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const nSea = weak ? 70 : 120;
+  const nSea = weak ? 22 : 38;
   const sea = new THREE.InstancedMesh(puffGeo, cloudMat, nSea);
   const m4 = new THREE.Matrix4();
   for (let k = 0; k < nSea; k++) {
-    const s = 1.5 + R() * 2.6;
-    m4.compose(new THREE.Vector3(cx + (R() - 0.5) * (spanX + 60), -11.5 + R() * 2.2, cz + (R() - 0.5) * (spanZ + 70)), new THREE.Quaternion(), new THREE.Vector3(s * 1.6, s * 0.6, s));
+    const s = 1.0 + R() * 1.5;
+    m4.compose(new THREE.Vector3(cx + (R() - 0.5) * (spanX + 60), -12 + R() * 2, cz + (R() - 0.5) * (spanZ + 70)), new THREE.Quaternion(), new THREE.Vector3(s * 1.6, s * 0.6, s));
     sea.setMatrixAt(k, m4);
   }
   scene.add(sea);
 
   const clouds: { g: THREE.Group; v: number; x0: number }[] = [];
-  const nClouds = weak ? 9 : 16;
+  const nClouds = weak ? 5 : 8;
   for (let k = 0; k < nClouds; k++) {
     const g = new THREE.Group();
-    const n = 5 + Math.floor(R() * 3);
+    const n = 6 + Math.floor(R() * 3);
     for (let q = 0; q < n; q++) {
       const puff = new THREE.Mesh(puffGeo, cloudMat);
-      const rr = 0.6 + R() * 0.6;
-      puff.position.set((q - n / 2) * 0.9 + R() * 0.3, R() * 0.4 + (q % 2) * 0.25, (R() - 0.5) * 0.9);
-      puff.scale.set(rr * 1.3, rr * 0.82, rr);
+      const rr = 0.45 + R() * 0.45 - Math.abs(q - n / 2) * 0.03;
+      puff.position.set((q - n / 2) * 0.7 + R() * 0.2, R() * 0.25 + (q % 2) * 0.18, (R() - 0.5) * 0.6);
+      puff.scale.set(rr * 1.3, rr * 0.7, rr);
       g.add(puff);
     }
     const x0 = cx + (R() - 0.5) * (spanX + 40);
     const up = k % 2 === 0;
-    g.position.set(x0, up ? 8 + R() * 6 : -9 + R() * 2.5, cz + (R() - 0.5) * (spanZ + 30) - (up ? 8 : 0));
-    g.scale.setScalar(1.1 + R() * 1.2);
+    g.position.set(x0, up ? 3 + R() * 5 : -10 + R() * 2, up ? cz - spanZ / 2 - 12 - R() * 10 : cz + (R() - 0.5) * (spanZ + 20));
+    g.scale.setScalar(0.9 + R() * 0.7);
     scene.add(g);
     clouds.push({ g, v: 0.25 + R() * 0.4, x0 });
   }
