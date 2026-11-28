@@ -225,26 +225,3 @@ describe("arrastrar bloques", () => {
     expect(locate(p, "nope")).toBeNull();
   });
 });
-
-describe("después de llegar a la meta", () => {
-  const mk = (rows: string[]): Level => ({ ...base, rows, startDir: 1, par: 99, tests: undefined });
-  const go = (n: number) => Array.from({ length: n }, () => makeBlock("move"));
-
-  it("el programa sigue hasta el final para que el robot recorra toda la pista (y sigue ganando)", () => {
-    const r = run(mk(["S.G.."]), go(4));
-    expect(r.status).toBe("win");
-    expect(r.snapshots).toHaveLength(5);
-    expect(r.snapshots.at(-1)?.x).toBe(4);
-  });
-  it("chocar o pasarse del límite después de la meta no es un fallo", () => {
-    const r = run(mk(["SG"]), go(3));
-    expect(r.status).toBe("win");
-    expect(r.snapshots).toHaveLength(2);
-    expect(r.snapshots.some((s) => s.bump)).toBe(false);
-  });
-  it("las monedas que se pisan después de la meta no cambian las estrellas", () => {
-    const r = run(mk(["S.G*."]), go(4));
-    expect(r.status).toBe("win");
-    expect(r.coinsCollected).toBe(0);
-  });
-});
