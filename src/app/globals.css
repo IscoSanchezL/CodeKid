@@ -1313,3 +1313,267 @@ button[role="tab"][aria-selected="true"] {
   .bd-drift, .bd-sway, .bd-float, .bd-fall, .bd-mist, .bd-pollen, .bd-light, .bd-rays { animation: none !important; }
   .bd-pollen { opacity: 0.5; }
 }
+
+
+/* ═══ Selección de misiones: isla 3D y tarjetas de piedra y cristal ═══════════════════════════════ */
+.mw-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 4px solid #fff;
+  box-shadow: 0 24px 50px -24px rgb(var(--brand) / 0.55), 0 6px 0 0 rgb(0 0 0 / 0.12);
+  isolation: isolate;
+}
+.mw-wide {
+  height: clamp(420px, 52vw, 620px);
+}
+.mw-banner {
+  height: clamp(230px, 62vw, 340px);
+}
+/* cada tarjeta se ancla a su pedestal: el motor 3D le pone el transform */
+.mw-anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  will-change: transform;
+}
+.mc-wrap {
+  width: clamp(150px, 17vw, 210px);
+  perspective: 700px;
+}
+.mc-wrap.mc-compact {
+  width: 100%;
+}
+
+.mc {
+  --mc-a: #ffffff;
+  --mc-b: #e8eefc;
+  --mc-edge: #b7c3e6;
+  --mc-glow: 120 160 255;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px 9px 9px;
+  border-radius: 20px;
+  color: #0b1440;
+  text-decoration: none;
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgb(255 255 255 / 0.85), transparent 55%),
+    linear-gradient(165deg, var(--mc-a), var(--mc-b));
+  border: 2px solid rgb(255 255 255 / 0.9);
+  box-shadow:
+    0 5px 0 0 var(--mc-edge),
+    0 14px 26px -10px rgb(0 0 0 / 0.45),
+    0 0 0 0 rgb(var(--mc-glow) / 0);
+  transform: translateY(0) rotateX(0);
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.22s;
+}
+.mc::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 17px;
+  pointer-events: none;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.9), inset 0 -3px 0 rgb(0 0 0 / 0.06);
+}
+@media (hover: hover) {
+  a.mc:hover,
+  a.mc:focus-visible {
+    transform: translateY(-5px) scale(1.04);
+    box-shadow:
+      0 8px 0 0 var(--mc-edge),
+      0 22px 34px -10px rgb(0 0 0 / 0.5),
+      0 0 0 4px rgb(var(--mc-glow) / 0.55);
+  }
+}
+a.mc:active {
+  transform: translateY(2px) scale(0.99);
+  box-shadow: 0 2px 0 0 var(--mc-edge), 0 8px 14px -8px rgb(0 0 0 / 0.5);
+}
+.mc-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 25%, #fff8, transparent 45%), linear-gradient(145deg, var(--mc-badge-a, #5aa2ff), var(--mc-badge-b, #2f5fe0));
+  box-shadow: 0 3px 0 0 rgb(0 0 0 / 0.28), inset 0 -3px 0 rgb(0 0 0 / 0.18), inset 0 2px 0 rgb(255 255 255 / 0.55);
+}
+.mc-badge-n {
+  font-size: 20px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
+}
+.mc-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+.mc-title {
+  font-weight: 800;
+  font-size: 13.5px;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.mc-stars {
+  display: flex;
+  gap: 1px;
+  font-size: 17px;
+  line-height: 1;
+}
+.mc-star {
+  color: #cbd3ea;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.8);
+  display: inline-block;
+}
+.mc-star.on {
+  color: #ffbe0b;
+  text-shadow: 0 2px 0 #b97900, 0 0 10px rgb(255 190 11 / 0.65);
+}
+.mc-star.fresh {
+  animation: mc-pop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes mc-pop {
+  0% {
+    transform: scale(0) rotate(-40deg);
+  }
+  60% {
+    transform: scale(1.7) rotate(12deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+.mc-chip {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  margin-top: 1px;
+  padding: 1px 8px 1px 5px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--mc-chip-fg, #14532d);
+  background: var(--mc-chip-bg, #c9f5d9);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.08);
+}
+.mc-chip-i {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  font-size: 9px;
+  color: #fff;
+  background: var(--mc-chip-dot, #22c55e);
+}
+
+/* estados */
+.mc[data-status="new"] {
+  --mc-edge: #8fd8b0;
+  --mc-glow: 52 211 153;
+  --mc-badge-a: #5be3a4;
+  --mc-badge-b: #18a96a;
+}
+.mc[data-status="next"] {
+  --mc-a: #f4fff8;
+  --mc-b: #cdf5dd;
+  --mc-edge: #3cc486;
+  --mc-glow: 34 224 138;
+  --mc-badge-a: #4df0a0;
+  --mc-badge-b: #0f9d5c;
+  --mc-chip-bg: #22e08a;
+  --mc-chip-fg: #053d22;
+  --mc-chip-dot: #0c7a45;
+  animation: mc-float 2.4s ease-in-out infinite;
+}
+@keyframes mc-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+.mc[data-status="done"] {
+  --mc-a: #fffdf0;
+  --mc-b: #fff0c0;
+  --mc-edge: #e6b832;
+  --mc-glow: 255 197 36;
+  --mc-badge-a: #ffd75e;
+  --mc-badge-b: #e89b00;
+  --mc-chip-bg: #ffe58a;
+  --mc-chip-fg: #6b4a00;
+  --mc-chip-dot: #e89b00;
+}
+.mc[data-status="perfect"] {
+  --mc-a: #fff8d6;
+  --mc-b: #ffd966;
+  --mc-edge: #d99a00;
+  --mc-glow: 255 176 0;
+  --mc-badge-a: #ffe27a;
+  --mc-badge-b: #e08a00;
+  --mc-chip-bg: #ffb000;
+  --mc-chip-fg: #4a2b00;
+  --mc-chip-dot: #b36b00;
+}
+.mc[data-status="perfect"]::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 23px;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.75) 50%, transparent 65%) 200% 0 / 220% 100% no-repeat;
+  mix-blend-mode: overlay;
+  animation: mc-shine 3.2s ease-in-out infinite;
+}
+@keyframes mc-shine {
+  to {
+    background-position: -120% 0;
+  }
+}
+.mc[data-status="locked"] {
+  --mc-a: #e6e9f0;
+  --mc-b: #c3c9d6;
+  --mc-edge: #8d95a8;
+  --mc-badge-a: #aab1c2;
+  --mc-badge-b: #7b8399;
+  --mc-chip-bg: #d3d8e3;
+  --mc-chip-fg: #4b5262;
+  --mc-chip-dot: #7b8399;
+  color: #4b5262;
+  filter: saturate(0.5);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.mc[data-status="locked"] .mc-star {
+  opacity: 0.55;
+}
+[data-theme="dark"] .mc[data-status="locked"] {
+  filter: saturate(0.5) brightness(0.9);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc,
+  .mc[data-status="next"],
+  .mc[data-status="perfect"]::before,
+  .mc-star.fresh {
+    animation: none !important;
+    transition: none !important;
+  }
+}

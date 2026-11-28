@@ -3,6 +3,17 @@ import type { Part } from "../core";
 export const map: Part = {
   es: {
     "map.touch": "Toca un planeta para empezar",
+    "mission.n": "Misión {n}",
+    "mission.play": "¡Jugar!",
+    "mission.next": "Siguiente",
+    "mission.new": "Nueva misión",
+    "mission.done": "Completada",
+    "mission.perfect": "¡Perfecta!",
+    "mission.locked": "Bloqueada",
+    "mission.worldAria": "Isla de misiones del mundo {name}",
+    "mission.listAria": "Misiones del nivel",
+    "mission.cardAria": "Misión {n}: {title}. {status}. {stars} de 3 estrellas",
+
     "map.h1": "Mapa de aventura",
     "map.home": "Volver al inicio",
     "map.galaxy": "Galaxia CodeKid",
@@ -50,6 +61,17 @@ export const map: Part = {
   },
   en: {
     "map.touch": "Tap a planet to start",
+    "mission.n": "Mission {n}",
+    "mission.play": "Play!",
+    "mission.next": "Next",
+    "mission.new": "New mission",
+    "mission.done": "Completed",
+    "mission.perfect": "Perfect!",
+    "mission.locked": "Locked",
+    "mission.worldAria": "Mission island of the {name} world",
+    "mission.listAria": "Level missions",
+    "mission.cardAria": "Mission {n}: {title}. {status}. {stars} of 3 stars",
+
     "map.h1": "Adventure map",
     "map.home": "Back to home",
     "map.galaxy": "CodeKid Galaxy",

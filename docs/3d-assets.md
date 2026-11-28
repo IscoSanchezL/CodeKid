@@ -14,3 +14,9 @@ El tablero de los retos es una escena Three.js (`src/components/scene3d/`). Si e
 
 ## Qué es procedural y por qué
 Isla (terreno, acantilado y roca), camino, agua, nubes, montañas, cristales, volcán, torre de hielo y dulces se generan por código porque no hay modelos CC0 equivalentes accesibles. Si se consiguen modelos propios (Blender → GLB), se añaden a `models.json` y al `catalog.ts`.
+
+## Pantalla de selección de misiones (`/nivel/[nivel]`)
+`LevelWorld` (`src/components/map/level-world.tsx`) dibuja la isla 3D del bioma del planeta con un pedestal por reto
+(`scene3d/level-scene.ts`) y una tarjeta HTML anclada a cada pedestal. Las tarjetas son enlaces normales a `/nivel/{nivel}/{reto}`;
+el estado (bloqueada, nueva, siguiente, completada, perfecta) se calcula con las estrellas y el desbloqueo de siempre.
+En móvil se muestra un banner 3D con la lista debajo; sin WebGL (o con `?2d`) solo la lista.

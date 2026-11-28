@@ -106,7 +106,7 @@ const fallTex = () =>
     true,
   );
 
-function starGeometry(r1: number, r2: number, depth: number) {
+export function starGeometry(r1: number, r2: number, depth: number) {
   const s = new THREE.Shape();
   for (let i = 0; i < 10; i++) {
     const r = i % 2 === 0 ? r1 : r2;
@@ -407,7 +407,7 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
   if (peakG) group.add(new THREE.Mesh(track(peakG), track(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }))));
 
   // Nubes: esferas suaves, blancas arriba y azuladas abajo (volumen sin depender de la luz del sol)
-  const puffGeo = track(new THREE.IcosahedronGeometry(1, 3));
+  const puffGeo = track(new THREE.IcosahedronGeometry(1, 2));
   {
     const nrm = puffGeo.attributes.normal as THREE.BufferAttribute;
     const cols3 = new Float32Array(nrm.count * 3);

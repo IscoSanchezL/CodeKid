@@ -1,0 +1,92 @@
+"use client";
+
+import Link from "next/link";
+import { forwardRef } from "react";
+import { useT } from "@/i18n";
+import { ChallengeName } from "./level-heading";
+import type { MissionStatus } from "@/components/scene3d/mission-map";
+
+export type MissionCardProps = {
+  level: number;
+  challenge: number;
+  title: string;
+  stars: number;
+  status: MissionStatus;
+  /** Estrellas recién ganadas: aparecen con una animación de premio. */
+  fresh?: boolean;
+  /** Si se pasa, se llama antes de navegar (la animación del robot); debe llamar a preventDefault para detener el enlace. */
+  onPick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  onHover?: (on: boolean) => void;
+  compact?: boolean;
+};
+
+const ICON: Record<MissionStatus, string> = { locked: "🔒", new: "▶", next: "▶", done: "✓", perfect: "★" };
+const LABEL: Record<MissionStatus, string> = {
+  locked: "mission.locked",
+  new: "mission.new",
+  next: "mission.next",
+  done: "mission.done",
+  perfect: "mission.perfect",
+};
+
+/**
+ * Tarjeta de misión (un reto). Es un enlace normal a /nivel/{nivel}/{reto}: el estado solo cambia su aspecto.
+ * Material de «piedra y cristal» con borde grueso, brillo y un color por estado.
+ */
+export const MissionCard = forwardRef<HTMLDivElement, MissionCardProps>(function MissionCard(
+  { level, challenge, title, stars, status, fresh, onPick, onHover, compact },
+  ref,
+) {
+  const t = useT();
+  const locked = status === "locked";
+  const statusText = t(LABEL[status]);
+  const body = (
+    <>
+      <span className="mc-badge" aria-hidden>
+        <span className="mc-badge-n">{challenge}</span>
+      </span>
+      <span className="mc-main">
+        <span className="mc-title">
+          <ChallengeName level={level} challenge={challenge} title={title} />
+        </span>
+        <span className="mc-stars" aria-hidden>
+          {[0, 1, 2].map((k) => (
+            <span key={k} className={`mc-star ${k < stars ? "on" : ""} ${fresh && k < stars ? "fresh" : ""}`} style={{ animationDelay: `${k * 0.18}s` }}>
+              ★
+            </span>
+          ))}
+        </span>
+        <span className="mc-chip">
+          <span className="mc-chip-i" aria-hidden>
+            {ICON[status]}
+          </span>
+          {status === "new" ? t("mission.play") : statusText}
+        </span>
+      </span>
+    </>
+  );
+  const aria = t("mission.cardAria", { n: challenge, title, status: statusText, stars });
+  return (
+    <div ref={ref} className={`mc-wrap ${compact ? "mc-compact" : ""}`}>
+      {locked ? (
+        <div className="mc" data-status={status} aria-label={aria} aria-disabled="true" role="group">
+          {body}
+        </div>
+      ) : (
+        <Link
+          href={`/nivel/${level}/${challenge}`}
+          className="mc"
+          data-status={status}
+          aria-label={aria}
+          onClick={onPick}
+          onMouseEnter={() => onHover?.(true)}
+          onMouseLeave={() => onHover?.(false)}
+          onFocus={() => onHover?.(true)}
+          onBlur={() => onHover?.(false)}
+        >
+          {body}
+        </Link>
+      )}
+    </div>
+  );
+});
