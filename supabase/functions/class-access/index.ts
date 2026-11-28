@@ -9,6 +9,8 @@
 //   create-students { classroomId, students: [{ name }], requirePin }
 //   set-pin         { classroomId, studentId, mode: "random" | "none" }
 //   remove-student  { classroomId, studentId }
+//   remove-students { classroomId, studentIds: [id] }   (varios a la vez)
+//   remove-class    { classroomId }                      (borra la clase y las cuentas de sus alumnos)
 //
 // Los alumnos son usuarios de Supabase Auth con un correo sintético; su contraseña se
 // deriva con HMAC de la clave de servicio y nunca sale de aquí. Los PIN se guardan con
@@ -281,6 +283,47 @@ async function removeStudent(req: Request, body: Record<string, unknown>) {
   return { ok: true };
 }
 
+/** Borra varios alumnos de la clase (cuenta, progreso y pertenencia). Devuelve cuántos se borraron. */
+async function removeStudents(req: Request, body: Record<string, unknown>) {
+  const caller = await requireTeacher(req);
+  const classroom = await requireOwnClassroom(caller, body.classroomId);
+  const ids = Array.isArray(body.studentIds) ? [...new Set(body.studentIds.filter((x): x is string => typeof x === "string"))] : [];
+  if (ids.length === 0) throw new HttpError(400, "No hay alumnos seleccionados");
+  if (ids.length > 200) throw new HttpError(400, "Demasiados alumnos a la vez");
+  let removed = 0;
+  for (const id of ids) {
+    const cred = await requireStudentOf(classroom.id, id).catch(() => null);
+    if (!cred) continue;
+    const { error } = await admin.auth.admin.deleteUser(cred.student_id as string);
+    if (!error) removed += 1;
+  }
+  return { ok: true, removed };
+}
+
+/** Borra la clase y las cuentas de los alumnos que solo estaban en ella. */
+async function removeClass(req: Request, body: Record<string, unknown>) {
+  const caller = await requireTeacher(req);
+  const classroom = await requireOwnClassroom(caller, body.classroomId);
+  const { data: members } = await admin.from("classroom_members").select("student_id").eq("classroom_id", classroom.id);
+  const ids = (members ?? []).map((m: { student_id: string }) => m.student_id);
+  let removed = 0;
+  if (ids.length) {
+    const [{ data: creds }, { data: others }] = await Promise.all([
+      admin.from("student_credentials").select("student_id").in("student_id", ids),
+      admin.from("classroom_members").select("student_id").in("student_id", ids).neq("classroom_id", classroom.id),
+    ]);
+    const elsewhere = new Set((others ?? []).map((o: { student_id: string }) => o.student_id));
+    for (const c of creds ?? []) {
+      if (elsewhere.has(c.student_id as string)) continue; // sigue en otra clase: solo sale de esta
+      const { error } = await admin.auth.admin.deleteUser(c.student_id as string);
+      if (!error) removed += 1;
+    }
+  }
+  const { error } = await admin.from("classrooms").delete().eq("id", classroom.id);
+  if (error) throw new HttpError(500, "No se pudo eliminar la clase");
+  return { ok: true, removed };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
@@ -303,6 +346,10 @@ Deno.serve(async (req) => {
         return json(await setPin(req, body));
       case "remove-student":
         return json(await removeStudent(req, body));
+      case "remove-students":
+        return json(await removeStudents(req, body));
+      case "remove-class":
+        return json(await removeClass(req, body));
       default:
         return json({ error: "Acción desconocida" }, 400);
     }

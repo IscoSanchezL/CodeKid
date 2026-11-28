@@ -69,6 +69,7 @@ export function TeacherDashboard() {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
   const [tab, setTab] = useState<"progress" | "students">("progress");
   const [view, setView] = useState<"classes" | "admin">("classes");
 
@@ -272,6 +273,53 @@ export function TeacherDashboard() {
     }
   }
 
+  /** Alumnos marcados en la lista: se borran todos juntos. */
+  async function removePicked() {
+    if (!current || picked.size === 0) return;
+    if (!window.confirm(t("t.confirmRemoveMany", { n: picked.size }))) return;
+    setError(null);
+    setNotice(null);
+    setBusy(true);
+    try {
+      const r = await callClassAccess<{ removed: number }>({
+        action: "remove-students",
+        classroomId: current.id,
+        studentIds: [...picked],
+      });
+      setNotice(t("t.removedMany", { n: r.removed }));
+      setPicked(new Set());
+      await loadStudents(current.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo eliminar");
+    }
+    setBusy(false);
+  }
+
+  /** Borra la clase entera con las cuentas de sus alumnos. */
+  async function removeClass() {
+    if (!current) return;
+    if (
+      !window.confirm(
+        t("t.confirmRemoveClass", { name: current.name, n: students.length }),
+      )
+    )
+      return;
+    setError(null);
+    setNotice(null);
+    setBusy(true);
+    try {
+      await callClassAccess({ action: "remove-class", classroomId: current.id });
+      setNotice(t("t.removedClass", { name: current.name }));
+      setPicked(new Set());
+      setStudents([]);
+      setSelected(null);
+      await loadClasses();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo eliminar");
+    }
+    setBusy(false);
+  }
+
   async function signOut() {
     await createClient().auth.signOut();
     router.push("/");
@@ -331,7 +379,10 @@ export function TeacherDashboard() {
               <li key={c.id}>
                 <button
                   type="button"
-                  onClick={() => setSelected(c.id)}
+                  onClick={() => {
+                    setSelected(c.id);
+                    setPicked(new Set());
+                  }}
                   aria-current={c.id === selected}
                   className={`w-full rounded-xl px-3 py-2 text-left font-semibold ${c.id === selected ? "bg-brand text-brand-fg" : "hover:bg-surface-2"}`}
                 >
@@ -511,6 +562,18 @@ export function TeacherDashboard() {
                       {t("t.save")}
                     </Button>
                   </form>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                    <p className="text-sm text-muted">{t("t.dangerHelp")}</p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="border-danger text-danger"
+                      disabled={busy}
+                      onClick={removeClass}
+                    >
+                      🗑 {t("t.deleteClass")}
+                    </Button>
+                  </div>
                 </Card>
 
                 <div
@@ -611,9 +674,39 @@ export function TeacherDashboard() {
                     </Card>
 
                     <Card>
-                      <h2 className="mb-3 font-bold">
-                        {t("t.studentsN", { n: students.length })}
-                      </h2>
+                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="font-bold">
+                          {t("t.studentsN", { n: students.length })}
+                        </h2>
+                        {students.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                setPicked(
+                                  picked.size === students.length
+                                    ? new Set()
+                                    : new Set(students.map((s) => s.id)),
+                                )
+                              }
+                            >
+                              {picked.size === students.length
+                                ? t("t.pickNone")
+                                : t("t.pickAll")}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="border-danger text-danger"
+                              disabled={busy || picked.size === 0}
+                              onClick={removePicked}
+                            >
+                              🗑 {t("t.deletePicked", { n: picked.size })}
+                            </Button>
+                          </div>
+                        )}
+                      </div>
                       {students.length === 0 ? (
                         <p className="text-sm text-muted">
                           {t("t.noStudents")}
@@ -625,6 +718,18 @@ export function TeacherDashboard() {
                               key={s.id}
                               className="flex flex-wrap items-center gap-3 py-2"
                             >
+                              <input
+                                type="checkbox"
+                                checked={picked.has(s.id)}
+                                onChange={(e) => {
+                                  const next = new Set(picked);
+                                  if (e.target.checked) next.add(s.id);
+                                  else next.delete(s.id);
+                                  setPicked(next);
+                                }}
+                                aria-label={s.name}
+                                className="h-5 w-5 accent-[rgb(var(--brand))]"
+                              />
                               <FuzzyAvatar
                                 id={s.id}
                                 avatar={s.avatar}
