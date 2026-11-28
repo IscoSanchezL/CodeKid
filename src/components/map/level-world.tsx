@@ -5,17 +5,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useWallet } from "@/components/shop/use-wallet";
 import type { FuzzyVariant } from "@/components/game/fuzzy";
 import { biomeFor } from "@/components/scene3d/biomes";
-import { missionStatus, nextMission } from "@/components/scene3d/mission-map";
+import { missionStatus, nextMission, planNovelty } from "@/components/scene3d/mission-map";
 import type { LevelSceneApi } from "@/components/scene3d/level-scene";
 import { useT } from "@/i18n";
 import { planetOf } from "@/lib/levels";
+import { sfx } from "@/lib/audio";
 import { progressKey } from "@/lib/progress";
+import { unlockedLevels } from "@/lib/unlock";
 import { MissionCard } from "./mission-card";
 import { useMapProgress } from "./use-current-level";
 
 type Challenge = { challenge: number; title: string };
 
 const SEEN_KEY = "codekid:seen-stars:v1";
+const SEEN_PLANET = "codekid:seen-planet:v1";
 
 function canWebGL(): boolean {
   try {
@@ -45,6 +48,10 @@ export function LevelWorld({ level, challenges }: { level: number; challenges: C
   const [gl, setGl] = useState<boolean | null>(null);
   const [wide, setWide] = useState(true);
   const [fresh, setFresh] = useState<Set<number>>(new Set());
+  const [gains, setGains] = useState<Record<number, number>>({});
+  const [toast, setToast] = useState<"unlock" | "passed" | null>(null);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const fanfare = useRef<"unlock" | "passed" | null>(null);
   const busy = useRef(false);
 
   const open = state.ready && state.unlocked.has(level);
@@ -91,25 +98,47 @@ export function LevelWorld({ level, challenges }: { level: number; challenges: C
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gl, level, biome, variant, outfitKey]);
 
-  // Estrellas nuevas desde la última visita → celebración (solo se anuncia lo que subió; lo ya guardado no se repite)
+  // Novedades desde la última visita (solo lo que SUBIÓ): estrellas nuevas, mundo recién abierto, planeta superado
   useEffect(() => {
     if (!state.ready) return;
     try {
-      const seen = JSON.parse(window.localStorage.getItem(SEEN_KEY) ?? "{}") as Record<string, number>;
-      const up = new Set<number>();
-      challenges.forEach((c, i) => {
-        const k = progressKey(level, c.challenge);
-        if (seen[k] !== undefined && stars[i] > seen[k]) up.add(i);
-        seen[k] = stars[i];
+      const read = (k: string) => JSON.parse(window.localStorage.getItem(k) ?? "{}") as Record<string, number>;
+      const planets = read(SEEN_PLANET);
+      const n = planNovelty({
+        seenStars: read(SEEN_KEY),
+        seenPlanet: planets[String(level)],
+        keys: challenges.map((c) => progressKey(level, c.challenge)),
+        stars,
+        earned: unlockedLevels(state.progress, false).has(level),
+        passed: state.done.has(level),
       });
-      window.localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
-      setFresh(up);
+      window.localStorage.setItem(SEEN_KEY, JSON.stringify(n.seenStars));
+      planets[String(level)] = n.seenPlanet;
+      window.localStorage.setItem(SEEN_PLANET, JSON.stringify(planets));
+      setFresh(new Set(n.starsUp.map((s) => s.index)));
+      setGains(Object.fromEntries(n.starsUp.map((s) => [s.index, s.gained])));
+      fanfare.current = n.passedNow ? "passed" : n.unlock ? "unlock" : null;
+      setToast(fanfare.current);
     } catch {
       /* sin almacenamiento: simplemente no hay celebración */
     }
     // solo al terminar de cargar el progreso
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.ready, level]);
+
+  // Sonidos de premio (una vez por visita, cuando la isla ya existe)
+  const played = useRef(false);
+  useEffect(() => {
+    if (!api || played.current) return;
+    if (fanfare.current) {
+      played.current = true;
+      api.fanfare(fanfare.current);
+      window.setTimeout(() => sfx("win"), 300);
+    } else if (fresh.size) {
+      played.current = true;
+      window.setTimeout(() => sfx("star"), 450);
+    }
+  }, [api, fresh, toast]);
 
   useEffect(() => {
     api?.setStates(
@@ -128,9 +157,15 @@ export function LevelWorld({ level, challenges }: { level: number; challenges: C
     e.preventDefault();
     if (busy.current) return;
     busy.current = true;
+    setChosen(i);
+    api.setHover(i);
+    sfx("click");
     const href = (e.currentTarget as HTMLAnchorElement).getAttribute("href") ?? "/mapa";
     api.select(i).then(() => router.push(href));
-    window.setTimeout(() => (busy.current = false), 2500);
+    window.setTimeout(() => {
+      busy.current = false;
+      setChosen(null);
+    }, 2500);
   };
 
   const cards = challenges.map((c, i) => (
@@ -145,6 +180,8 @@ export function LevelWorld({ level, challenges }: { level: number; challenges: C
       stars={stars[i]}
       status={statuses[i]}
       fresh={fresh.has(i)}
+      gain={gains[i]}
+      pick={chosen === null ? null : chosen === i ? "chosen" : "other"}
       onPick={pick(i)}
       onHover={(on) => api?.setHover(on ? i : null)}
       compact={!(gl && wide)}
@@ -162,6 +199,12 @@ export function LevelWorld({ level, challenges }: { level: number; challenges: C
           aria-label={t("mission.worldAria", { name: biome.name })}
         >
           <div ref={hostRef} className="absolute inset-0" />
+          {toast && (
+            <div className="mw-toast" role="status">
+              <b aria-hidden>{toast === "passed" ? "🏆" : "🔓"}</b>
+              {t(toast === "passed" ? "mission.passed" : "mission.unlocked")}
+            </div>
+          )}
           {floating && (
             <ol className="m-0 list-none p-0">
               {cards.map((c, i) => (

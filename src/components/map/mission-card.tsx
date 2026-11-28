@@ -18,9 +18,13 @@ export type MissionCardProps = {
   onPick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   onHover?: (on: boolean) => void;
   compact?: boolean;
+  /** Estrellas ganadas en esta visita: sube un «+N ★» sobre la tarjeta. */
+  gain?: number;
+  /** Esta es la elegida (el robot va hacia ella) o hay otra elegida (esta se atenúa). */
+  pick?: "chosen" | "other" | null;
 };
 
-const ICON: Record<MissionStatus, string> = { locked: "🔒", new: "▶", next: "▶", done: "✓", perfect: "★" };
+const ICON: Record<MissionStatus, string> = { locked: "–", new: "▶", next: "▶", done: "✓", perfect: "★" };
 const LABEL: Record<MissionStatus, string> = {
   locked: "mission.locked",
   new: "mission.new",
@@ -34,7 +38,7 @@ const LABEL: Record<MissionStatus, string> = {
  * Material de «piedra y cristal» con borde grueso, brillo y un color por estado.
  */
 export const MissionCard = forwardRef<HTMLDivElement, MissionCardProps>(function MissionCard(
-  { level, challenge, title, stars, status, fresh, onPick, onHover, compact },
+  { level, challenge, title, stars, status, fresh, onPick, onHover, compact, gain, pick },
   ref,
 ) {
   const t = useT();
@@ -43,7 +47,7 @@ export const MissionCard = forwardRef<HTMLDivElement, MissionCardProps>(function
   const body = (
     <>
       <span className="mc-badge" aria-hidden>
-        <span className="mc-badge-n">{challenge}</span>
+        {locked ? <span className="mc-lock">🔒</span> : <span className="mc-badge-n">{challenge}</span>}
       </span>
       <span className="mc-main">
         <span className="mc-title">
@@ -67,7 +71,12 @@ export const MissionCard = forwardRef<HTMLDivElement, MissionCardProps>(function
   );
   const aria = t("mission.cardAria", { n: challenge, title, status: statusText, stars });
   return (
-    <div ref={ref} className={`mc-wrap ${compact ? "mc-compact" : ""}`}>
+    <div ref={ref} className={`mc-wrap ${compact ? "mc-compact" : ""}`} data-pick={pick ?? undefined}>
+      {!!gain && (
+        <span className="mc-gain" aria-hidden>
+          +{gain} ★
+        </span>
+      )}
       {locked ? (
         <div className="mc" data-status={status} aria-label={aria} aria-disabled="true" role="group">
           {body}
@@ -77,6 +86,7 @@ export const MissionCard = forwardRef<HTMLDivElement, MissionCardProps>(function
           href={`/nivel/${level}/${challenge}`}
           className="mc"
           data-status={status}
+          data-pick={pick ?? undefined}
           aria-label={aria}
           onClick={onPick}
           onMouseEnter={() => onHover?.(true)}

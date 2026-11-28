@@ -12,6 +12,8 @@ export const map: Part = {
     "mission.locked": "Bloqueada",
     "mission.worldAria": "Isla de misiones del mundo {name}",
     "mission.listAria": "Misiones del nivel",
+    "mission.unlocked": "¡Mundo desbloqueado!",
+    "mission.passed": "¡Planeta superado!",
     "mission.cardAria": "Misión {n}: {title}. {status}. {stars} de 3 estrellas",
 
     "map.h1": "Mapa de aventura",
@@ -70,6 +72,8 @@ export const map: Part = {
     "mission.locked": "Locked",
     "mission.worldAria": "Mission island of the {name} world",
     "mission.listAria": "Level missions",
+    "mission.unlocked": "World unlocked!",
+    "mission.passed": "Planet cleared!",
     "mission.cardAria": "Mission {n}: {title}. {status}. {stars} of 3 stars",
 
     "map.h1": "Adventure map",

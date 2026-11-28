@@ -15,6 +15,8 @@ export type World = {
   /** Límites de la isla en unidades del mundo (1 casilla = 1). */
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
   cell: (x: number, y: number) => THREE.Vector3;
+  /** Altura del terreno en un punto (x, z del mundo). */
+  heightAt: (x: number, z: number) => number;
   uniforms: { uTime: { value: number } };
   /** Se resuelve cuando los modelos GLB ya están colocados. */
   ready: Promise<void>;
@@ -688,6 +690,7 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
     group,
     bounds,
     cell: (x, y) => new THREE.Vector3(wx(x), topY, wz(y)),
+    heightAt: H,
     uniforms,
     ready,
     setTaken,

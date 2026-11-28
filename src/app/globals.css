@@ -1339,8 +1339,9 @@ button[role="tab"][aria-selected="true"] {
   will-change: transform;
 }
 .mc-wrap {
-  width: clamp(150px, 17vw, 210px);
+  width: clamp(160px, 18vw, 216px);
   perspective: 700px;
+  position: relative;
 }
 .mc-wrap.mc-compact {
   width: 100%;
@@ -1354,8 +1355,8 @@ button[role="tab"][aria-selected="true"] {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 12px 9px 9px;
+  gap: 11px;
+  padding: 10px 12px 10px 10px;
   border-radius: 20px;
   color: #0b1440;
   text-decoration: none;
@@ -1399,14 +1400,14 @@ a.mc:active {
   display: grid;
   place-items: center;
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   background: radial-gradient(circle at 32% 25%, #fff8, transparent 45%), linear-gradient(145deg, var(--mc-badge-a, #5aa2ff), var(--mc-badge-b, #2f5fe0));
   box-shadow: 0 3px 0 0 rgb(0 0 0 / 0.28), inset 0 -3px 0 rgb(0 0 0 / 0.18), inset 0 2px 0 rgb(255 255 255 / 0.55);
 }
 .mc-badge-n {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 900;
   color: #fff;
   text-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
@@ -1420,8 +1421,8 @@ a.mc:active {
 }
 .mc-title {
   font-weight: 800;
-  font-size: 13.5px;
-  line-height: 1.15;
+  font-size: 15px;
+  line-height: 1.12;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -1431,7 +1432,7 @@ a.mc:active {
 .mc-stars {
   display: flex;
   gap: 1px;
-  font-size: 17px;
+  font-size: 21px;
   line-height: 1;
 }
 .mc-star {
@@ -1463,9 +1464,9 @@ a.mc:active {
   align-self: flex-start;
   gap: 4px;
   margin-top: 1px;
-  padding: 1px 8px 1px 5px;
+  padding: 2px 9px 2px 5px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.01em;
   color: var(--mc-chip-fg, #14532d);
@@ -1475,8 +1476,8 @@ a.mc:active {
 .mc-chip-i {
   display: grid;
   place-items: center;
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   font-size: 9px;
   color: #fff;
@@ -1575,5 +1576,166 @@ a.mc:active {
   .mc-star.fresh {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ── Refinamiento: estados muy distintos incluso sin leer ─────────────────────────────────────── */
+.mc-lock {
+  font-size: 22px;
+  filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.3));
+}
+/* disponible/siguiente: borde de color y una flecha de «¡toca aquí!» */
+.mc[data-status="next"],
+.mc[data-status="new"] {
+  border-color: rgb(var(--mc-glow));
+}
+.mc[data-status="next"] {
+  box-shadow:
+    0 5px 0 0 var(--mc-edge),
+    0 14px 26px -10px rgb(0 0 0 / 0.45),
+    0 0 0 5px rgb(var(--mc-glow) / 0.4),
+    0 0 26px 2px rgb(var(--mc-glow) / 0.6);
+}
+.mc[data-status="next"] .mc-chip {
+  animation: mc-chip 1.6s ease-in-out infinite;
+}
+@keyframes mc-chip {
+  50% {
+    transform: scale(1.08);
+  }
+}
+.mc[data-status="locked"] .mc-title {
+  opacity: 0.8;
+}
+/* hover/foco: la tarjeta sube, se agranda y se enciende con el color de su estado */
+@media (hover: hover) {
+  a.mc:hover,
+  a.mc:focus-visible {
+    transform: translateY(-7px) scale(1.07);
+    border-color: rgb(var(--mc-glow));
+    box-shadow:
+      0 8px 0 0 var(--mc-edge),
+      0 24px 36px -10px rgb(0 0 0 / 0.5),
+      0 0 0 5px rgb(var(--mc-glow) / 0.65),
+      0 0 30px 4px rgb(var(--mc-glow) / 0.6);
+    z-index: 3;
+  }
+}
+a.mc:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+/* elegida: se queda levantada y brillando; las demás bajan de intensidad mientras el robot salta */
+.mc[data-pick="chosen"] {
+  transform: translateY(-9px) scale(1.1);
+  box-shadow:
+    0 8px 0 0 var(--mc-edge),
+    0 28px 40px -10px rgb(0 0 0 / 0.55),
+    0 0 0 6px rgb(255 255 255 / 0.95),
+    0 0 40px 8px rgb(var(--mc-glow) / 0.85);
+  z-index: 4;
+}
+.mc[data-pick="other"] {
+  opacity: 0.55;
+  filter: saturate(0.7);
+  transition: opacity 0.25s, filter 0.25s;
+}
+/* «+N ★» que sube cuando ganas estrellas */
+.mc-gain {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  z-index: 5;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #5a3a00;
+  background: linear-gradient(180deg, #fff3a8, #ffc524);
+  box-shadow: 0 3px 0 0 #c98a00, 0 0 22px 4px rgb(255 197 36 / 0.7);
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0;
+  animation: mc-gain 2.2s 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes mc-gain {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 24px) scale(0.4);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -12px) scale(1.25);
+  }
+  32% {
+    transform: translate(-50%, -8px) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -64px) scale(1);
+  }
+}
+/* aviso de mundo: aparece sobre la isla con rebote */
+.mw-toast {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px 10px 14px;
+  border-radius: 999px;
+  font-size: clamp(15px, 2.2vw, 20px);
+  font-weight: 900;
+  color: #0b1440;
+  background: linear-gradient(180deg, #ffffff, #e4ecff);
+  border: 3px solid #fff;
+  box-shadow: 0 5px 0 0 #9fb2ee, 0 18px 32px -10px rgb(0 0 0 / 0.5), 0 0 34px 4px rgb(255 214 90 / 0.6);
+  pointer-events: none;
+  animation: mw-toast 4.6s cubic-bezier(0.2, 1.2, 0.3, 1) 0.4s both;
+}
+.mw-toast b {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffe27a, #ff9f0a);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.6), 0 2px 0 rgb(0 0 0 / 0.25);
+}
+@keyframes mw-toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30px) scale(0.6);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.08);
+  }
+  18% {
+    transform: translate(-50%, 0) scale(1);
+  }
+  86% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -16px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-gain,
+  .mw-toast,
+  .mc[data-status="next"] .mc-chip {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+  .mc-gain {
+    display: none;
   }
 }

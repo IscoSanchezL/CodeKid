@@ -12,6 +12,8 @@ export type Robot = {
   setMood: (m: Mood) => void;
   /** Brazos arriba (0 = abajo, 1 = arriba) y parpadeo. */
   pose: (arms: number, blink: boolean) => void;
+  /** Cada brazo por separado (para saludar con uno solo). */
+  armsPose: (left: number, right: number) => void;
   dispose: () => void;
 };
 
@@ -361,12 +363,15 @@ export function createRobot(variant: FuzzyVariant, outfit?: Outfit): Robot {
     mouth.scale.set(m === "happy" ? 1.35 : 1, 1, 1);
     mouth.position.y = m === "happy" ? 0.33 : 0.34;
   }
-  function pose(armsUp: number, blink: boolean) {
-    arms.forEach((a, i) => {
+  function armsPose(left: number, right: number) {
+    [left, right].forEach((up, i) => {
       const sx = i === 0 ? -1 : 1;
-      a.rotation.z = sx * (0.2 + armsUp * 2.4);
-      a.position.y = 0.4 + armsUp * 0.14;
+      arms[i].rotation.z = sx * (0.2 + up * 2.4);
+      arms[i].position.y = 0.4 + up * 0.14;
     });
+  }
+  function pose(armsUp: number, blink: boolean) {
+    armsPose(armsUp, armsUp);
     if (moodNow !== "bump") eyes.scale.y = blink ? 0.12 : moodNow === "happy" ? 0.7 : 1;
   }
   function dispose() {
@@ -375,5 +380,5 @@ export function createRobot(variant: FuzzyVariant, outfit?: Outfit): Robot {
     textures.forEach((t) => t.dispose());
   }
   void flat;
-  return { root, inner, setMood, pose, dispose };
+  return { root, inner, setMood, pose, armsPose, dispose };
 }

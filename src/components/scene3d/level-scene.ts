@@ -16,6 +16,8 @@ export type LevelSceneApi = {
   setHover: (i: number | null) => void;
   /** El robot salta hasta el pedestal i; se resuelve al aterrizar. */
   select: (i: number) => Promise<void>;
+  /** Fiesta de mundo: "unlock" (mundo recién abierto) o "passed" (planeta superado). */
+  fanfare: (kind: "unlock" | "passed") => void;
   dispose: () => void;
 };
 
@@ -72,6 +74,7 @@ type Pad = {
   status: MissionStatus;
   stars: THREE.Object3D[];
   arrow: THREE.Object3D | null;
+  beam: THREE.Mesh | null;
 };
 
 /**
@@ -141,6 +144,33 @@ export function createLevelScene(
   const glowTex = glowTexture();
   const haloMat = new THREE.SpriteMaterial({ map: glowTex, color: "#ffd75a", transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending });
   const arrowG = new THREE.ConeGeometry(0.13, 0.28, 8);
+  const beamG = new THREE.CylinderGeometry(0.2, 0.34, 2.4, 20, 1, true);
+  const beamMat = {
+    next: new THREE.MeshBasicMaterial({ color: "#5dffb0", transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
+    new: new THREE.MeshBasicMaterial({ color: "#9af0c8", transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
+  };
+  const shockG = new THREE.RingGeometry(0.42, 0.54, 44);
+  shockG.rotateX(-Math.PI / 2);
+  const pillarG = new THREE.CylinderGeometry(0.2, 0.36, 3.4, 20, 1, true);
+  const paperG = new THREE.PlaneGeometry(0.11, 0.17);
+  const spark = (() => {
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 64;
+    const c = cv.getContext("2d")!;
+    c.translate(32, 32);
+    c.fillStyle = "#fff";
+    c.beginPath();
+    for (let k = 0; k < 8; k++) {
+      const r = k % 2 ? 7 : 30;
+      const a = (k / 8) * Math.PI * 2 - Math.PI / 2;
+      c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    c.closePath();
+    c.fill();
+    const tx = new THREE.CanvasTexture(cv);
+    tx.colorSpace = THREE.SRGBColorSpace;
+    return tx;
+  })();
   const lockBodyG = prep(paint(new THREE.BoxGeometry(0.28, 0.22, 0.14), "#4b5563", "#9ca3af", { ao: 0.2 }));
   const lockArcG = new THREE.TorusGeometry(0.085, 0.025, 8, 14, Math.PI);
   const lockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.4 });
@@ -163,28 +193,40 @@ export function createLevelScene(
     const deco = new THREE.Group();
     group.add(base, top, ring, deco);
     scene.add(group);
-    return { group, top, ring, deco, pos: new THREE.Vector3(pos.x, PAD_Y, pos.z), hover: 0, status: "new", stars: [], arrow: null };
+    return { group, top, ring, deco, pos: new THREE.Vector3(pos.x, PAD_Y, pos.z), hover: 0, status: "new", stars: [], arrow: null, beam: null };
   });
 
   // ── Robot guía ────────────────────────────────────────────────────────────────────────────────
+  // Vive en un rincón libre del primer plano (nunca delante de una tarjeta), mira al reto recomendado y saluda.
   const robot: Robot = createRobot(init.variant, init.outfit);
-  robot.root.scale.setScalar(1.05);
+  const ROBOT_S = 1.45;
+  robot.root.scale.setScalar(ROBOT_S);
   scene.add(robot.root);
-  const robotPos = pads[0].pos.clone();
-  robotPos.y = PAD_Y + 0.15;
+  const homeCell = world.cell(8, 2);
+  const home = new THREE.Vector3(homeCell.x + 0.15, PAD_Y + 0.04, homeCell.z + 0.1);
+  const robotPos = home.clone();
   let robotFrom = robotPos.clone();
   let robotTo = robotPos.clone();
   let hopT = 1;
   let hopDone: (() => void) | null = null;
-  let guideIndex = 0;
+  let yawCur = 0;
   let cheerUntil = 0;
+  let cheerStart = -9;
+  let kick = 0;
   let mood: Mood = "idle";
   robot.setMood("idle");
+  const guideGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: "#8ff3c8", transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+  guideGlow.scale.set(1.9, 1.9, 1);
+  guideGlow.position.copy(home).add(new THREE.Vector3(0, 0.04, 0));
+  scene.add(guideGlow);
 
   // ── Estado de pedestales ────────────────────────────────────────────────────────────────────────
   let hoverIdx: number | null = null;
   let nextIdx = 0;
   const bursts: { pts: THREE.Points; vel: Float32Array; born: number }[] = [];
+  const fx: { update: (t: number, dt: number) => boolean; dispose: () => void }[] = [];
+  const queue: { at: number; fn: () => void }[] = [];
+  const celebrated = new Set<number>();
   const popAt = new Map<number, number>();
   let tNow = 0;
 
@@ -201,6 +243,7 @@ export function createLevelScene(
       while (pad.deco.children.length) pad.deco.remove(pad.deco.children[0]);
       pad.stars = [];
       pad.arrow = null;
+      pad.beam = null;
       if (s.status === "locked") {
         const body = new THREE.Mesh(lockBodyG, lockMat);
         body.position.y = 0.32;
@@ -227,23 +270,128 @@ export function createLevelScene(
         arrow.visible = s.status === "next";
         pad.deco.add(arrow);
         pad.arrow = arrow;
+        const beam = new THREE.Mesh(beamG, s.status === "next" ? beamMat.next : beamMat.new);
+        beam.position.y = 1.35;
+        pad.deco.add(beam);
+        pad.beam = beam;
       }
     });
-    // el robot espera junto al reto recomendado
-    guideIndex = next;
-    robotFrom = robotPos.clone();
-    robotTo = new THREE.Vector3(pads[next].pos.x, PAD_Y + 0.15, pads[next].pos.z);
-    if (hopT >= 1 && robotPos.distanceTo(robotTo) > 0.01) hopT = 0;
-    // celebración: confeti y estrellas que aparecen con rebote
-    celebrate.forEach((i) => {
-      popAt.set(i, tNow);
-      burst(pads[i].pos);
+    // celebración: estrellas que aparecen con rebote, onda de luz, pilar, confeti y destellos (escalonado)
+    const fresh = celebrate.filter((i) => !celebrated.has(i));
+    fresh.forEach((i, k) => {
+      celebrated.add(i);
+      const at = tNow + 0.4 + k * 0.5;
+      popAt.set(i, at);
+      queue.push({ at, fn: () => cele(i) });
     });
-    if (celebrate.length) cheerUntil = tNow + 2.4;
+    if (fresh.length) {
+      cheerStart = tNow + 0.35;
+      cheerUntil = tNow + 0.35 + 1.8 + fresh.length * 0.5;
+    }
+  }
+
+  function cele(i: number) {
+    const at = pads[i].pos;
+    burst(at);
+    shock(at, "#ffd75a");
+    pillar(at, "#ffe58a");
+    paper(at);
+    kick = Math.max(kick, 1.6);
+  }
+
+  function shock(at: THREE.Vector3, color: string) {
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(shockG, mat);
+    m.position.set(at.x, at.y + 0.12, at.z);
+    scene.add(m);
+    const born = tNow;
+    fx.push({
+      update(t) {
+        const u = (t - born) / 0.95;
+        m.scale.setScalar(1 + u * 3.8);
+        mat.opacity = 0.7 * (1 - Math.min(1, u)) ** 2;
+        return u >= 1;
+      },
+      dispose() {
+        scene.remove(m);
+        mat.dispose();
+      },
+    });
+  }
+
+  function pillar(at: THREE.Vector3, color: string) {
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(pillarG, mat);
+    m.position.set(at.x, at.y + 1.7, at.z);
+    scene.add(m);
+    const born = tNow;
+    fx.push({
+      update(t) {
+        const u = Math.min(1, (t - born) / 1.1);
+        m.scale.set(1 + u * 0.6, 1, 1 + u * 0.6);
+        mat.opacity = 0.6 * (1 - u) * Math.min(1, u * 8);
+        return u >= 1;
+      },
+      dispose() {
+        scene.remove(m);
+        mat.dispose();
+      },
+    });
+  }
+
+  /** Confeti de papel: piezas planas que giran y se mecen al caer. */
+  function paper(at: THREE.Vector3) {
+    const n = quality.lowPower ? 18 : 30;
+    const mat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    const mesh = new THREE.InstancedMesh(paperG, mat, n);
+    mesh.frustumCulled = false;
+    const pal = ["#ffc524", "#ff6bd6", "#22d3ee", "#7be8b5", "#ffffff", "#ff7a59"].map((c) => col(c));
+    const P = new Float32Array(n * 3);
+    const V = new Float32Array(n * 3);
+    const R = new Float32Array(n * 3);
+    const S = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      P.set([at.x, at.y + 0.5, at.z], i * 3);
+      const a = Math.random() * Math.PI * 2;
+      const sp = 0.6 + Math.random() * 1.5;
+      V.set([Math.cos(a) * sp, 3 + Math.random() * 2.4, Math.sin(a) * sp], i * 3);
+      R.set([Math.random() * 6, Math.random() * 6, Math.random() * 6], i * 3);
+      S.set([(Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12], i * 3);
+      mesh.setColorAt(i, pal[i % pal.length]);
+    }
+    scene.add(mesh);
+    const born = tNow;
+    const dummy = new THREE.Object3D();
+    fx.push({
+      update(t, dt) {
+        const age = t - born;
+        for (let i = 0; i < n; i++) {
+          V[i * 3 + 1] -= 6 * dt;
+          V[i * 3] *= 0.992;
+          V[i * 3 + 2] *= 0.992;
+          if (V[i * 3 + 1] < -1.2) V[i * 3 + 1] = -1.2;
+          P[i * 3] += (V[i * 3] + Math.sin(t * 5 + i) * 0.35) * dt;
+          P[i * 3 + 1] += V[i * 3 + 1] * dt;
+          P[i * 3 + 2] += (V[i * 3 + 2] + Math.cos(t * 4 + i) * 0.35) * dt;
+          dummy.position.set(P[i * 3], Math.max(P[i * 3 + 1], at.y + 0.05), P[i * 3 + 2]);
+          dummy.rotation.set(R[i * 3] + S[i * 3] * age, R[i * 3 + 1] + S[i * 3 + 1] * age, R[i * 3 + 2] + S[i * 3 + 2] * age);
+          dummy.scale.setScalar(Math.max(0.001, Math.min(1, (2.6 - age) / 0.6)));
+          dummy.updateMatrix();
+          mesh.setMatrixAt(i, dummy.matrix);
+        }
+        mesh.instanceMatrix.needsUpdate = true;
+        return age > 2.6;
+      },
+      dispose() {
+        scene.remove(mesh);
+        mesh.dispose();
+        mat.dispose();
+      },
+    });
   }
 
   function burst(at: THREE.Vector3) {
-    const n = 46;
+    const n = quality.lowPower ? 26 : 40;
     const pos = new Float32Array(n * 3);
     const colr = new Float32Array(n * 3);
     const vel = new Float32Array(n * 3);
@@ -259,7 +407,7 @@ export function createLevelScene(
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     g.setAttribute("color", new THREE.BufferAttribute(colr, 3));
-    const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.11, vertexColors: true, map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.2, vertexColors: true, map: spark, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     pts.frustumCulled = false;
     scene.add(pts);
     bursts.push({ pts, vel, born: tNow });
@@ -290,7 +438,7 @@ export function createLevelScene(
     pads.forEach((pad, i) => {
       const el = cards![i];
       if (!el) return;
-      tmp.set(pad.pos.x, pad.pos.y + 0.95, pad.pos.z).project(camera);
+      tmp.set(pad.pos.x, pad.pos.y + (i < 3 ? 1.2 : 0.95), pad.pos.z).project(camera);
       const x = (tmp.x * 0.5 + 0.5) * w;
       const y = (-tmp.y * 0.5 + 0.5) * h;
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
@@ -312,6 +460,22 @@ export function createLevelScene(
     tNow += dt;
     const t = tNow;
     world.update(t, dt, opts.calm);
+
+    for (let q = queue.length - 1; q >= 0; q--) {
+      if (tNow >= queue[q].at) {
+        const f = queue[q].fn;
+        queue.splice(q, 1);
+        f();
+      }
+    }
+    for (let f = fx.length - 1; f >= 0; f--) {
+      if (fx[f].update(t, dt)) {
+        fx[f].dispose();
+        fx.splice(f, 1);
+      }
+    }
+    beamMat.next.opacity = opts.calm ? 0.2 : 0.16 + Math.sin(t * 2.6) * 0.06;
+    beamMat.new.opacity = opts.calm ? 0.1 : 0.08 + Math.sin(t * 2.2 + 1) * 0.03;
 
     pads.forEach((pad, i) => {
       const targetHover = hoverIdx === i ? 1 : 0;
@@ -348,8 +512,8 @@ export function createLevelScene(
         pos.setXYZ(i, pos.getX(i) + bu.vel[i * 3] * dt, pos.getY(i) + bu.vel[i * 3 + 1] * dt, pos.getZ(i) + bu.vel[i * 3 + 2] * dt);
       }
       pos.needsUpdate = true;
-      (bu.pts.material as THREE.PointsMaterial).opacity = Math.max(0, 1 - age / 1.8);
-      if (age > 1.8) {
+      (bu.pts.material as THREE.PointsMaterial).opacity = Math.max(0, 1 - age / 1.5);
+      if (age > 1.5) {
         scene.remove(bu.pts);
         bu.pts.geometry.dispose();
         (bu.pts.material as THREE.Material).dispose();
@@ -357,24 +521,46 @@ export function createLevelScene(
       }
     }
 
-    // robot guía: salta hasta su pedestal; si no, respira y mira a la cámara
-    if (hopT < 1) hopT = Math.min(1, hopT + dt / 0.55);
+    // robot guía: espera en su rincón, mira al reto recomendado, saluda de vez en cuando y salta al pedestal elegido
+    if (hopT < 1) hopT = Math.min(1, hopT + dt / 0.8);
     const e = hopT * hopT * (3 - 2 * hopT);
     robotPos.lerpVectors(robotFrom, robotTo, e);
-    const hop = hopT < 1 ? Math.sin(Math.PI * hopT) * 0.55 : 0;
-    const cheering = t < cheerUntil;
-    const bob = opts.calm ? 0 : Math.sin(t * 2.2) * 0.012;
-    robot.root.position.set(robotPos.x, robotPos.y + hop + bob + (cheering ? Math.abs(Math.sin(t * 7)) * 0.2 : 0), robotPos.z + 0.78);
-    const dx = robotTo.x - robotFrom.x;
-    const yawGoal = hopT < 1 && Math.abs(dx) > 0.05 ? (dx > 0 ? 0.9 : -0.9) : 0.2;
-    robot.root.rotation.y += (yawGoal - robot.root.rotation.y) * Math.min(1, dt * 10);
-    robot.inner.scale.set(1 - (hopT < 1 ? Math.sin(Math.PI * hopT) * 0.05 : 0), 1 + (hopT < 1 ? Math.sin(Math.PI * hopT) * 0.1 : 0), 1);
+    const hop = hopT < 1 ? Math.sin(Math.PI * hopT) * 1.0 : 0;
+    const cheering = t >= cheerStart && t < cheerUntil;
+    const bob = opts.calm ? 0 : Math.sin(t * 2.2) * 0.014;
+    const jump = cheering ? Math.abs(Math.sin((t - cheerStart) * 7)) * 0.3 : 0;
+    robot.root.position.set(robotPos.x, robotPos.y + hop + bob + jump, robotPos.z);
+    guideGlow.position.set(robotPos.x, PAD_Y + 0.06, robotPos.z);
+    (guideGlow.material as THREE.SpriteMaterial).opacity = (hopT < 1 ? 0.25 : 0.5) + (opts.calm ? 0 : Math.sin(t * 2) * 0.08);
+    const np = pads[nextIdx]?.pos ?? pads[0].pos;
+    const tgt = hopT < 1 ? robotTo : np;
+    const toX = tgt.x - robotPos.x;
+    const toZ = tgt.z - robotPos.z;
+    const face = Math.max(-1.15, Math.min(1.15, Math.atan2(toX, toZ) * 0.6)) + 0.12;
+    yawCur += (face - yawCur) * Math.min(1, dt * 8);
+    const spinU = cheering ? Math.min(1, (t - cheerStart) / 0.9) : 1;
+    robot.root.rotation.y = yawCur + (1 - (1 - spinU) ** 3) * Math.PI * 2 * (cheering && spinU < 1 ? 1 : 0);
+    const sq = hopT < 1 ? Math.sin(Math.PI * hopT) : 0;
+    robot.inner.scale.set(1 - sq * 0.05, 1 + sq * 0.1, 1 - sq * 0.05);
     const wantMood: Mood = cheering ? "happy" : "idle";
     if (wantMood !== mood) {
       mood = wantMood;
       robot.setMood(mood);
     }
-    robot.pose(cheering ? 1 : 0, t % 3.4 < 0.12);
+    // saludo con una mano cada ~7 s (solo si hay movimiento permitido)
+    const wave = !opts.calm && !cheering && hopT >= 1 && t % 7 > 5.4 && t % 7 < 6.8 ? 0.62 + Math.sin(t * 13) * 0.2 : 0;
+    if (cheering) robot.pose(1, t % 3.4 < 0.12);
+    else {
+      robot.pose(0, t % 3.4 < 0.12);
+      if (wave) robot.armsPose(0, wave);
+    }
+    if (kick > 0.01) kick *= Math.exp(-dt * 6);
+    else kick = 0;
+    const fovNow = FOV + kick;
+    if (Math.abs(camera.fov - fovNow) > 0.001) {
+      camera.fov = fovNow;
+      camera.updateProjectionMatrix();
+    }
     if (hopT >= 1 && hopDone) {
       const f = hopDone;
       hopDone = null;
@@ -415,12 +601,21 @@ export function createLevelScene(
     },
     select(i) {
       return new Promise((resolve) => {
-        guideIndex = i;
         robotFrom = robotPos.clone();
         robotTo = new THREE.Vector3(pads[i].pos.x, PAD_Y + 0.15, pads[i].pos.z);
         hopT = 0;
         hopDone = resolve;
+        shock(pads[i].pos, "#7bffc4");
       });
+    },
+    fanfare(kind) {
+      const order = kind === "passed" ? [0, 1, 2, 3, 4] : [0];
+      order.forEach((i, k) => queue.push({ at: tNow + 0.3 + k * 0.32, fn: () => cele(i) }));
+      if (kind === "unlock") {
+        pads.forEach((p, k) => queue.push({ at: tNow + 0.5 + k * 0.18, fn: () => shock(p.pos, "#a8f0ff") }));
+      }
+      cheerStart = tNow + 0.3;
+      cheerUntil = tNow + 0.3 + 2.4 + order.length * 0.3;
     },
     dispose() {
       cancelAnimationFrame(raf);
@@ -432,6 +627,8 @@ export function createLevelScene(
         b.pts.geometry.dispose();
         (b.pts.material as THREE.Material).dispose();
       });
+      fx.forEach((f) => f.dispose());
+      [beamG, shockG, pillarG, paperG, beamMat.next, beamMat.new, spark, guideGlow.material].forEach((o) => o.dispose());
       [baseG, topG, ringG, starG, arrowG, lockBodyG, lockArcG, stoneMat, starMat, haloMat, lockMat, lockArcMat, glowTex, bg].forEach((o) => o.dispose());
       pads.forEach((p) => {
         (p.top.material as THREE.Material).dispose();
@@ -442,7 +639,6 @@ export function createLevelScene(
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
-      void guideIndex;
       void nextIdx;
     },
   };
