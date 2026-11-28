@@ -1739,3 +1739,249 @@ a.mc:focus-visible {
     display: none;
   }
 }
+
+/* ═══ Archipiélago: mapa principal 3D ═══════════════════════════════════════════════════════════ */
+.ar-page {
+  background: linear-gradient(180deg, #3a9cf0 0, #5db4f6 520px, #8fd3ff 1100px, #eef9ff 2000px);
+}
+.ar-hud {
+  background: linear-gradient(180deg, rgb(20 40 110 / 0.62), rgb(10 24 80 / 0.7));
+  border: 2px solid rgb(255 255 255 / 0.55);
+  box-shadow: 0 4px 0 0 rgb(0 0 0 / 0.18), 0 14px 26px -12px rgb(0 20 80 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.4);
+  backdrop-filter: blur(10px);
+  text-decoration: none;
+}
+.ar-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 4px solid #fff;
+  box-shadow: 0 24px 50px -24px rgb(20 60 160 / 0.6), 0 6px 0 0 rgb(0 0 0 / 0.12);
+  isolation: isolate;
+  background: linear-gradient(180deg, #3a9cf0, #eef9ff);
+}
+.ar-wide {
+  height: clamp(460px, min(50vw, calc(100dvh - 190px)), 760px);
+}
+.ar-anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  will-change: transform;
+}
+.ar-wrap {
+  position: relative;
+  width: clamp(140px, 12vw, 170px);
+}
+.ar-tall .ar-wrap {
+  width: min(150px, 41vw);
+}
+.ar-wrap.ar-listed {
+  width: 100%;
+}
+.ar-label {
+  --ar-a: #ffffff;
+  --ar-b: #e8eefc;
+  --ar-edge: #b7c3e6;
+  --ar-glow: 120 160 255;
+  --ar-badge-a: #5aa2ff;
+  --ar-badge-b: #2f5fe0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 18px;
+  color: #0b1440;
+  text-decoration: none;
+  background: radial-gradient(120% 90% at 20% 0%, rgb(255 255 255 / 0.85), transparent 55%), linear-gradient(165deg, var(--ar-a), var(--ar-b));
+  border: 2px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 4px 0 0 var(--ar-edge), 0 12px 22px -10px rgb(0 20 80 / 0.55);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s;
+}
+.ar-label::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 15px;
+  pointer-events: none;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.9), inset 0 -3px 0 rgb(0 0 0 / 0.06);
+}
+.ar-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 17px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
+  background: radial-gradient(circle at 32% 25%, #fff8, transparent 45%), linear-gradient(145deg, var(--ar-badge-a), var(--ar-badge-b));
+  box-shadow: 0 3px 0 0 rgb(0 0 0 / 0.26), inset 0 -3px 0 rgb(0 0 0 / 0.18), inset 0 2px 0 rgb(255 255 255 / 0.55);
+}
+.ar-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+.ar-name {
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.ar-chip {
+  align-self: flex-start;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #4b5262;
+  background: #d3d8e3;
+}
+.ar-go {
+  color: #053d22;
+  background: #22e08a;
+  animation: mc-chip 1.6s ease-in-out infinite;
+}
+.ar-label [class*="text-warn"] {
+  font-size: 13px;
+  line-height: 1.1;
+}
+.ar-label[data-status="current"] {
+  --ar-a: #f4fff8;
+  --ar-b: #cdf5dd;
+  --ar-edge: #3cc486;
+  --ar-glow: 34 224 138;
+  --ar-badge-a: #4df0a0;
+  --ar-badge-b: #0f9d5c;
+  border-color: rgb(34 224 138);
+  box-shadow: 0 4px 0 0 var(--ar-edge), 0 12px 22px -10px rgb(0 20 80 / 0.55), 0 0 0 4px rgb(34 224 138 / 0.4), 0 0 24px 2px rgb(34 224 138 / 0.6);
+  animation: mc-float 2.4s ease-in-out infinite;
+}
+.ar-label[data-status="done"] {
+  --ar-a: #fffdf0;
+  --ar-b: #fff0c0;
+  --ar-edge: #e6b832;
+  --ar-glow: 255 197 36;
+  --ar-badge-a: #ffd75e;
+  --ar-badge-b: #e89b00;
+}
+.ar-label[data-status="open"] {
+  --ar-edge: #8fb3ff;
+  --ar-glow: 90 162 255;
+}
+.ar-label[data-status="locked"] {
+  --ar-a: #e6e9f0;
+  --ar-b: #c3c9d6;
+  --ar-edge: #8d95a8;
+  --ar-badge-a: #aab1c2;
+  --ar-badge-b: #7b8399;
+  color: #4b5262;
+  filter: saturate(0.5);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+a.ar-label:hover,
+a.ar-label:focus-visible,
+.ar-wrap[data-hover="1"] .ar-label {
+  transform: translateY(-4px) scale(1.07);
+  border-color: rgb(var(--ar-glow));
+  box-shadow: 0 6px 0 0 var(--ar-edge), 0 18px 28px -10px rgb(0 20 80 / 0.55), 0 0 0 4px rgb(var(--ar-glow) / 0.6), 0 0 26px 3px rgb(var(--ar-glow) / 0.55);
+  z-index: 3;
+}
+a.ar-label:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.ar-adv {
+  position: absolute;
+  right: -8px;
+  top: -12px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #f5c6ff;
+  font-size: 15px;
+  text-decoration: none;
+  background: linear-gradient(180deg, #d946ef, #4f46e5);
+  box-shadow: 0 0 14px rgb(255 120 240 / 0.8), 0 3px 0 rgb(0 0 0 / 0.25);
+}
+.ar-adv.is-done {
+  border-color: #fde68a;
+  background: linear-gradient(180deg, #fcd34d, #fb923c);
+}
+.ar-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  max-width: 210px;
+  padding: 7px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #0b1440;
+  text-align: center;
+  background: #fff;
+  box-shadow: 0 4px 0 #b7c3e6, 0 14px 24px -10px rgb(0 20 80 / 0.5);
+  pointer-events: none;
+  animation: ar-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 1.2s both;
+}
+.ar-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow: 3px 3px 0 #b7c3e6;
+}
+@keyframes ar-pop {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-label[data-status="current"],
+  .ar-go,
+  .ar-bubble {
+    animation: none !important;
+  }
+  .ar-bubble {
+    opacity: 1;
+  }
+}
+.ar-tall .ar-badge {
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+}
+.ar-tall .ar-label {
+  gap: 6px;
+  padding-right: 8px;
+}
+.ar-tall .ar-name {
+  font-size: 12px;
+}

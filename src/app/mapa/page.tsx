@@ -7,10 +7,10 @@ export const metadata: Metadata = { title: "Mapa de aventura" };
 
 export default function MapaPage() {
   return (
-    <div data-theme="dark" className="cosmos-page min-h-dvh text-fg">
+    <div data-theme="dark" className="ar-page min-h-dvh text-fg">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
         <Logo />
-        <p className="hidden font-mono text-xs uppercase tracking-[0.25em] text-cyan-200/80 sm:block">
+        <p className="hidden rounded-full bg-[#0b1440]/55 px-4 py-1 font-mono text-xs uppercase tracking-[0.25em] text-amber-100 backdrop-blur sm:block">
           <T k="map.touch" />
         </p>
       </header>

@@ -8,13 +8,15 @@ import { col, flat, hash2, merge, mix, paint, prep, put, rng, slab, jitter, stil
 import { landmark as procLandmark, tree as procTree } from "./props";
 import { buildTerrain, grainTexture, type Terrain } from "./terrain";
 
-export type Quality = { shadows: boolean; shadowSize: number; particles: number; lowPower: boolean };
+export type Quality = { shadows: boolean; shadowSize: number; particles: number; lowPower: boolean; /** Solo la isla: sin paisaje lejano (el mapa general lo pone una vez para todas). */ lite?: boolean };
 
 export type World = {
   group: THREE.Group;
   /** Límites de la isla en unidades del mundo (1 casilla = 1). */
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
   cell: (x: number, y: number) => THREE.Vector3;
+  /** Borde de la isla (posición, normal del acantilado y altura). */
+  edge: { x: number; z: number; nx: number; nz: number; y: number }[];
   /** Altura del terreno en un punto (x, z del mundo). */
   heightAt: (x: number, z: number) => number;
   uniforms: { uTime: { value: number } };
@@ -385,7 +387,7 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
 
   // ── Paisaje lejano: montañas, mar de nubes, nubes, islotes con puente y cascada ─────────────────
   const peaks: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < (quality.lite ? 0 : 18); i++) {
     const a = (i / 18) * Math.PI * 2 + R() * 0.3;
     const dist = 26 + R() * 24;
     const hgt = 6 + R() * 11;
@@ -424,7 +426,7 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
     puffGeo.setAttribute("color", new THREE.BufferAttribute(cols3, 3));
   }
   const cloudMat = track(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-  const nSea = quality.lowPower ? 40 : 70;
+  const nSea = quality.lite ? 0 : quality.lowPower ? 40 : 70;
   const seaMesh = new THREE.InstancedMesh(puffGeo, cloudMat, nSea);
   const sm = new THREE.Matrix4();
   for (let i = 0; i < nSea; i++) {
@@ -437,7 +439,7 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
   group.add(seaMesh);
 
   const clouds: { g: THREE.Group; v: number; x0: number }[] = [];
-  const nClouds = quality.lowPower ? 7 : 11;
+  const nClouds = quality.lite ? 0 : quality.lowPower ? 7 : 11;
   for (let i = 0; i < nClouds; i++) {
     const cg = new THREE.Group();
     const n = 5 + Math.floor(R() * 3);
@@ -467,7 +469,7 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
   if (rightEdge) slots.push({ x: rightEdge.x + 3.4, y: -0.1, z: rightEdge.z - 0.2, n: 3, bridge: true });
   if (leftEdge) slots.push({ x: leftEdge.x - 3.0, y: -1.4, z: leftEdge.z + 1.4, n: 3, falls: true });
   slots.push({ x: bounds.maxX + 6.5, y: -3.3, z: cz0 + 3.4, n: 2 }, { x: bounds.minX - 5.5, y: 2.0, z: cz0 - 5.5, n: 2 }, { x: cx0 + 2, y: 2.2, z: bounds.minZ - 7.5, n: 2 });
-  const nIslets = quality.lowPower ? 3 : 5;
+  const nIslets = quality.lite ? 0 : quality.lowPower ? 3 : 5;
   slots.slice(0, nIslets).forEach((slot, i) => {
     const g = new THREE.Group();
     const cells = slot.n === 3 ? [{ x: -0.5, z: 0 }, { x: 0.5, z: 0 }, { x: 0, z: 0.9 }] : [{ x: -0.4, z: 0 }, { x: 0.45, z: 0.1 }];
@@ -526,7 +528,7 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
   }
 
   // Partículas ambientales
-  const nP = quality.particles;
+  const nP = quality.lite ? 0 : quality.particles;
   const pPos = new Float32Array(nP * 3);
   const pSeed = new Float32Array(nP * 3);
   const spanX = bounds.maxX - bounds.minX + 6;
@@ -690,6 +692,7 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
     group,
     bounds,
     cell: (x, y) => new THREE.Vector3(wx(x), topY, wz(y)),
+    edge: terrain.edge,
     heightAt: H,
     uniforms,
     ready,

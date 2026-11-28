@@ -1,70 +1,187 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { UserBar } from "@/components/brand/user-bar";
+import type { FuzzyVariant } from "@/components/game/fuzzy";
+import { useWallet } from "@/components/shop/use-wallet";
+import { ISLAND_COUNT, islandStatus, tallLayout, type IslandStatus } from "@/components/scene3d/archipelago-layout";
+import type { ArchApi } from "@/components/scene3d/archipelago";
 import { PLAYABLE_LEVELS } from "@/engine/levels";
-import { LEVELS } from "@/lib/levels";
-import { MapNode } from "./map-node";
-import { MapStateProvider } from "./use-current-level";
-import { MapRocket } from "./map-rocket";
-import { rng, smoothPath, type Pt } from "./path";
-import { StarsTotal } from "./stars-total";
 import { levelTitle, useT } from "@/i18n";
+import { sfx } from "@/lib/audio";
+import { ADV_OFFSET, LEVELS } from "@/lib/levels";
+import { PASS_STARS, maxStars } from "@/lib/unlock";
+import { LevelStars } from "./level-stars";
+import { MapStateProvider, useMapState } from "./use-current-level";
+import { StarsTotal } from "./stars-total";
 
-/** Posición de cada planeta en el mapa (viewBox 1000×700): una ruta espacial que sube hacia la derecha. */
-export const NODES: Pt[] = [
-  [110, 590],
-  [300, 520],
-  [500, 600],
-  [700, 520],
-  [880, 440],
-  [720, 350],
-  [520, 410],
-  [320, 330],
-  [150, 230],
-  [380, 140],
-];
-const ICONS = ["🚩", "🔁", "🔀", "⚙️", "➕", "📋", "🧠", "💻", "🐍", "🏆"];
+const KEY = "codekid:map:rocket";
 
-export const { d: TRAIL } = smoothPath(NODES);
+function canWebGL(): boolean {
+  try {
+    if (new URLSearchParams(window.location.search).has("2d")) return false;
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
 
-type Star = { x: number; y: number; r: number; o: number; tw: boolean };
-/** Estrellas con semilla fija (sin saltos al hidratar). */
-const STARS: Star[] = (() => {
-  const r = rng(77);
-  return Array.from({ length: 130 }, () => ({
-    x: r() * 1000,
-    y: r() * 700,
-    r: 0.5 + r() * 1.5,
-    o: 0.25 + r() * 0.7,
-    tw: r() > 0.82,
-  }));
-})();
-
-/** Mapa espacial del mundo CodeKid: galaxia, planetas por nivel y un cohete que viaja de uno a otro. */
+/** Archipiélago de diez mundos flotantes: cada mundo es una isla 3D con su bioma, unidas por una ruta de piedras luminosas. */
 export function WorldMap() {
-  const t = useT();
   return (
-    <div>
-      <div className="flex items-start justify-between gap-2 pb-3">
-        <Link
-          href="/"
-          aria-label={t("map.home")}
-          className="btn-gloss grid h-11 w-11 place-items-center rounded-full border border-cyan-300/50 bg-[#0b0830]/70 text-xl font-black text-cyan-200 shadow-[0_0_18px_-2px_rgba(94,227,255,0.6)] backdrop-blur"
-        >
+    <MapStateProvider>
+      <Archipelago />
+    </MapStateProvider>
+  );
+}
+
+function Archipelago() {
+  const t = useT();
+  const router = useRouter();
+  const state = useMapState();
+  const { wallet } = useWallet();
+  const boxRef = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const bubbleRef = useRef<HTMLDivElement>(null);
+  const labelRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const [api, setApi] = useState<ArchApi | null>(null);
+  const [gl, setGl] = useState<boolean | null>(null);
+  const [width, setWidth] = useState(1100);
+  const [toast, setToast] = useState(false);
+  const [hello, setHello] = useState(true);
+  const busy = useRef(false);
+  const [hoverLabel, setHoverLabel] = useState<number | null>(null);
+
+  const tall = width < 760;
+  const statuses: IslandStatus[] = useMemo(
+    () =>
+      LEVELS.map((l) => {
+        const exists = PLAYABLE_LEVELS.includes(l.id);
+        const isOpen = exists && (state.unlocked.has(l.id) || !state.ready) && (state.ready || l.id === 1);
+        return islandStatus({ exists, open: isOpen, current: isOpen && state.current === l.id, done: isOpen && state.done.has(l.id) });
+      }),
+    [state.unlocked, state.ready, state.current, state.done],
+  );
+  const current = state.ready ? state.current : null;
+
+  useEffect(() => setGl(canWebGL()), []);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const upd = () => setWidth(el.clientWidth);
+    upd();
+    const ro = new ResizeObserver(upd);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const variant = (wallet?.avatar.variant as FuzzyVariant | undefined) ?? "cyan";
+  const outfit = { hat: wallet?.avatar.hat, glasses: wallet?.avatar.glasses, neck: wallet?.avatar.neck };
+  const outfitKey = JSON.stringify(outfit);
+  const picked = useRef<(i: number) => void>(() => {});
+  const hovered = useRef<(i: number | null) => void>(() => {});
+
+  // Escena 3D (carga diferida: Three.js solo se descarga aquí); se rehace al cambiar de composición o de personaje
+  useEffect(() => {
+    if (!gl || !hostRef.current) return;
+    let dead = false;
+    let made: ArchApi | null = null;
+    import("@/components/scene3d/archipelago")
+      .then(({ createArchipelago }) => {
+        if (dead || !hostRef.current) return;
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        made = createArchipelago(
+          hostRef.current,
+          { variant, outfit },
+          { calm, tall, onFail: () => setGl(false), onPick: (i) => picked.current(i), onHover: (i) => hovered.current(i), onArrive: () => sfx("win") },
+        );
+        setApi(made);
+      })
+      .catch((e) => {
+        console.error("No se pudo crear el archipiélago 3D", e);
+        setGl(false);
+      });
+    return () => {
+      dead = true;
+      made?.dispose();
+      setApi(null);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gl, tall, variant, outfitKey]);
+
+  // Estados reales (progreso) → escena; y el viaje del robot cuando se abre un mundo nuevo
+  const traveled = useRef(false);
+  useEffect(() => {
+    if (!api) return;
+    api.setStates(statuses, current);
+    if (!state.ready || current === null || traveled.current) return;
+    traveled.current = true;
+    let last: number | null = null;
+    try {
+      const raw = window.localStorage.getItem(KEY);
+      last = raw ? Number(raw) : null;
+      window.localStorage.setItem(KEY, String(current));
+    } catch {
+      last = null;
+    }
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (last && last < current && last >= 1 && !reduce) {
+      const id = window.setTimeout(() => {
+        sfx("launch");
+        api.travel(last! - 1, current - 1);
+        setToast(true);
+        window.setTimeout(() => setToast(false), 4800);
+      }, 1700);
+      return () => window.clearTimeout(id);
+    }
+  }, [api, statuses, current, state.ready]);
+
+  useEffect(() => {
+    api?.setLabels(gl ? labelRefs.current : null);
+    api?.setBubble(gl ? bubbleRef.current : null);
+  }, [api, gl]);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setHello(false), 9000);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  // En móvil, la pantalla se coloca sobre el mundo actual
+  useEffect(() => {
+    if (!api || !tall || !state.ready || current === null) return;
+    const id = window.setTimeout(() => labelRefs.current[current - 1]?.scrollIntoView({ block: "center", behavior: "smooth" }), 1500);
+    return () => window.clearTimeout(id);
+  }, [api, tall, state.ready, current]);
+
+  const go = (i: number) => {
+    if (!api || busy.current) return;
+    busy.current = true;
+    sfx("click");
+    api.select(i).then(() => router.push(`/nivel/${i + 1}`));
+    window.setTimeout(() => (busy.current = false), 2500);
+  };
+  picked.current = go;
+  hovered.current = (i) => setHoverLabel(i);
+
+  const stageH = tall ? Math.round(width * tallLayout().ratio) : undefined;
+  const floating = gl !== false;
+  const title = levelTitle(t, current ?? 1, LEVELS[(current ?? 1) - 1].title);
+
+  return (
+    <div ref={boxRef}>
+      <div className="sticky top-2 z-20 flex items-start justify-between gap-2 pb-3">
+        <Link href="/" aria-label={t("map.home")} className="ar-hud grid h-11 w-11 place-items-center rounded-full text-xl font-black text-white">
           ←
         </Link>
-        <div className="hidden rounded-full border border-cyan-300/30 bg-[#0b0830]/60 px-6 py-1.5 text-center font-extrabold leading-tight text-white shadow-[0_0_24px_-6px_rgba(94,227,255,0.6)] backdrop-blur md:block">
+        <div className="ar-hud hidden rounded-full px-6 py-1.5 text-center font-extrabold leading-tight text-white md:block">
           {t("map.galaxy")}
-          <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-cyan-200">
-            {t("map.choose")}
-          </span>
+          <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-amber-200">{t("map.choose")}</span>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-2 rounded-3xl border border-white/15 bg-[#0b0830]/60 px-3 py-1.5 text-sm shadow-lg backdrop-blur sm:gap-3">
-          <Link
-            href="/tienda"
-            className="btn-gloss rounded-full bg-gradient-to-b from-[#ffd75e] to-[#ffb800] px-3 py-1 font-extrabold text-[#0b1440] shadow-[0_2px_0_#b98600]"
-          >
+        <div className="ar-hud flex flex-wrap items-center justify-end gap-2 rounded-3xl px-3 py-1.5 text-sm text-white sm:gap-3">
+          <Link href="/tienda" className="btn-gloss rounded-full bg-gradient-to-b from-[#ffd75e] to-[#ffb800] px-3 py-1 font-extrabold text-[#0b1440] shadow-[0_2px_0_#b98600]">
             {t("map.shop")}
           </Link>
           <StarsTotal />
@@ -72,214 +189,128 @@ export function WorldMap() {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-3xl">
+      {floating && (
         <div
-          className="relative mx-auto aspect-[10/7] w-full min-w-[720px] max-w-6xl overflow-hidden rounded-3xl border border-cyan-300/40 shadow-[0_0_60px_-10px_rgba(94,160,255,0.6),inset_0_0_80px_rgba(120,80,255,0.25)]"
-          style={{ containerType: "inline-size" }}
+          className={`ar-stage ${tall ? "ar-tall" : "ar-wide"}`}
+          style={stageH ? { height: stageH } : undefined}
+          role="group"
+          aria-label={t("map.archAria")}
         >
-          <svg
-            viewBox="0 0 1000 700"
-            preserveAspectRatio="xMidYMid slice"
-            className="absolute inset-0 h-full w-full"
-            aria-hidden
-          >
-            <defs>
-              <radialGradient id="sp-bg" cx="0.5" cy="0.4" r="0.85">
-                <stop offset="0%" stopColor="#1b1457" />
-                <stop offset="55%" stopColor="#0a0a33" />
-                <stop offset="100%" stopColor="#03041a" />
-              </radialGradient>
-              <radialGradient id="neb-a" cx="0.5" cy="0.5" r="0.5">
-                <stop offset="0%" stopColor="#ff4fd8" stopOpacity="0.5" />
-                <stop offset="100%" stopColor="#ff4fd8" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="neb-b" cx="0.5" cy="0.5" r="0.5">
-                <stop offset="0%" stopColor="#3fd8ff" stopOpacity="0.42" />
-                <stop offset="100%" stopColor="#3fd8ff" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="neb-c" cx="0.5" cy="0.5" r="0.5">
-                <stop offset="0%" stopColor="#7a5cff" stopOpacity="0.5" />
-                <stop offset="100%" stopColor="#7a5cff" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="gal-core" cx="0.5" cy="0.5" r="0.5">
-                <stop offset="0%" stopColor="#fff" stopOpacity="0.95" />
-                <stop offset="40%" stopColor="#ffd9fb" stopOpacity="0.5" />
-                <stop offset="100%" stopColor="#c28cff" stopOpacity="0" />
-              </radialGradient>
-              <linearGradient
-                id="lane"
-                gradientUnits="userSpaceOnUse"
-                x1="0"
-                y1="0"
-                x2="1000"
-                y2="0"
+          <div ref={hostRef} className="absolute inset-0" />
+          {toast && (
+            <div className="mw-toast" role="status">
+              <b aria-hidden>🔓</b>
+              {t("map.newWorld")}
+            </div>
+          )}
+          {hello && api && !toast && (
+            <div ref={bubbleRef} className="ar-bubble" aria-hidden>
+              {t("map.robotSay", { title })}
+            </div>
+          )}
+          <ol className="m-0 list-none p-0">
+            {LEVELS.slice(0, ISLAND_COUNT).map((l, i) => (
+              <li
+                key={l.id}
+                ref={(el) => {
+                  labelRefs.current[i] = el;
+                }}
+                className="ar-anchor"
               >
-                <stop offset="0%" stopColor="#4ff3e6" />
-                <stop offset="55%" stopColor="#8f7bff" />
-                <stop offset="100%" stopColor="#ff7ad9" />
-              </linearGradient>
-              <filter id="blur6" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="6" />
-              </filter>
-              <pattern
-                id="hud-grid"
-                width="50"
-                height="50"
-                patternUnits="userSpaceOnUse"
-              >
-                <path
-                  d="M50 0H0V50"
-                  fill="none"
-                  stroke="#6fe8ff"
-                  strokeOpacity="0.08"
-                />
-              </pattern>
-            </defs>
-            <rect width="1000" height="700" fill="url(#sp-bg)" />
-            <rect width="1000" height="700" fill="url(#hud-grid)" />
-            <ellipse cx="190" cy="150" rx="260" ry="150" fill="url(#neb-a)" />
-            <ellipse cx="860" cy="130" rx="250" ry="140" fill="url(#neb-b)" />
-            <ellipse cx="520" cy="470" rx="320" ry="170" fill="url(#neb-c)" />
-            <ellipse cx="130" cy="680" rx="260" ry="120" fill="url(#neb-b)" />
-
-            {/* galaxia espiral al fondo */}
-            <g
-              transform="translate(830 330) rotate(-24) scale(1 0.5)"
-              opacity="0.55"
-            >
-              <circle r="90" fill="url(#gal-core)" />
-              <g fill="none" stroke="#fff" strokeLinecap="round">
-                <path
-                  d="M0 0 C 40 -30 110 -20 130 30 S 90 120 20 110"
-                  strokeOpacity="0.5"
-                  strokeWidth="6"
-                />
-                <path
-                  d="M0 0 C -40 30 -110 20 -130 -30 S -90 -120 -20 -110"
-                  strokeOpacity="0.5"
-                  strokeWidth="6"
-                />
-                <path
-                  d="M0 0 C 30 40 20 110 -40 130"
-                  strokeOpacity="0.3"
-                  strokeWidth="4"
-                />
-              </g>
-            </g>
-
-            {/* órbitas tenues */}
-            <g
-              fill="none"
-              stroke="#9fdcff"
-              strokeOpacity="0.1"
-              strokeDasharray="3 8"
-            >
-              <circle cx="500" cy="760" r="330" />
-              <circle cx="500" cy="760" r="520" />
-              <circle cx="500" cy="760" r="720" />
-            </g>
-
-            {STARS.map((s, i) => (
-              <circle
-                key={i}
-                cx={s.x}
-                cy={s.y}
-                r={s.r}
-                fill="#fff"
-                opacity={s.o}
-                className={s.tw ? "cosmos-twinkle" : undefined}
-                style={
-                  s.tw
-                    ? ({
-                        "--o": s.o,
-                        animationDelay: `${(i % 9) * -0.6}s`,
-                      } as React.CSSProperties)
-                    : undefined
-                }
-              />
+                <WorldLabel level={l.id} status={statuses[i]} hover={hoverLabel === i} onPick={(e) => {
+                  if (!api || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                  e.preventDefault();
+                  go(i);
+                }} onHover={(on) => api?.setHover(on ? i : null)} />
+              </li>
             ))}
-
-            {/* estrellas fugaces */}
-            <g className="meteor" style={{ animationDelay: "1s" }}>
-              <line
-                x1="700"
-                y1="40"
-                x2="640"
-                y2="70"
-                stroke="#fff"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </g>
-            <g
-              className="meteor"
-              style={{ animationDelay: "6s", animationDuration: "11s" }}
-            >
-              <line
-                x1="320"
-                y1="110"
-                x2="262"
-                y2="138"
-                stroke="#9fefff"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </g>
-
-            {/* ruta de hiperespacio */}
-            <g strokeLinecap="round" strokeLinejoin="round" fill="none">
-              <path
-                d={TRAIL}
-                stroke="url(#lane)"
-                strokeWidth="26"
-                opacity="0.4"
-                filter="url(#blur6)"
-              />
-              <path d={TRAIL} stroke="#0a0a33" strokeWidth="12" opacity="0.7" />
-              <path
-                d={TRAIL}
-                stroke="url(#lane)"
-                strokeWidth="5"
-                opacity="0.95"
-              />
-              <path
-                className="rainbow-flow"
-                d={TRAIL}
-                stroke="#fff"
-                strokeWidth="3"
-                strokeDasharray="2 34"
-                opacity="0.95"
-              />
-              <path
-                className="rainbow-flow-b"
-                d={TRAIL}
-                stroke="#7df9ff"
-                strokeWidth="2.5"
-                strokeDasharray="12 80"
-                opacity="0.9"
-              />
-            </g>
-          </svg>
-
-          <MapStateProvider>
-            <ol className="absolute inset-0">
-              {LEVELS.map((l, i) => (
-                <MapNode
-                  key={l.id}
-                  level={l.id}
-                  title={levelTitle(t, l.id, l.title)}
-                  icon={ICONS[i]}
-                  x={NODES[i][0]}
-                  y={NODES[i][1]}
-                  open={PLAYABLE_LEVELS.includes(l.id)}
-                />
-              ))}
-            </ol>
-
-            <MapRocket nodes={NODES} trail={TRAIL} />
-          </MapStateProvider>
+          </ol>
         </div>
-      </div>
+      )}
+      {!floating && (
+        <ol className="rise-stagger grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3" aria-label={t("map.archAria")}>
+          {LEVELS.slice(0, ISLAND_COUNT).map((l, i) => (
+            <li key={l.id}>
+              <WorldLabel level={l.id} status={statuses[i]} wide />
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+/** Etiqueta de un mundo: número, nombre y estado. Es un enlace a /nivel/{n}; el modo avanzado sigue siendo un botón aparte. */
+function WorldLabel({
+  level,
+  status,
+  hover,
+  wide,
+  onPick,
+  onHover,
+}: {
+  level: number;
+  status: IslandStatus;
+  hover?: boolean;
+  wide?: boolean;
+  onPick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  onHover?: (on: boolean) => void;
+}) {
+  const t = useT();
+  const { done, stars } = useMapState();
+  const meta = LEVELS[level - 1];
+  const name = levelTitle(t, level, meta.title);
+  const exists = PLAYABLE_LEVELS.includes(level);
+  const locked = status === "locked";
+  const statusText = locked ? (exists ? t("map.locked", { n: PASS_STARS }) : t("map.soon")) : status === "current" ? t("map.here") : status === "done" ? t("map.cleared") : t("map.play");
+  const advLevel = level + ADV_OFFSET;
+  const advStars = stars(advLevel);
+  const advDone = advStars >= Math.min(PASS_STARS, maxStars(advLevel));
+  const showAdv = !locked && done.has(level) && PLAYABLE_LEVELS.includes(advLevel);
+
+  const body = (
+    <>
+      <span className="ar-badge" aria-hidden>
+        {locked ? "🔒" : status === "done" ? "★" : level}
+      </span>
+      <span className="ar-main">
+        <span className="ar-name">{name}</span>
+        {locked ? <span className="ar-chip">{statusText}</span> : status === "current" ? <span className="ar-chip ar-go">▶ {t("map.play")}</span> : <LevelStars level={level} />}
+      </span>
+    </>
+  );
+  const aria = t("map.worldAria", { n: level, title: name, status: statusText });
+  return (
+    <div className={`ar-wrap ${wide ? "ar-listed" : ""}`} data-hover={hover ? "1" : undefined}>
+      {locked ? (
+        <div className="ar-label" data-status={status} role="group" aria-label={aria} aria-disabled="true">
+          {body}
+        </div>
+      ) : (
+        <Link
+          href={`/nivel/${level}`}
+          className="ar-label"
+          data-status={status}
+          aria-label={aria}
+          onClick={onPick}
+          onMouseEnter={() => onHover?.(true)}
+          onMouseLeave={() => onHover?.(false)}
+          onFocus={() => onHover?.(true)}
+          onBlur={() => onHover?.(false)}
+        >
+          {body}
+        </Link>
+      )}
+      {showAdv && (
+        <Link
+          href={`/nivel/${advLevel}`}
+          aria-label={t("map.advAria", { title: name, n: advStars })}
+          title={t("map.advTitle", { n: advStars })}
+          className={`ar-adv ${advDone ? "is-done" : ""}`}
+        >
+          <span aria-hidden>{advDone ? "🏅" : "⚡"}</span>
+        </Link>
+      )}
     </div>
   );
 }

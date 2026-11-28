@@ -20,3 +20,13 @@ Isla (terreno, acantilado y roca), camino, agua, nubes, montañas, cristales, vo
 (`scene3d/level-scene.ts`) y una tarjeta HTML anclada a cada pedestal. Las tarjetas son enlaces normales a `/nivel/{nivel}/{reto}`;
 el estado (bloqueada, nueva, siguiente, completada, perfecta) se calcula con las estrellas y el desbloqueo de siempre.
 En móvil se muestra un banner 3D con la lista debajo; sin WebGL (o con `?2d`) solo la lista.
+
+## Mapa principal: archipiélago (Fase 3)
+
+`/mapa` es una escena Three.js (`src/components/scene3d/archipelago.ts`) con las diez islas de los mundos. Cada isla se construye con la misma tubería que los retos (`buildWorld` con `quality.lite`, que omite el paisaje lejano porque el mapa lo pone una sola vez), escalada a 0,42, con la silueta propia de `archipelago-layout.ts` y el bioma de su mundo (`biomeFor`). Se unen con piedras flotantes cuyo color depende del progreso real (`segmentStates`). Estados e interacciones:
+
+- Estado de cada isla = `useMapState` (`unlocked`, `done`, `current`): bloqueada (desaturada, niebla y candado), actual (haz de luz, anillo, flecha, robot), superada (estrella dorada, ruta dorada).
+- Etiquetas HTML ancladas (enlaces a `/nivel/{n}`, botón de modo avanzado incluido). Sin WebGL o con `?2d`: lista de tarjetas.
+- Móvil (<760 px): composición vertical en zigzag con el mundo 1 arriba; la pantalla se centra en el mundo actual.
+- El viaje del robot al abrirse un mundo nuevo usa la misma clave `codekid:map:rocket` que el cohete anterior.
+- Sin recursos externos: globos, nubes, cascadas y piedras son procedurales; la vegetación, los hitos y los edificios son los GLB locales de `public/assets/3d`.
