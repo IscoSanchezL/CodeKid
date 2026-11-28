@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { SoundToggle } from "@/components/brand/sound-toggle";
+import { ThemeToggle } from "@/components/brand/theme-toggle";
+import { THEME_INIT } from "@/components/brand/theme-init";
 import { LangSwitch } from "@/i18n/lang-switch";
 import { PageEffects } from "@/i18n/page-effects";
 
@@ -24,10 +26,14 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body className="min-h-dvh">
         {children}
         <SoundToggle />
         <LangSwitch />
+        <ThemeToggle />
         <PageEffects />
       </body>
     </html>
