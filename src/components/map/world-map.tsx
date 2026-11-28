@@ -18,6 +18,27 @@ import { StarsTotal } from "./stars-total";
 
 const KEY = "codekid:map:rocket";
 
+/** ¿La plataforma está en modo oscuro? Sigue el botón de tema (data-theme) o, si no hay elección, el del sistema. */
+function useDark(): boolean {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const read = () => {
+      const a = document.documentElement.getAttribute("data-theme");
+      setDark(a === "dark" || (a !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches));
+    };
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", read);
+    return () => {
+      mo.disconnect();
+      mq.removeEventListener("change", read);
+    };
+  }, []);
+  return dark;
+}
+
 function canWebGL(): boolean {
   try {
     if (new URLSearchParams(window.location.search).has("2d")) return false;
@@ -42,6 +63,8 @@ function Archipelago() {
   const router = useRouter();
   const state = useMapState();
   const look = useEquippedLook();
+  const dark = useDark();
+  const darkRef = useRef(dark);
   const boxRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
@@ -93,7 +116,7 @@ function Archipelago() {
         made = createArchipelago(
           hostRef.current,
           { look: lookRef.current },
-          { calm, tall, onFail: () => setGl(false), onPick: (i) => picked.current(i), onHover: (i) => hovered.current(i), onArrive: () => sfx("win") },
+          { calm, tall, onFail: () => setGl(false), onPick: (i) => picked.current(i), onHover: (i) => hovered.current(i), onArrive: () => sfx("win"), night: darkRef.current },
         );
         setApi(made);
       })
@@ -110,6 +133,11 @@ function Archipelago() {
   }, [gl, tall]);
 
   // Equipar algo en la tienda cambia el personaje del mapa sin rehacer la escena
+  useEffect(() => {
+    darkRef.current = dark;
+    api?.setNight(dark);
+  }, [api, dark]);
+
   useEffect(() => {
     lookRef.current = look;
     api?.setLook(look);

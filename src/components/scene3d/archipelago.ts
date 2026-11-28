@@ -22,6 +22,8 @@ export type ArchApi = {
   setStates: (states: IslandStatus[], current: number | null) => void;
   /** Cambia el aspecto del personaje (lo que el estudiante tiene equipado) sin rehacer el mapa. */
   setLook: (look: Look) => void;
+  /** Modo oscuro de la plataforma: el archipiélago pasa a la noche. */
+  setNight: (on: boolean) => void;
   /** Etiquetas HTML (una por isla) que siguen a su isla en pantalla. */
   setLabels: (els: (HTMLElement | null)[] | null) => void;
   setBubble: (el: HTMLElement | null) => void;
@@ -42,6 +44,7 @@ type Opts = {
   onPick: (i: number) => void;
   onHover: (i: number | null) => void;
   onArrive: (i: number) => void;
+  night: boolean;
 };
 
 const SKY: [string, string, string] = ["#3a9cf0", "#8fd3ff", "#eef9ff"];
@@ -139,14 +142,22 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
   host.appendChild(canvas);
 
   const scene = new THREE.Scene();
-  const bgTex = canvasTex(8, 256, (c) => {
-    const g = c.createLinearGradient(0, 0, 0, 256);
-    g.addColorStop(0, SKY[0]);
-    g.addColorStop(0.5, SKY[1]);
-    g.addColorStop(1, SKY[2]);
-    c.fillStyle = g;
-    c.fillRect(0, 0, 8, 256);
-  });
+  const bgCv = document.createElement("canvas");
+  bgCv.width = 8;
+  bgCv.height = 256;
+  const bgTex = new THREE.CanvasTexture(bgCv);
+  bgTex.colorSpace = THREE.SRGBColorSpace;
+  const drawSky = (c: [string, string, string]) => {
+    const x = bgCv.getContext("2d")!;
+    const g = x.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, c[0]);
+    g.addColorStop(0.5, c[1]);
+    g.addColorStop(1, c[2]);
+    x.fillStyle = g;
+    x.fillRect(0, 0, 8, 256);
+    bgTex.needsUpdate = true;
+  };
+  drawSky(SKY);
   scene.background = bgTex;
   scene.fog = new THREE.Fog(SKY[2], 46, 150);
   const camera = new THREE.PerspectiveCamera(layout.fov, 1, 0.1, 400);
@@ -163,7 +174,8 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
   const spanX = maxX - minX;
   const spanZ = maxZ - minZ;
 
-  scene.add(new THREE.HemisphereLight("#cfeeff", "#a9d27f", 0.85));
+  const hemi = new THREE.HemisphereLight("#cfeeff", "#a9d27f", 0.85);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight("#fff1d2", 2.5);
   sun.position.set(cx + 10, 22, cz + 9);
   sun.target.position.set(cx, 0, cz);
@@ -188,6 +200,39 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
   sunSprite.scale.setScalar(38);
   sunSprite.position.set(cx + 34, 30, cz - 90);
   scene.add(sunSprite);
+  const starPos = new Float32Array(260 * 3);
+  for (let k = 0; k < 260; k++) {
+    const a = Math.random() * Math.PI * 2;
+    const el = 0.12 + Math.random() * 0.9;
+    const r = 130;
+    starPos.set([cx + Math.cos(a) * Math.cos(el) * r, 10 + Math.sin(el) * r * 0.8, cz - 40 - Math.abs(Math.sin(a)) * Math.cos(el) * r], k * 3);
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: "#ffffff", size: 1.3, map: spark, transparent: true, opacity: 0.9, depthWrite: false, fog: false, sizeAttenuation: false }));
+  (stars.material as THREE.PointsMaterial).size = 7;
+  stars.frustumCulled = false;
+  stars.visible = false;
+  scene.add(stars);
+  disposables.push(starGeo, stars.material as THREE.Material);
+  function setNightNow(on: boolean) {
+    drawSky(on ? ["#050a2c", "#101e66", "#27428f"] : SKY);
+    (scene.fog as THREE.Fog).color.set(on ? "#27428f" : SKY[2]);
+    hemi.color.set(on ? "#7f95ff" : "#cfeeff");
+    hemi.groundColor.set(on ? "#1b2760" : "#a9d27f");
+    hemi.intensity = on ? 0.55 : 0.85;
+    sun.color.set(on ? "#aebfff" : "#fff1d2");
+    sun.intensity = on ? 0.9 : 2.5;
+    rim.color.set(on ? "#7f6bff" : "#9fd6ff");
+    rim.intensity = on ? 0.7 : 0.5;
+    renderer.toneMappingExposure = on ? 1.0 : 1.05;
+    cloudMat.color.set(on ? "#7d8fd0" : "#ffffff");
+    fogMat.color.set(on ? "#8190cf" : "#ffffff");
+    (sunSprite.material as THREE.SpriteMaterial).color.set(on ? "#dbe6ff" : "#fff2c0");
+    sunSprite.scale.setScalar(on ? 22 : 38);
+    stars.visible = on;
+    (motes.material as THREE.PointsMaterial).color.set(on ? "#ffe9a8" : "#fff6c4");
+  }
 
   const puffGeo = track(new THREE.IcosahedronGeometry(1, 2));
   {
@@ -1059,6 +1104,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
   }
   raf = requestAnimationFrame(frame);
   void applyLook(init.look);
+  setNightNow(opts.night);
 
   const io = new IntersectionObserver((en) => {
     running = en[0]?.isIntersecting ?? true;
@@ -1075,6 +1121,9 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
   canvas.addEventListener("webglcontextlost", onLost);
 
   return {
+    setNight(on) {
+      setNightNow(on);
+    },
     setLook(look) {
       void applyLook(look);
     },
