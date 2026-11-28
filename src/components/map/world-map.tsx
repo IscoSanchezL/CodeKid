@@ -55,7 +55,7 @@ function Archipelago() {
   const busy = useRef(false);
   const [hoverLabel, setHoverLabel] = useState<number | null>(null);
 
-  const tall = width < 760;
+  const tall = width < 900;
   const statuses: IslandStatus[] = useMemo(
     () =>
       LEVELS.map((l) => {
@@ -166,7 +166,7 @@ function Archipelago() {
   picked.current = go;
   hovered.current = (i) => setHoverLabel(i);
 
-  const stageH = tall ? Math.round(width * tallLayout().ratio) : undefined;
+  const stageH = tall ? Math.round(Math.min(width * tallLayout().ratio, 2300)) : undefined;
   const floating = gl !== false;
   const title = levelTitle(t, current ?? 1, LEVELS[(current ?? 1) - 1].title);
 
@@ -181,7 +181,7 @@ function Archipelago() {
           <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-amber-200">{t("map.choose")}</span>
         </div>
         <div className="ar-hud flex flex-wrap items-center justify-end gap-2 rounded-3xl px-3 py-1.5 text-sm text-white sm:gap-3">
-          <Link href="/tienda" className="btn-gloss rounded-full bg-gradient-to-b from-[#ffd75e] to-[#ffb800] px-3 py-1 font-extrabold text-[#0b1440] shadow-[0_2px_0_#b98600]">
+          <Link href="/tienda" className="btn-gloss inline-flex min-h-[40px] items-center rounded-full bg-gradient-to-b from-[#ffd75e] to-[#ffb800] px-3 py-1 font-extrabold text-[#0b1440] shadow-[0_2px_0_#b98600]">
             {t("map.shop")}
           </Link>
           <StarsTotal />

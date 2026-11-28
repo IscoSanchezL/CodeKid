@@ -83,29 +83,9 @@
       "name": "Birch Tree Snow 1"
     },
     {
-      "id": "q_birch_1",
-      "pack": "quaternius-ultimate-nature",
-      "name": "Birch Tree 1"
-    },
-    {
       "id": "q_birch_dead_snow_1",
       "pack": "quaternius-ultimate-nature",
       "name": "Birch Tree Dead Snow 1"
-    },
-    {
-      "id": "k_tree_oak",
-      "pack": "kenney-nature-kit",
-      "name": "Tree Oak"
-    },
-    {
-      "id": "k_tree_detailed",
-      "pack": "kenney-nature-kit",
-      "name": "Tree Detailed"
-    },
-    {
-      "id": "k_tree_fat",
-      "pack": "kenney-nature-kit",
-      "name": "Tree Fat"
     },
     {
       "id": "k_tree_palm_detailed_tall",
@@ -113,64 +93,9 @@
       "name": "Tree Palm Detailed Tall"
     },
     {
-      "id": "k_tree_pine_round_a",
-      "pack": "kenney-nature-kit",
-      "name": "Tree Pine Round A"
-    },
-    {
       "id": "k_cactus_tall",
       "pack": "kenney-nature-kit",
       "name": "Cactus Tall"
-    },
-    {
-      "id": "k_rock_large_a",
-      "pack": "kenney-nature-kit",
-      "name": "Rock Large A"
-    },
-    {
-      "id": "k_rock_tall_a",
-      "pack": "kenney-nature-kit",
-      "name": "Rock Tall A"
-    },
-    {
-      "id": "k_bridge_wood",
-      "pack": "kenney-nature-kit",
-      "name": "Bridge Wood"
-    },
-    {
-      "id": "k_cliff_waterfall_rock",
-      "pack": "kenney-nature-kit",
-      "name": "Cliff Waterfall Rock"
-    },
-    {
-      "id": "k_platform_grass",
-      "pack": "kenney-nature-kit",
-      "name": "Platform Grass"
-    },
-    {
-      "id": "k_statue_obelisk",
-      "pack": "kenney-nature-kit",
-      "name": "Statue Obelisk"
-    },
-    {
-      "id": "k_tent_detailed_open",
-      "pack": "kenney-nature-kit",
-      "name": "Tent Detailed Open"
-    },
-    {
-      "id": "k_campfire_stones",
-      "pack": "kenney-nature-kit",
-      "name": "Campfire Stones"
-    },
-    {
-      "id": "k_flower_red_a",
-      "pack": "kenney-nature-kit",
-      "name": "Flower Red A"
-    },
-    {
-      "id": "k_mushroom_red_group",
-      "pack": "kenney-nature-kit",
-      "name": "Mushroom Red Group"
     },
     {
       "id": "q_windmill",
@@ -181,16 +106,6 @@
       "id": "q_well",
       "pack": "quaternius-farm-buildings",
       "name": "Well"
-    },
-    {
-      "id": "q_barn_small",
-      "pack": "quaternius-farm-buildings",
-      "name": "Small Barn"
-    },
-    {
-      "id": "q_tower_windmill",
-      "pack": "quaternius-farm-buildings",
-      "name": "Tower Windmill"
     },
     {
       "id": "q_ruin_arch_round",
@@ -263,11 +178,6 @@
       "name": "Rock Medium 3"
     },
     {
-      "id": "q_rock_path_round_wide",
-      "pack": "quaternius-stylized-nature-megakit",
-      "name": "Rock Path Round Wide"
-    },
-    {
       "id": "q_pebble_round_1",
       "pack": "quaternius-stylized-nature-megakit",
       "name": "Pebble Round 1"
@@ -311,11 +221,6 @@
       "id": "k_cactus_short",
       "pack": "kenney-nature-kit",
       "name": "Cactus Short"
-    },
-    {
-      "id": "k_lily_large",
-      "pack": "kenney-nature-kit",
-      "name": "Lily Large"
     },
     {
       "id": "k_log_stack",
@@ -366,11 +271,6 @@
       "id": "q_plant_7_big",
       "pack": "quaternius-stylized-nature-megakit",
       "name": "Plant 7 Big"
-    },
-    {
-      "id": "q_rock_path_square_wide",
-      "pack": "quaternius-stylized-nature-megakit",
-      "name": "Rock Path Square Wide"
     }
   ]
 }

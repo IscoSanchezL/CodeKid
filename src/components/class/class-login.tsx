@@ -192,7 +192,7 @@ export function ClassLogin() {
         </form>
         <p className="mt-6 text-center text-sm text-muted">
           {t("cls.teacherQ")}
-          <Link href="/login" className="font-semibold text-brand">
+          <Link href="/login" className="inline-flex min-h-[44px] items-center px-1 font-semibold text-brand">
             {t("cls.here")}
           </Link>
         </p>

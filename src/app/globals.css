@@ -1772,7 +1772,7 @@ a.mc:focus-visible {
 }
 .ar-wrap {
   position: relative;
-  width: clamp(140px, 12vw, 170px);
+  width: clamp(152px, 12.4vw, 176px);
 }
 .ar-tall .ar-wrap {
   width: min(150px, 41vw);
@@ -1830,7 +1830,8 @@ a.mc:focus-visible {
   gap: 1px;
 }
 .ar-name {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: manual;
   font-size: 12.5px;
   font-weight: 800;
   line-height: 1.1;
@@ -1842,9 +1843,9 @@ a.mc:focus-visible {
 }
 .ar-chip {
   align-self: flex-start;
-  padding: 1px 7px;
+  padding: 1px 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   color: #4b5262;
   background: #d3d8e3;
@@ -1911,8 +1912,8 @@ a.ar-label:focus-visible {
   z-index: 4;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: 2px solid #f5c6ff;
   font-size: 15px;
@@ -1983,5 +1984,5 @@ a.ar-label:focus-visible {
   padding-right: 8px;
 }
 .ar-tall .ar-name {
-  font-size: 12px;
+  font-size: 11.5px;
 }

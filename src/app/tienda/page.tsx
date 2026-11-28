@@ -16,7 +16,7 @@ export default function TiendaPage() {
           <div className="flex items-center gap-4">
             <Link
               href="/mapa"
-              className="text-sm font-semibold text-muted hover:text-fg"
+              className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-muted hover:text-fg"
             >
               <T k="nav.map" />
             </Link>

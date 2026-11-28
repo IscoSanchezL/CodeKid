@@ -39,7 +39,7 @@ export function ChallengeHeading({ level, challenge, title }: { level: number; c
     <div className="flex flex-wrap items-baseline gap-x-4">
       <h1 className="text-xl font-extrabold">{t("play.challenge", { n: challenge, title: challengeTitle(t, level, challenge, title) })}</h1>
       <p className="text-sm text-muted">{t("play.goal")}</p>
-      <Link href={`/nivel/${level}`} className="ml-auto text-sm font-medium text-muted hover:text-fg">
+      <Link href={`/nivel/${level}`} className="ml-auto inline-flex min-h-[44px] items-center px-2 text-sm font-medium text-muted hover:text-fg">
         {t("play.backToLevel", { n: level })}
       </Link>
     </div>

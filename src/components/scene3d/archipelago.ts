@@ -126,6 +126,9 @@ export function createArchipelago(host: HTMLElement, init: { variant: FuzzyVaria
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // En equipos modestos las sombras se refrescan 4 veces por segundo (las islas casi no se mueven): ahorra más de un tercio del coste de dibujo.
+  renderer.shadowMap.autoUpdate = !weak;
+  let shadowClock = 1;
   (window as unknown as { __cd3d?: unknown }).__cd3d = { info: renderer.info };
   const canvas = renderer.domElement;
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
@@ -832,6 +835,13 @@ export function createArchipelago(host: HTMLElement, init: { variant: FuzzyVaria
     const t = tNow;
     const calm = opts.calm;
     if (built < ISLAND_COUNT) buildNext();
+    if (weak) {
+      shadowClock += dt;
+      if (shadowClock > 0.25 || built < ISLAND_COUNT) {
+        renderer.shadowMap.needsUpdate = true;
+        shadowClock = 0;
+      }
+    }
 
     // cielo
     clouds.forEach((c) => {
