@@ -1,0 +1,376 @@
+{
+  "source": "https://github.com/Papyszoo/CC0-Public-Domain-Models",
+  "rawBase": "https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models",
+  "packs": {
+    "kenney-nature-kit": {
+      "sha": "6eff5b79357bff6bf9b578f7a50b29d8cb42ed74"
+    },
+    "quaternius-stylized-nature-megakit": {
+      "sha": "5e4cfad14fab8588bcd508ee45a3eafa783aaa7c"
+    },
+    "quaternius-ultimate-nature": {
+      "sha": "9cfd381e85fd7903ac1bbe6d7cc5aeb16a085ddb"
+    },
+    "quaternius-farm-buildings": {
+      "sha": "6eff5b79357bff6bf9b578f7a50b29d8cb42ed74"
+    },
+    "quaternius-ultimate-modular-ruins": {
+      "sha": "9cfd381e85fd7903ac1bbe6d7cc5aeb16a085ddb"
+    },
+    "quaternius-fantasy-props-megakit": {
+      "sha": "6eff5b79357bff6bf9b578f7a50b29d8cb42ed74"
+    }
+  },
+  "models": [
+    {
+      "id": "q_tree_common_1",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Common Tree 1"
+    },
+    {
+      "id": "q_tree_common_3",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Common Tree 3"
+    },
+    {
+      "id": "q_pine_1",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Pine 1"
+    },
+    {
+      "id": "q_tree_twisted_1",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Twisted Tree 1"
+    },
+    {
+      "id": "q_tree_dead_1",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Dead Tree 1"
+    },
+    {
+      "id": "q_bush",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Bush Common"
+    },
+    {
+      "id": "q_bush_flowers",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Bush Common Flowers"
+    },
+    {
+      "id": "q_flower_3_group",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Flower 3 Group"
+    },
+    {
+      "id": "q_fern",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Fern 1"
+    },
+    {
+      "id": "q_rock_medium_1",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Rock Medium 1"
+    },
+    {
+      "id": "q_mushroom",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Mushroom Common"
+    },
+    {
+      "id": "q_birch_snow_1",
+      "pack": "quaternius-ultimate-nature",
+      "name": "Birch Tree Snow 1"
+    },
+    {
+      "id": "q_birch_1",
+      "pack": "quaternius-ultimate-nature",
+      "name": "Birch Tree 1"
+    },
+    {
+      "id": "q_birch_dead_snow_1",
+      "pack": "quaternius-ultimate-nature",
+      "name": "Birch Tree Dead Snow 1"
+    },
+    {
+      "id": "k_tree_oak",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Oak"
+    },
+    {
+      "id": "k_tree_detailed",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Detailed"
+    },
+    {
+      "id": "k_tree_fat",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Fat"
+    },
+    {
+      "id": "k_tree_palm_detailed_tall",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Palm Detailed Tall"
+    },
+    {
+      "id": "k_tree_pine_round_a",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Pine Round A"
+    },
+    {
+      "id": "k_cactus_tall",
+      "pack": "kenney-nature-kit",
+      "name": "Cactus Tall"
+    },
+    {
+      "id": "k_rock_large_a",
+      "pack": "kenney-nature-kit",
+      "name": "Rock Large A"
+    },
+    {
+      "id": "k_rock_tall_a",
+      "pack": "kenney-nature-kit",
+      "name": "Rock Tall A"
+    },
+    {
+      "id": "k_bridge_wood",
+      "pack": "kenney-nature-kit",
+      "name": "Bridge Wood"
+    },
+    {
+      "id": "k_cliff_waterfall_rock",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Waterfall Rock"
+    },
+    {
+      "id": "k_platform_grass",
+      "pack": "kenney-nature-kit",
+      "name": "Platform Grass"
+    },
+    {
+      "id": "k_statue_obelisk",
+      "pack": "kenney-nature-kit",
+      "name": "Statue Obelisk"
+    },
+    {
+      "id": "k_tent_detailed_open",
+      "pack": "kenney-nature-kit",
+      "name": "Tent Detailed Open"
+    },
+    {
+      "id": "k_campfire_stones",
+      "pack": "kenney-nature-kit",
+      "name": "Campfire Stones"
+    },
+    {
+      "id": "k_flower_red_a",
+      "pack": "kenney-nature-kit",
+      "name": "Flower Red A"
+    },
+    {
+      "id": "k_mushroom_red_group",
+      "pack": "kenney-nature-kit",
+      "name": "Mushroom Red Group"
+    },
+    {
+      "id": "q_windmill",
+      "pack": "quaternius-farm-buildings",
+      "name": "Windmill"
+    },
+    {
+      "id": "q_well",
+      "pack": "quaternius-farm-buildings",
+      "name": "Well"
+    },
+    {
+      "id": "q_barn_small",
+      "pack": "quaternius-farm-buildings",
+      "name": "Small Barn"
+    },
+    {
+      "id": "q_tower_windmill",
+      "pack": "quaternius-farm-buildings",
+      "name": "Tower Windmill"
+    },
+    {
+      "id": "q_ruin_arch_round",
+      "pack": "quaternius-ultimate-modular-ruins",
+      "name": "Arch Round"
+    },
+    {
+      "id": "q_ruin_arch_gothic",
+      "pack": "quaternius-ultimate-modular-ruins",
+      "name": "Arch Gothic"
+    },
+    {
+      "id": "q_ruin_bridge",
+      "pack": "quaternius-ultimate-modular-ruins",
+      "name": "Bridge Section"
+    },
+    {
+      "id": "q_ruin_column",
+      "pack": "quaternius-ultimate-modular-ruins",
+      "name": "Column Round Short"
+    },
+    {
+      "id": "q_tree_common_2",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Common Tree 2"
+    },
+    {
+      "id": "q_tree_common_4",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Common Tree 4"
+    },
+    {
+      "id": "q_pine_3",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Pine 3"
+    },
+    {
+      "id": "q_tree_dead_3",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Dead Tree 3"
+    },
+    {
+      "id": "q_tree_twisted_2",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Twisted Tree 2"
+    },
+    {
+      "id": "q_grass_tall",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Grass Common Tall"
+    },
+    {
+      "id": "q_plant_1_big",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Plant 1 Big"
+    },
+    {
+      "id": "q_flower_4_group",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Flower 4 Group"
+    },
+    {
+      "id": "q_rock_medium_2",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Rock Medium 2"
+    },
+    {
+      "id": "q_rock_medium_3",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Rock Medium 3"
+    },
+    {
+      "id": "q_rock_path_round_wide",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Rock Path Round Wide"
+    },
+    {
+      "id": "q_pebble_round_1",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Pebble Round 1"
+    },
+    {
+      "id": "q_mushroom_laetiporus",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Mushroom Laetiporus"
+    },
+    {
+      "id": "q_clover_1",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Clover 1"
+    },
+    {
+      "id": "q_chest_wood",
+      "pack": "quaternius-fantasy-props-megakit",
+      "name": "Chest Wood"
+    },
+    {
+      "id": "q_torch",
+      "pack": "quaternius-fantasy-props-megakit",
+      "name": "Torch Metal"
+    },
+    {
+      "id": "q_banner_1",
+      "pack": "quaternius-fantasy-props-megakit",
+      "name": "Banner 1"
+    },
+    {
+      "id": "q_barrel",
+      "pack": "quaternius-fantasy-props-megakit",
+      "name": "Barrel"
+    },
+    {
+      "id": "k_tree_palm_bend",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Palm Bend"
+    },
+    {
+      "id": "k_cactus_short",
+      "pack": "kenney-nature-kit",
+      "name": "Cactus Short"
+    },
+    {
+      "id": "k_lily_large",
+      "pack": "kenney-nature-kit",
+      "name": "Lily Large"
+    },
+    {
+      "id": "k_log_stack",
+      "pack": "kenney-nature-kit",
+      "name": "Log Stack"
+    },
+    {
+      "id": "k_stump_old",
+      "pack": "kenney-nature-kit",
+      "name": "Stump Old"
+    },
+    {
+      "id": "q_birch_snow_2",
+      "pack": "quaternius-ultimate-nature",
+      "name": "Birch Tree Snow 2"
+    },
+    {
+      "id": "q_birch_snow_3",
+      "pack": "quaternius-ultimate-nature",
+      "name": "Birch Tree Snow 3"
+    },
+    {
+      "id": "q_birch_dead_snow_2",
+      "pack": "quaternius-ultimate-nature",
+      "name": "Birch Tree Dead Snow 2"
+    },
+    {
+      "id": "q_pine_2",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Pine 2"
+    },
+    {
+      "id": "q_tree_twisted_3",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Twisted Tree 3"
+    },
+    {
+      "id": "q_tree_dead_2",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Dead Tree 2"
+    },
+    {
+      "id": "q_tree_common_5",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Common Tree 5"
+    },
+    {
+      "id": "q_plant_7_big",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Plant 7 Big"
+    },
+    {
+      "id": "q_rock_path_square_wide",
+      "pack": "quaternius-stylized-nature-megakit",
+      "name": "Rock Path Square Wide"
+    }
+  ]
+}

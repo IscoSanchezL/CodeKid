@@ -8,7 +8,7 @@ import { useT } from "@/i18n";
 export type FuzzyVariant = "cyan" | "purple" | "orange" | "green" | "rainbow" | "pink" | "red" | "gold";
 export type FuzzyMood = "idle" | "happy" | "bump";
 
-const PALETTE: Record<FuzzyVariant, { light: string; base: string; dark: string }> = {
+export const PALETTE: Record<FuzzyVariant, { light: string; base: string; dark: string }> = {
   cyan: { light: "#7BEBFF", base: "#1FC8E8", dark: "#0B7FA6" },
   purple: { light: "#C4A8FF", base: "#8B5CF6", dark: "#5330B5" },
   orange: { light: "#FFC38A", base: "#FF8A3D", dark: "#C4571A" },

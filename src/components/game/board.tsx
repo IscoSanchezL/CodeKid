@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { parseLevel } from "@/engine/interpreter";
 import type { Level, Snapshot } from "@/engine/types";
@@ -7,6 +8,8 @@ import { SkyPiece, type SkyKind } from "@/components/scenery/sky";
 import { Cloud, FarIslet, Mountains, PropArt, WorldDefs, type Prop } from "@/components/scenery/island";
 import { Fuzzy, type FuzzyVariant, type Outfit } from "./fuzzy";
 import { useT } from "@/i18n";
+import { biomeFor } from "@/components/scene3d/biomes";
+import { planetOf } from "@/lib/levels";
 
 const T = 64; // lado de una casilla (px)
 
@@ -79,7 +82,7 @@ type Props = {
   outfit?: Outfit;
 };
 
-export function Board({
+function BoardSvg({
   level,
   snapshots,
   index,
@@ -551,6 +554,51 @@ export function Board({
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+const Scene3D = dynamic(() => import("@/components/scene3d/scene-3d"), { ssr: false });
+
+function canWebGL(): boolean {
+  try {
+    if (new URLSearchParams(window.location.search).has("2d")) return false;
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Tablero del reto. Dibuja el mundo en 3D (Three.js) y, si el navegador no tiene WebGL o falla, usa el tablero SVG de siempre.
+ * En los dos casos recibe exactamente lo mismo del motor: nunca decide nada del juego.
+ */
+export function Board(props: Props) {
+  const [mode, setMode] = useState<"loading" | "3d" | "svg">("loading");
+  useEffect(() => {
+    setMode(canWebGL() ? "3d" : "svg");
+  }, []);
+  const sky = biomeFor(planetOf(props.level.level)).sky;
+  if (mode === "svg") return <BoardSvg {...props} />;
+  return (
+    <div
+      className="absolute inset-0 overflow-hidden rounded-3xl border-4 border-white shadow-card"
+      style={{ background: `linear-gradient(180deg,${sky[0]},${sky[2]})` }}
+      role="img"
+      aria-label="Tablero del reto"
+    >
+      {mode === "3d" && (
+        <Scene3D
+          level={props.level}
+          snapshots={props.snapshots}
+          index={props.index}
+          celebrate={props.celebrate ?? false}
+          variant={props.variant ?? "cyan"}
+          outfit={props.outfit}
+          onFail={() => setMode("svg")}
+        />
+      )}
     </div>
   );
 }
