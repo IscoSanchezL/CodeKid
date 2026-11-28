@@ -89,3 +89,12 @@ Autor: Quaternius · Licencia: CC0 · https://quaternius.com/packs/fantasypropsm
 | q_torch.glb | Torch Metal | 30 KB | 970 |
 | q_banner_1.glb | Banner 1 | 46 KB | 448 |
 | q_barrel.glb | Barrel | 47 KB | 824 |
+
+## Quaternius: Ultimate Space Kit
+Autor: Quaternius · Licencia: CC0 · https://quaternius.com/packs/ultimatespacekit.html · commit `9cfd381e85`
+
+| Archivo | Modelo | Tamaño | Triángulos |
+| --- | --- | --- | --- |
+| p_frog.glb | Astronaut Finn The Frog | 54 KB | 3197 |
+| p_panda.glb | Astronaut Rae The Red Panda | 42 KB | 3198 |
+| p_bee.glb | Astronaut Barbara The Bee | 56 KB | 3197 |

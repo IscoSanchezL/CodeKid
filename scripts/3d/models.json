@@ -19,6 +19,9 @@
     },
     "quaternius-fantasy-props-megakit": {
       "sha": "6eff5b79357bff6bf9b578f7a50b29d8cb42ed74"
+    },
+    "quaternius-ultimate-space-kit": {
+      "sha": "9cfd381e85fd7903ac1bbe6d7cc5aeb16a085ddb"
     }
   },
   "models": [
@@ -271,6 +274,21 @@
       "id": "q_plant_7_big",
       "pack": "quaternius-stylized-nature-megakit",
       "name": "Plant 7 Big"
+    },
+    {
+      "id": "p_frog",
+      "pack": "quaternius-ultimate-space-kit",
+      "name": "Astronaut Finn The Frog"
+    },
+    {
+      "id": "p_panda",
+      "pack": "quaternius-ultimate-space-kit",
+      "name": "Astronaut Rae The Red Panda"
+    },
+    {
+      "id": "p_bee",
+      "pack": "quaternius-ultimate-space-kit",
+      "name": "Astronaut Barbara The Bee"
     }
   ]
 }

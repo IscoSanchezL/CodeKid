@@ -18,7 +18,7 @@ export type Robot = {
 };
 
 /** Caja con esquinas redondeadas mirando a +Z, centrada en el origen. */
-function roundBox(w: number, h: number, d: number, r: number, bevel: number) {
+export function roundBox(w: number, h: number, d: number, r: number, bevel: number) {
   const hw = w / 2 - bevel;
   const hh = h / 2 - bevel;
   const rr = Math.min(r, hw, hh);
