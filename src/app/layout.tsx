@@ -4,6 +4,7 @@ import "./globals.css";
 import { SoundToggle } from "@/components/brand/sound-toggle";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { THEME_INIT } from "@/components/brand/theme-init";
+import { Spotlight } from "@/components/fx/spotlight";
 import { LangSwitch } from "@/i18n/lang-switch";
 import { PageEffects } from "@/i18n/page-effects";
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LangSwitch />
         <ThemeToggle />
         <PageEffects />
+        <Spotlight />
       </body>
     </html>
   );

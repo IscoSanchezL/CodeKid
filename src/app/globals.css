@@ -1040,3 +1040,247 @@ body::before {
 .rocket-flame { animation: flame 0.18s ease-in-out infinite; }
 .rocket-flame.fast { animation-duration: 0.09s; }
 @media (prefers-reduced-motion: reduce) { .meteor, .rocket-flame { animation: none !important; } }
+
+/* ════════════════════════════════════════════════════════════════════════
+   Realce visual: fondo con aurora, tarjetas con brillo que sigue al cursor,
+   barra con borde luminoso y ventanas con más profundidad.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Aurora de fondo: luces suaves de color que se mueven despacio (detrás de todo) */
+body {
+  position: relative;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 30vmax at 12% 8%, rgb(var(--brand) / 0.2), transparent 62%),
+    radial-gradient(34vmax 28vmax at 90% 14%, rgb(255 107 214 / 0.16), transparent 62%),
+    radial-gradient(40vmax 32vmax at 78% 92%, rgb(255 197 36 / 0.16), transparent 64%),
+    radial-gradient(36vmax 28vmax at 6% 84%, rgb(60 220 170 / 0.14), transparent 64%);
+  animation: aurora-drift 26s ease-in-out infinite alternate;
+}
+@keyframes aurora-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2.5%, 2%, 0) scale(1.06);
+  }
+}
+/* En oscuro las luces brillan más, como neón */
+[data-theme="dark"] body::before {
+  background:
+    radial-gradient(38vmax 30vmax at 12% 8%, rgb(var(--brand) / 0.28), transparent 62%),
+    radial-gradient(34vmax 28vmax at 90% 14%, rgb(255 79 216 / 0.22), transparent 62%),
+    radial-gradient(40vmax 32vmax at 78% 92%, rgb(122 92 255 / 0.28), transparent 64%),
+    radial-gradient(36vmax 28vmax at 6% 84%, rgb(34 211 238 / 0.18), transparent 64%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body::before {
+    background:
+      radial-gradient(38vmax 30vmax at 12% 8%, rgb(var(--brand) / 0.28), transparent 62%),
+      radial-gradient(34vmax 28vmax at 90% 14%, rgb(255 79 216 / 0.22), transparent 62%),
+      radial-gradient(40vmax 32vmax at 78% 92%, rgb(122 92 255 / 0.28), transparent 64%),
+      radial-gradient(36vmax 28vmax at 6% 84%, rgb(34 211 238 / 0.18), transparent 64%);
+  }
+}
+
+/* Tarjetas / ventanas: brillo de cristal, filo de luz arriba y un foco que sigue al cursor */
+.card-3d {
+  --shine: 0.55;
+  --spot: 0;
+  background-image:
+    radial-gradient(
+      280px circle at var(--mx, 50%) var(--my, 0%),
+      rgb(255 255 255 / var(--spot)),
+      transparent 62%
+    ),
+    linear-gradient(90deg, transparent, rgb(var(--brand) / 0.85), rgb(255 107 214 / 0.7), transparent),
+    linear-gradient(165deg, rgb(255 255 255 / var(--shine)), rgb(255 255 255 / 0) 45%);
+  background-size: auto, 62% 2px, auto;
+  background-position: 0 0, 50% 0, 0 0;
+  background-repeat: no-repeat;
+  transition:
+    box-shadow 0.25s,
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-theme="dark"] .card-3d {
+  --shine: 0.08;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .card-3d {
+    --shine: 0.08;
+  }
+}
+@media (hover: hover) {
+  .card-3d:hover {
+    --spot: 0.5;
+  }
+  [data-theme="dark"] .card-3d:hover {
+    --spot: 0.11;
+  }
+}
+
+/* Barra superior: cristal con un hilo de luz de colores debajo */
+.topbar {
+  background: linear-gradient(180deg, rgb(var(--bg) / 0.85), rgb(var(--bg) / 0.6));
+  box-shadow: 0 10px 30px -18px rgb(var(--brand) / 0.55);
+}
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(var(--brand) / 0.9), rgb(255 107 214 / 0.8), rgb(255 197 36 / 0.8), transparent);
+  opacity: 0.75;
+}
+
+/* Campos: se hunden al escribir y brillan al enfocar */
+.field {
+  background-image: linear-gradient(180deg, rgb(0 0 0 / 0.025), transparent 40%);
+}
+.field:hover {
+  border-color: rgb(var(--brand) / 0.55);
+}
+
+/* Pestañas y botones secundarios: relieve al pasar el cursor */
+button[role="tab"] {
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+}
+button[role="tab"][aria-selected="true"] {
+  box-shadow:
+    0 3px 0 0 rgb(0 0 0 / 0.22),
+    0 12px 22px -10px rgb(var(--brand) / 0.6);
+}
+@media (hover: hover) {
+  button[role="tab"]:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+
+/* ── Efectos nuevos ─────────────────────────────────────────────────────── */
+
+/* 1) Borde de luz que gira alrededor de las tarjetas interactivas al pasar el cursor */
+@property --ring {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.lift {
+  position: relative;
+}
+.lift::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--ring),
+    rgb(var(--brand)),
+    #ff6bd6,
+    #ffc524,
+    #3cdcaa,
+    rgb(var(--brand))
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.25s;
+  animation: ring-spin 3.2s linear infinite;
+}
+@keyframes ring-spin {
+  to {
+    --ring: 360deg;
+  }
+}
+@media (hover: hover) {
+  .lift:hover::after,
+  .lift:focus-visible::after {
+    opacity: 1;
+  }
+}
+
+/* 2) Inclinación 3D suave de las tarjetas que siguen al puntero (--rx / --ry las pone Spotlight) */
+@media (hover: hover) {
+  .lift {
+    transform-style: preserve-3d;
+  }
+  .lift:hover {
+    transform: perspective(900px) translateY(-4px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+}
+
+/* 3) Ondas de luz al pulsar un botón */
+.fx-ripple {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0) 70%);
+  transform: scale(0);
+  animation: fx-ripple 0.6s ease-out forwards;
+  z-index: 0;
+}
+@keyframes fx-ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* 4) Barra de progreso de scroll bajo la barra superior (solo donde el navegador la soporta) */
+@supports (animation-timeline: scroll()) {
+  .topbar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    z-index: 1;
+    pointer-events: none;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, rgb(var(--brand)), #ff6bd6, #ffc524);
+    animation: scroll-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes scroll-grow {
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift::after,
+  .fx-ripple,
+  .topbar::before {
+    animation: none !important;
+  }
+  .lift:hover {
+    transform: none;
+  }
+}

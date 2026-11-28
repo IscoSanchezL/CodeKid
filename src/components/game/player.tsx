@@ -348,7 +348,7 @@ export function Player({ level, total }: Props) {
             </div>
           )}
         </section>
-        <div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 pb-16 lg:pb-0 lg:pl-[16rem]">
           {editing ? (
             <Button size="lg" variant="go" onClick={execute}>
               {t("play.run")}
