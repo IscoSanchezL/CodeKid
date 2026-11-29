@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Biome } from "./biomes";
 import { Instancer, loadModels, type Tint } from "./assets3d";
 import { buildMesa } from "./mesa";
-import { fallMaterial, lakeMaterial } from "./water";
+import { fallGeometry, fallMaterial, lakeMaterial } from "./water";
 import type { World } from "./world";
 
 /**
@@ -13,7 +13,7 @@ import type { World } from "./world";
 export const HERO_MODELS = [
   "w_cliff_block_rock", "w_cliff_rock", "w_cliff_top_rock", "w_cliff_large_rock", "w_cliff_corner_rock", "w_cliff_corner_inner_rock", "w_cliff_steps_rock",
   "w_cliff_waterfall_rock", "w_cliff_waterfall_top_rock", "w_cliff_half_rock",
-  "q_tree_common_1", "q_tree_common_2", "q_tree_common_3", "q_tree_common_4", "q_tree_common_5", "q_pine_1", "q_pine_2", "q_pine_3", "q_tree_twisted_1", "q_tree_twisted_2", "w_birch_1", "w_birch_3", "w_tree_plateau",
+  "q_tree_common_1", "q_tree_common_2", "q_tree_common_3", "q_tree_common_4", "q_tree_common_5", "q_pine_1", "q_pine_2", "q_pine_3", "q_tree_twisted_1", "q_tree_twisted_2", "w_birch_1", "w_birch_3", "w_tree_plateau", "w_tree_oak", "w_tree_fat", "w_tree_detailed", "w_tree_tall",
   "w_rock_large_a", "w_rock_large_c", "w_rock_tall_b", "w_rock_small_a", "w_rock_small_d", "w_stone_large_b", "w_log_large", "w_log_stack", "w_stump_round",
   "w_mushroom_red_group", "w_mushroom_tan_group", "w_lily_large", "w_lily_small", "w_flower_red_a", "w_flower_yellow_a", "w_flower_purple_a", "w_bush_detailed", "w_bush_large", "w_grass_large", "w_hanging_moss",
   "w_fence_simple", "w_fence_gate", "w_tent_open", "w_campfire_logs", "w_canoe", "w_sign", "w_statue_obelisk", "w_path_wood", "w_crops_wheat", "w_crops_corn", "w_pot_large",
@@ -21,8 +21,8 @@ export const HERO_MODELS = [
   "q_flower_3_group", "q_flower_4_group", "q_well", "q_windmill",
 ];
 
-const NAT_BASE: Tint = { leaf: "#6cbc4c", wood: "#b9855c", stone: "#aab2b4", dirt: "#b88f63", sway: 0.03 };
-const DEEP_FULL: Tint = { leaf: "#4a9a47", wood: "#a9764f", stone: "#aab2b4", dirt: "#b88f63", sway: 0.025 };
+const NAT_BASE: Tint = { leaf: "#58c23e", wood: "#b9855c", stone: "#aab2b4", dirt: "#b88f63", sway: 0.03 };
+const DEEP_FULL: Tint = { leaf: "#3aa63c", wood: "#a9764f", stone: "#aab2b4", dirt: "#b88f63", sway: 0.025 };
 const ROCK: Tint = { leaf: "#6cbc4c", stone: "#aab2b4", dirt: "#8f8a84", sway: 0 };
 const FLOWER: Tint = { leaf: "#6cbc4c", sway: 0.05 };
 const NEUTRAL: Tint = { sway: 0 };
@@ -127,8 +127,9 @@ export function decorateHero(world: World, biome: Biome, quality: { lowPower: bo
   stream.position.set(WF + 3.45, H(WF + 3, streamZ) + 0.02, streamZ);
   stream.renderOrder = 2;
   group.add(stream);
-  const sheet = new THREE.Mesh(track(new THREE.PlaneGeometry(0.56, MESA_H + 0.1, 1, 1)), track(fallMaterial(world.uniforms)));
-  sheet.position.set(WF, mesaY + MESA_H / 2 + 0.02, FZ + 0.04);
+  const fallMat = track(fallMaterial(world.uniforms));
+  const sheet = new THREE.Mesh(track(fallGeometry(0.95, MESA_H + 0.1)), fallMat);
+  sheet.position.set(WF, mesaY + MESA_H / 2 + 0.02, FZ + 0.02);
   sheet.renderOrder = 3;
   group.add(sheet);
   const mistTex = (() => {
@@ -147,8 +148,33 @@ export function decorateHero(world: World, biome: Biome, quality: { lowPower: bo
   mist.scale.set(1.8, 1.0, 1);
   mist.position.set(WF, H(WF, FZ) + 0.3, FZ + 0.35);
   group.add(mist);
+  // dos cascadas menores a los lados y espuma al pie de cada una
+  const splashes: { s: THREE.Sprite; ph: number; x: number; z: number; y: number }[] = [];
+  const addSplash = (x: number, z: number, y: number, n: number, scale: number) => {
+    for (let i = 0; i < n; i++) {
+      const s = new THREE.Sprite(track(new THREE.SpriteMaterial({ map: mistTex, color: "#ffffff", transparent: true, opacity: 0.8, depthWrite: false })));
+      s.scale.setScalar(scale * (0.7 + (i % 3) * 0.2));
+      group.add(s);
+      splashes.push({ s, ph: i * 1.3, x: x + (i - n / 2) * 0.13, z, y });
+    }
+  };
+  addSplash(WF, FZ + 0.12, H(WF, FZ) + 0.06, 6, 0.38);
+  for (const wx of [-4.3, 2.1]) {
+    const fz = mesa.frontZ(wx);
+    const s2 = new THREE.Mesh(track(fallGeometry(0.42, MESA_H + 0.1)), fallMat);
+    s2.position.set(wx, mesaY + MESA_H / 2 + 0.02, fz + 0.02);
+    s2.renderOrder = 3;
+    group.add(s2);
+    addSplash(wx, fz + 0.1, H(wx, fz) + 0.05, 4, 0.3);
+  }
+  fx.push((t) => {
+    splashes.forEach((q) => {
+      q.s.position.set(q.x, q.y + 0.04 + Math.abs(Math.sin(t * 3.1 + q.ph)) * 0.1, q.z);
+      q.s.material.opacity = 0.55 + Math.sin(t * 2.4 + q.ph) * 0.25;
+    });
+  });
   // segunda cascada: el arroyo cae por el borde este de la isla
-  const edgeFall = new THREE.Mesh(track(new THREE.PlaneGeometry(0.5, 3.4, 1, 1)), track(fallMaterial(world.uniforms)));
+  const edgeFall = new THREE.Mesh(track(fallGeometry(0.55, 3.4)), fallMat);
   edgeFall.rotation.y = Math.PI / 2;
   edgeFall.position.set(5.28, H(5, streamZ) - 1.55, streamZ);
   edgeFall.renderOrder = 3;
@@ -196,17 +222,24 @@ export function decorateHero(world: World, biome: Biome, quality: { lowPower: bo
         s.renderOrder = 1;
         group.add(s);
       }
-      return inst.add(id, tint, x, yy, z, h, ry, sq);
+      // copas más anchas (frondosas): los árboles de Quaternius se ensanchan sin crecer en altura
+      const wide = /^q_tree_(common|twisted)/.test(id) ? 1.4 : /^q_pine/.test(id) ? 1.22 : /^w_birch/.test(id) ? 1.25 : 1;
+      return inst.add(id, tint, x, yy, z, h, ry, sq * wide);
     };
     const r = (a: number, b: number, k: number) => a + (Math.sin(k * 91.7) * 0.5 + 0.5) * (b - a);
 
     // Cima de la meseta: bosque alto y vistas
-    put("q_tree_common_2", -4.1, -3.7, 2.0, 0.6, NAT, MT);
-    put("q_pine_2", -3.0, -3.85, 2.6, 0.2, DEEP, MT);
-    put("q_tree_common_3", -0.2, -3.7, 1.9, 2.1, NAT, MT);
-    put("q_tree_common_4", 1.0, -3.75, 2.0, 1, NAT, MT);
-    put("q_pine_3", 2.3, -3.8, 2.4, 0.4, DEEP, MT);
-    put("q_tree_twisted_2", 3.6, -3.6, 1.8, 0.7, NAT, MT);
+    put("q_tree_common_2", -4.1, -3.7, 2.50, 0.6, NAT, MT);
+    put("q_pine_2", -3.0, -3.85, 3.25, 0.2, DEEP, MT);
+    put("q_tree_common_3", -0.2, -3.7, 2.38, 2.1, NAT, MT);
+    put("q_tree_common_4", 1.0, -3.75, 2.50, 1, NAT, MT);
+    put("q_pine_3", 2.3, -3.8, 3.00, 0.4, DEEP, MT);
+    put("q_tree_twisted_2", 3.6, -3.6, 2.25, 0.7, NAT, MT);
+    put("q_tree_common_5", -1.9, -3.95, 2.3, 0.4, NAT, MT);
+    put("q_tree_common_1", 3.0, -3.9, 2.3, 1.2, DEEP, MT);
+    put("w_tree_detailed", -3.5, -3.3, 1.5, 2, NAT, MT);
+    put("w_bush_large", 1.8, -3.45, 0.5, 2, NAT, MT);
+    put("w_bush_large", -3.3, -3.55, 0.5, 1, DEEP, MT);
     put("w_bush_large", -1.0, -3.4, 0.45, 0, DEEP, MT);
     put("w_bush_large", 0.5, -3.3, 0.4, 1, DEEP, MT);
     put("w_rock_large_c", -2.0, -3.3, 0.5, 0.5, ROCK, MT);
@@ -215,6 +248,9 @@ export function decorateHero(world: World, biome: Biome, quality: { lowPower: bo
       put("w_flower_yellow_a", 1.8, -3.2, 0.25, 1.5, FLOWER, MT);
       put("w_flower_purple_a", 2.9, -3.3, 0.25, 0.2, FLOWER, MT);
     }
+    // rocas que enmarcan la cascada principal
+    put("w_rock_large_a", WF - 0.85, FZ + 0.12, 0.5, 1, ROCK);
+    put("w_rock_large_c", WF + 0.85, FZ + 0.18, 0.42, 3, ROCK);
     // pie de la meseta: rocas
     put("w_rock_tall_b", -4.3, -2.2, 0.75, 1, ROCK);
     put("w_rock_large_a", 1.5, -2.25, 0.55, 2, ROCK);
@@ -222,11 +258,17 @@ export function decorateHero(world: World, biome: Biome, quality: { lowPower: bo
 
     // Bosque del oeste (profundidad: de más a menos denso hacia el centro)
     const forest: [string, number, number, number, Tint][] = [
-      ["q_tree_common_1", -4.9, -2.3, 2.0, NAT], ["w_birch_1", -5.1, -0.7, 2.2, NAT], ["q_tree_common_3", -4.8, 0.9, 2.1, NAT], ["q_pine_1", -5.1, 2.2, 2.6, DEEP],
-      ["q_tree_twisted_1", -4.3, -1.3, 1.9, DEEP], ["w_birch_3", -4.4, 0.2, 1.9, NAT], ["q_tree_common_5", -4.2, 1.9, 1.8, NAT], ["q_tree_common_4", -4.0, -2.4, 1.7, NAT],
-      ["q_pine_3", -4.7, 3.0, 2.3, DEEP],
+      ["q_tree_common_1", -4.9, -2.3, 2.50, NAT], ["w_birch_1", -5.1, -0.7, 2.75, NAT], ["q_tree_common_3", -4.8, 0.9, 2.62, NAT], ["q_pine_1", -5.1, 2.2, 3.25, DEEP],
+      ["q_tree_twisted_1", -4.3, -1.3, 2.38, DEEP], ["w_birch_3", -4.4, 0.2, 2.38, NAT], ["q_tree_common_5", -4.2, 1.9, 2.25, NAT], ["q_tree_common_4", -4.0, -2.4, 2.12, NAT],
+      ["q_pine_3", -4.7, 3.0, 2.88, DEEP],
     ];
     forest.forEach(([id, x, z, h, tn], i) => put(id, x, z, h, r(0, 6.28, i), tn));
+    // copas llenas y arbustos al pie: bosque tupido
+    put("q_tree_common_2", -4.55, -1.5, 2.3, 0.9, NAT);
+    put("q_tree_common_4", -4.85, 1.6, 2.5, 2.2, DEEP);
+    put("w_tree_detailed", -4.0, 0.9, 1.6, 0.3, NAT);
+    put("w_tree_tall", -5.2, 0.2, 2.5, 1.1, DEEP);
+    for (const [bx, bz] of [[-3.7, -1.9], [-3.8, 0.4], [-3.7, 1.7], [-4.3, 2.6], [-3.6, -0.7]]) put("w_bush_large", bx, bz, 0.55, bx * 3, DEEP);
     if (full) {
       put("w_mushroom_red_group", -3.7, -0.4, 0.32, 0.4, NEUTRAL);
       put("w_mushroom_tan_group", -3.9, 2.4, 0.3, 1.2, NEUTRAL);
@@ -246,7 +288,7 @@ export function decorateHero(world: World, biome: Biome, quality: { lowPower: bo
     // Granja y molino (este)
     put("w_tower_windmill", 4.7, -1.75, 2.3, -0.4, NEUTRAL);
     put("w_barn_small", 4.75, 1.55, 1.1, -1.35, NEUTRAL);
-    put("q_tree_common_2", 5.0, -0.1, 1.9, 0.3, NAT);
+    put("q_tree_common_2", 5.0, -0.1, 2.38, 0.3, NAT);
     if (full) {
       for (let i = 0; i < 5; i++) put("w_fence_simple", 3.95, -0.6 + i * 0.5, 0.42, Math.PI / 2, NAT);
       put("w_fence_gate", 3.95, 1.9, 0.46, Math.PI / 2, NAT);

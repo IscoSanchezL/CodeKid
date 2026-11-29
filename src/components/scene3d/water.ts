@@ -44,7 +44,20 @@ export function lakeMaterial(u: WaterUniforms, deep = "#1b86b8", shallow = "#6fe
   });
 }
 
-export function fallMaterial(u: WaterUniforms, tint = "#d9f6ff") {
+/** Lámina de cascada con el labio curvado: el agua sale un poco del borde y luego cae. */
+export function fallGeometry(w: number, h: number) {
+  const g = new THREE.PlaneGeometry(w, h, 4, 16);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const tt = p.getY(i) / h + 0.5; // 0 abajo, 1 arriba
+    const s = Math.min(1, Math.max(0, (tt - 0.45) / 0.55));
+    p.setZ(i, 0.025 + 0.11 * s * s * (3 - 2 * s));
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+export function fallMaterial(u: WaterUniforms, tint = "#2ec9cf") {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -56,14 +69,21 @@ export function fallMaterial(u: WaterUniforms, tint = "#d9f6ff") {
       ${NOISE}
       void main(){
         float x = vUv.x, y = vUv.y;
-        float streak = vnoise(vec2(x * 16.0, y * 2.6 + uTime * 2.4)) * 0.6 + vnoise(vec2(x * 34.0, y * 5.0 + uTime * 3.6)) * 0.4;
-        float edge = smoothstep(0.0, 0.14, x) * smoothstep(1.0, 0.86, x);
-        float top = smoothstep(1.0, 0.92, y);
-        float foam = smoothstep(0.14, 0.0, y);
-        vec3 col = mix(vec3(0.55, 0.85, 0.98), uTint, streak);
-        col = mix(col, vec3(1.0), foam * 0.9);
-        float a = (0.55 + streak * 0.45) * edge * top;
-        gl_FragColor = vec4(col, clamp(a + foam * 0.5, 0.0, 0.95));
+        float fall = uTime * 2.6;
+        float s1 = vnoise(vec2(x * 9.0, y * 2.2 + fall));
+        float s2 = vnoise(vec2(x * 22.0, y * 4.5 + fall * 1.4));
+        float s3 = vnoise(vec2(x * 40.0, y * 9.0 + fall * 1.9));
+        float streak = s1 * 0.5 + s2 * 0.3 + s3 * 0.2;
+        float foamBands = smoothstep(0.58, 0.8, streak);
+        float edge = smoothstep(0.0, 0.1, x) * smoothstep(1.0, 0.9, x);
+        float top = smoothstep(1.0, 0.94, y);
+        float splash = smoothstep(0.2, 0.0, y);
+        vec3 deep = uTint * 0.78;
+        vec3 col = mix(deep, uTint * 1.25, s1);
+        col = mix(col, vec3(1.0), foamBands * 0.95);
+        col = mix(col, vec3(1.0), splash * 0.9 + smoothstep(0.96, 1.0, y) * 0.4);
+        float a = (0.78 + streak * 0.22) * edge * top;
+        gl_FragColor = vec4(col, clamp(a + splash * 0.6, 0.0, 0.97));
         #include <colorspace_fragment>
       }`,
   });
