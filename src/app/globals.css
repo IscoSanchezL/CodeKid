@@ -2004,27 +2004,45 @@ a.ar-label:focus-visible {
   }
 }
 
-/* Bloques del programa: pieza de rompecabezas — la lengüeta de arriba encaja en la muesca del siguiente */
+/* Bloques del programa: piezas que encajan. Se tocan; la lengüeta de arriba entra en la muesca del siguiente. */
 .step-block {
   position: relative;
-  --gap: 8px;
+  --tab: 9px;
+  animation: snap-in 0.32s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
 .step-block.step-compact {
-  --gap: 4px;
+  --tab: 6px;
 }
-/* lengüeta: baja por el hueco y se mete en la muesca del bloque de abajo */
+@keyframes snap-in {
+  0% {
+    transform: translateY(-12px);
+    opacity: 0.4;
+  }
+  60% {
+    transform: translateY(2px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-block {
+    animation: none;
+  }
+}
+/* lengüeta: sale por abajo y se mete en la muesca del bloque siguiente */
 .step-block:not([data-last])::after {
   content: "";
   position: absolute;
   z-index: 2;
-  left: 18px;
-  bottom: calc(-1 * var(--gap) - 5px);
-  width: 26px;
-  height: calc(var(--gap) + 5px);
-  border-radius: 0 0 9px 9px;
+  left: 22px;
+  bottom: calc(-1 * var(--tab));
+  width: 34px;
+  height: var(--tab);
+  border-radius: 0 0 12px 12px;
   background: inherit;
-  background-image: none;
-  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+  background-image: linear-gradient(180deg, rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.1));
   pointer-events: none;
 }
 /* muesca: hueco oscuro donde entra la lengüeta */
@@ -2032,12 +2050,12 @@ a.ar-label:focus-visible {
   content: "";
   position: absolute;
   z-index: 1;
-  left: 15px;
+  left: 18px;
   top: 0;
-  width: 32px;
-  height: 6px;
-  border-radius: 0 0 11px 11px;
-  background: rgb(0 0 0 / 0.28);
-  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.35);
+  width: 42px;
+  height: calc(var(--tab) + 2px);
+  border-radius: 0 0 14px 14px;
+  background: rgb(0 0 0 / 0.45);
+  box-shadow: inset 0 3px 4px rgb(0 0 0 / 0.5);
   pointer-events: none;
 }

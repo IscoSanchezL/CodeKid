@@ -379,7 +379,7 @@ function Slot({
   index: number;
   empty?: string;
 }) {
-  const { drag, editing, compact } = useWs();
+  const { drag, editing } = useWs();
   const blocked =
     drag?.kind === "block" &&
     containerId !== null &&
@@ -397,7 +397,7 @@ function Slot({
       aria-hidden
       className={cn(
         "flex list-none items-center justify-center rounded-lg text-center text-xs font-semibold transition-colors",
-        empty ? "min-h-16 border-2 border-dashed p-3" : compact ? "h-1" : "h-2",
+        empty ? "min-h-16 border-2 border-dashed p-3" : live ? "h-3" : "h-0",
         live && !empty && "border-2 border-dashed border-[#0b1440]/30",
         empty && !live && "border-[#0b1440]/35 text-[#0b1440]/70",
         live && "border-[#0b1440]/40",
@@ -486,6 +486,8 @@ function BlockRow({ block, n, first, last }: { block: Block; n?: number; first: 
           ctx.compact ? "step-compact py-1 text-sm" : "py-2",
           l.color,
           container && "rounded-b-md",
+          !last && !container && !ctx.drag && "rounded-b-md",
+          !first && !ctx.drag && "rounded-t-md",
           running && "scale-[1.02] ring-4 ring-[#0b1440]/60 shadow-[0_0_18px_4px_rgba(255,255,255,0.65)]",
         )}
       >
