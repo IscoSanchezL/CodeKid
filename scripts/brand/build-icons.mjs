@@ -1,91 +1,87 @@
-// Genera la identidad gráfica de CodeKid: símbolo (cabecera), favicon, Apple Touch Icon e iconos PWA.
-//   node scripts/brand/build-icons.mjs
+// Iconos de CodeKid a partir del robot oficial (public/brand/codekid-robot.jpg). No se redibuja nada: solo se quita el fondo blanco,
+// se recorta y se ajusta a cada tamaño.   node scripts/brand/build-icons.mjs
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 
-const C = { deep: "#091743", blue: "#2874ED", cyan: "#22D3EE", white: "#FFFFFF", yellow: "#FFBD32" };
+const SRC = "public/brand/codekid-robot.jpg";
 
-const defs = `<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.blue}"/><stop offset="1" stop-color="${C.deep}"/></linearGradient>
-  <linearGradient id="hd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D6E4FF"/></linearGradient>
-  <radialGradient id="gl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${C.cyan}" stop-opacity="0.55"/><stop offset="1" stop-color="${C.cyan}" stop-opacity="0"/></radialGradient>
-</defs>`;
+/** Fondo blanco → transparente: se recorre desde los bordes, así el blanco del propio robot no se toca. */
+async function cutout() {
+  const { data, info } = await sharp(SRC).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  const white = (i) => data[i] >= 246 && data[i + 1] >= 246 && data[i + 2] >= 246;
+  const seen = new Uint8Array(w * h);
+  const stack = [];
+  const push = (x, y) => {
+    const p = y * w + x;
+    if (x < 0 || y < 0 || x >= w || y >= h || seen[p] || !white(p * 4)) return;
+    seen[p] = 1;
+    stack.push(p);
+  };
+  for (let x = 0; x < w; x++) (push(x, 0), push(x, h - 1));
+  for (let y = 0; y < h; y++) (push(0, y), push(w - 1, y));
+  while (stack.length) {
+    const p = stack.pop();
+    const x = p % w, y = (p / w) | 0;
+    push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
+  }
+  // borde suave: los píxeles junto al fondo quitado se aclaran un poco para que no quede halo blanco
+  for (let p = 0; p < w * h; p++) if (seen[p]) data[p * 4 + 3] = 0;
+  const edge = new Uint8Array(w * h);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const p = y * w + x;
+    if (!seen[p] && (seen[p - 1] || seen[p + 1] || seen[p - w] || seen[p + w])) edge[p] = 1;
+  }
+  for (let p = 0; p < w * h; p++) if (edge[p]) data[p * 4 + 3] = 170;
+  return sharp(data, { raw: info }).png().toBuffer();
+}
 
-/** Robot completo (símbolo oficial): antena, cabeza, visor, ojos, sonrisa y base con </>. */
-const robot = `
-  <line x1="128" y1="44" x2="128" y2="66" stroke="#D6E4FF" stroke-width="9" stroke-linecap="round"/>
-  <circle cx="128" cy="34" r="12" fill="${C.yellow}"/><circle cx="124" cy="30" r="4" fill="#FFF3C4"/>
-  <rect x="34" y="104" width="22" height="52" rx="11" fill="${C.cyan}"/><rect x="200" y="104" width="22" height="52" rx="11" fill="${C.cyan}"/>
-  <rect x="46" y="62" width="164" height="122" rx="46" fill="url(#hd)"/>
-  <rect x="66" y="82" width="124" height="82" rx="32" fill="${C.deep}"/>
-  <ellipse cx="102" cy="122" rx="22" ry="22" fill="url(#gl)"/><ellipse cx="154" cy="122" rx="22" ry="22" fill="url(#gl)"/>
-  <circle cx="102" cy="120" r="11" fill="${C.cyan}"/><circle cx="154" cy="120" r="11" fill="${C.cyan}"/>
-  <circle cx="98" cy="116" r="3.5" fill="#fff"/><circle cx="150" cy="116" r="3.5" fill="#fff"/>
-  <path d="M110 143q18 15 36 0" fill="none" stroke="${C.cyan}" stroke-width="7" stroke-linecap="round"/>
-  <rect x="84" y="196" width="88" height="38" rx="19" fill="${C.yellow}"/>
-  <g fill="none" stroke="${C.deep}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M112 207l-9 8 9 8"/><path d="M144 207l9 8-9 8"/><path d="M134 205l-12 20"/></g>`;
+const full = await cutout();
+writeFileSync("public/brand/codekid-robot.png", await sharp(full).resize(768, 768, { fit: "inside" }).png({ compressionLevel: 9 }).toBuffer());
+// «cabeza»: antena y cabeza, para los tamaños en los que el cuerpo completo no se distingue
+const headBuf = await sharp(full).extract({ left: 110, top: 0, width: 1040, height: 960 }).png().toBuffer();
 
-/** Robot simplificado para tamaños diminutos: sin base ni brillos, formas grandes. */
-const robotMini = `
-  <line x1="128" y1="40" x2="128" y2="70" stroke="#D6E4FF" stroke-width="16" stroke-linecap="round"/>
-  <circle cx="128" cy="36" r="20" fill="${C.yellow}"/>
-  <rect x="30" y="112" width="26" height="64" rx="13" fill="${C.cyan}"/><rect x="200" y="112" width="26" height="64" rx="13" fill="${C.cyan}"/>
-  <rect x="40" y="66" width="176" height="156" rx="58" fill="${C.white}"/>
-  <rect x="64" y="92" width="128" height="104" rx="40" fill="${C.deep}"/>
-  <circle cx="102" cy="136" r="16" fill="${C.cyan}"/><circle cx="154" cy="136" r="16" fill="${C.cyan}"/>
-  <path d="M106 170q22 16 44 0" fill="none" stroke="${C.cyan}" stroke-width="11" stroke-linecap="round"/>`;
-
-/** Para 16×16: solo lo esencial (antena, cabeza, visor y dos ojos grandes). */
-const robotMicro = `
-  <line x1="128" y1="30" x2="128" y2="72" stroke="${C.white}" stroke-width="22" stroke-linecap="round"/>
-  <circle cx="128" cy="34" r="26" fill="${C.yellow}"/>
-  <rect x="22" y="70" width="212" height="170" rx="64" fill="${C.white}"/>
-  <rect x="50" y="98" width="156" height="114" rx="46" fill="${C.deep}"/>
-  <circle cx="96" cy="150" r="21" fill="${C.cyan}"/><circle cx="160" cy="150" r="21" fill="${C.cyan}"/>`;
-
-const svg = (inner, { bg = "round", scale = 1 } = {}) => {
-  const rect = bg === "round" ? `<rect width="256" height="256" rx="56" fill="url(#bg)"/>` : `<rect width="256" height="256" fill="url(#bg)"/>`;
-  const t = scale === 1 ? "" : ` transform="translate(${128 * (1 - scale)} ${128 * (1 - scale)}) scale(${scale})"`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">${defs}${rect}<g${t}>${inner}</g></svg>\n`;
+const tile = async (size, { round = true, pad = 0.1, body = false } = {}) => {
+  const src = body ? full : headBuf;
+  const inner = Math.round(size * (1 - pad * 2));
+  const robot = await sharp(src).resize(inner, inner, { fit: "inside", kernel: "lanczos3" }).png().toBuffer();
+  const m = await sharp(robot).metadata();
+  const grad = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2874ED"/><stop offset="1" stop-color="#091743"/></linearGradient></defs><rect width="${size}" height="${size}" rx="${round ? Math.round(size * 0.22) : 0}" fill="url(#g)"/></svg>`);
+  return sharp(grad)
+    .composite([{ input: robot, left: Math.round((size - m.width) / 2), top: Math.round((size - m.height) / 2) }])
+    .png({ compressionLevel: 9 })
+    .toBuffer();
 };
-const labeled = (s, label) => s.replace("<svg ", `<svg role="img" aria-label="${label}" `);
 
-const mark = labeled(svg(robot), "CodeKid");
-const favicon = svg(robotMini);
-const faviconMicro = svg(robotMicro);
-const square = svg(robot, { bg: "square", scale: 0.9 });
-const maskable = svg(robot, { bg: "square", scale: 0.74 });
+const out = [];
+const save = async (path, buf) => (writeFileSync(path, buf), out.push(path));
+for (const s of [16, 32, 48]) await save(`public/icons/icon-${s}.png`, await tile(s, { pad: s <= 16 ? 0.04 : 0.07 }));
+await save("public/icons/icon-192.png", await tile(192, { body: true, pad: 0.07 }));
+await save("public/icons/icon-512.png", await tile(512, { body: true, pad: 0.07 }));
+await save("public/icons/apple-touch-icon-180.png", await tile(180, { round: false, body: true, pad: 0.07 }));
+await save("public/apple-icon.png", await tile(180, { round: false, body: true, pad: 0.07 }));
+await save("public/icons/icon-maskable-512.png", await tile(512, { round: false, body: true, pad: 0.17 }));
 
-writeFileSync("public/brand/codekid-mark.svg", mark);
-writeFileSync("public/favicon.svg", favicon);
-writeFileSync("public/apple-icon.svg", square);
+// SVG que incrustan el recorte (cabecera y favicon vectorial)
+const wrap = (b64, size, label) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"${label ? ` role="img" aria-label="${label}"` : ""}><image width="${size}" height="${size}" href="data:image/png;base64,${b64}"/></svg>\n`;
+await save("public/brand/codekid-mark.svg", wrap((await tile(256, { pad: 0.07 })).toString("base64"), 256, "CodeKid"));
+await save("public/favicon.svg", wrap((await tile(64, { pad: 0.05 })).toString("base64"), 64));
+await save("public/apple-icon.svg", wrap((await tile(180, { round: false, body: true, pad: 0.07 })).toString("base64"), 180));
 
-const png = async (source, size, out) => {
-  await sharp(Buffer.from(source), { density: 384 }).resize(size, size).png({ compressionLevel: 9 }).toFile(out);
-  return out;
-};
-const made = [];
-// tamaños pequeños desde el símbolo simplificado
-for (const s of [16, 32, 48]) made.push(await png(s === 16 ? faviconMicro : favicon, s, `public/icons/icon-${s}.png`));
-// Apple Touch Icon: cuadrado sin transparencia (iOS aplica sus propias esquinas)
-made.push(await png(square, 180, "public/icons/apple-touch-icon-180.png"));
-writeFileSync("public/apple-icon.png", await sharp(Buffer.from(square), { density: 384 }).resize(180, 180).png().toBuffer());
-for (const s of [192, 512]) made.push(await png(mark, s, `public/icons/icon-${s}.png`));
-made.push(await png(maskable, 512, "public/icons/icon-maskable-512.png"));
-
-// favicon.ico (PNG incrustados 16, 32 y 48) para navegadores que piden /favicon.ico
-const frames = await Promise.all([16, 32, 48].map((s) => sharp(Buffer.from(s === 16 ? faviconMicro : favicon), { density: 384 }).resize(s, s).png().toBuffer()));
+// favicon.ico (PNG incrustados 16, 32 y 48)
+const sizes = [16, 32, 48];
+const frames = await Promise.all(sizes.map((s) => tile(s, { pad: s <= 16 ? 0.04 : 0.07 })));
 const head = Buffer.alloc(6);
 head.writeUInt16LE(1, 2);
 head.writeUInt16LE(frames.length, 4);
 let offset = 6 + 16 * frames.length;
 const dir = frames.map((f, i) => {
-  const s = [16, 32, 48][i];
   const e = Buffer.alloc(16);
-  e.writeUInt8(s, 0); e.writeUInt8(s, 1); e.writeUInt16LE(1, 4); e.writeUInt16LE(32, 6);
+  e.writeUInt8(sizes[i], 0); e.writeUInt8(sizes[i], 1); e.writeUInt16LE(1, 4); e.writeUInt16LE(32, 6);
   e.writeUInt32LE(f.length, 8); e.writeUInt32LE(offset, 12);
   offset += f.length;
   return e;
 });
-writeFileSync("src/app/favicon.ico", Buffer.concat([head, ...dir, ...frames]));
-console.log(made.join("\n"), "\nsrc/app/favicon.ico (16/32/48)");
+await save("src/app/favicon.ico", Buffer.concat([head, ...dir, ...frames]));
+console.log(out.join("\n"));
