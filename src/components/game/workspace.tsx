@@ -532,7 +532,7 @@ function BlockRow({ block, n }: { block: Block; n?: number }) {
             aria-label={folded ? t("ws.unfold") : t("ws.fold")}
             aria-expanded={open}
             onClick={() => {
-              if (open) ctx.container === block.id && ctx.setContainer(null);
+              if (open && ctx.container === block.id) ctx.setContainer(null);
               setFolded(open);
             }}
             className="grid h-7 w-7 place-items-center rounded-lg bg-black/15 text-xs hover:bg-black/30"
