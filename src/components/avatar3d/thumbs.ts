@@ -49,15 +49,23 @@ export function getThumb(look: Look): Promise<string | null> {
       chain = chain.then(async () => {
         try {
           const { renderer, scene, camera } = setup();
-          const f = await createFuzzy3D({ ...look, pet: null });
+          const f = await createFuzzy3D(look);
           f.root.rotation.y = -0.45;
           f.setExpression("happy");
           f.update(0, 0, true);
           f.update(0.1, 0.1, true);
           scene.add(f.root);
+          if (f.pet) {
+            // la mascota va a su lado, como en el escenario
+            f.root.position.x = -0.3;
+            f.pet.position.set(0.62, 0, 0.35);
+            f.pet.rotation.y = -0.5;
+            scene.add(f.pet);
+          }
           renderer.render(scene, camera);
           const url = renderer.domElement.toDataURL("image/png");
           scene.remove(f.root);
+          if (f.pet) scene.remove(f.pet);
           f.dispose();
           resolve(url);
         } catch {

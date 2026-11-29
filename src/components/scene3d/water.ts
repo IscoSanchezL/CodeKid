@@ -57,19 +57,19 @@ export function fallGeometry(w: number, h: number) {
   return g;
 }
 
-export function fallMaterial(u: WaterUniforms, tint = "#2ec9cf") {
+export function fallMaterial(u: WaterUniforms, tint = "#2ec9cf", foam = "#ffffff", speed = 1) {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    uniforms: { uTime: u.uTime, uTint: { value: new THREE.Color(tint) } },
+    uniforms: { uTime: u.uTime, uTint: { value: new THREE.Color(tint) }, uFoam: { value: new THREE.Color(foam) }, uSpeed: { value: speed } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `
-      uniform float uTime; uniform vec3 uTint; varying vec2 vUv;
+      uniform float uTime; uniform vec3 uTint; uniform vec3 uFoam; uniform float uSpeed; varying vec2 vUv;
       ${NOISE}
       void main(){
         float x = vUv.x, y = vUv.y;
-        float fall = uTime * 2.6;
+        float fall = uTime * 2.6 * uSpeed;
         float s1 = vnoise(vec2(x * 9.0, y * 2.2 + fall));
         float s2 = vnoise(vec2(x * 22.0, y * 4.5 + fall * 1.4));
         float s3 = vnoise(vec2(x * 40.0, y * 9.0 + fall * 1.9));
@@ -80,8 +80,8 @@ export function fallMaterial(u: WaterUniforms, tint = "#2ec9cf") {
         float splash = smoothstep(0.2, 0.0, y);
         vec3 deep = uTint * 0.78;
         vec3 col = mix(deep, uTint * 1.25, s1);
-        col = mix(col, vec3(1.0), foamBands * 0.95);
-        col = mix(col, vec3(1.0), splash * 0.9 + smoothstep(0.96, 1.0, y) * 0.4);
+        col = mix(col, uFoam, foamBands * 0.95);
+        col = mix(col, uFoam, splash * 0.9 + smoothstep(0.96, 1.0, y) * 0.4);
         float a = (0.78 + streak * 0.22) * edge * top;
         gl_FragColor = vec4(col, clamp(a + splash * 0.6, 0.0, 0.97));
         #include <colorspace_fragment>

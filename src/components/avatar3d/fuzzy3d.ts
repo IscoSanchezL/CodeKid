@@ -1,9 +1,13 @@
 import * as THREE from "three";
-import type { Look, SuitId } from "@/avatar/look";
+import type { Look } from "@/avatar/look";
 import { PALETTE } from "@/components/game/fuzzy";
 import { loadModel } from "@/components/scene3d/assets3d";
 import { crease, mix, paint } from "@/components/scene3d/geo";
 import { glassesOf, hatOf, neckOf, roundBox } from "@/components/scene3d/robot";
+import { extraGlasses, extraHat, extraNeck } from "./items3d";
+import { Kit, newAnimated, type Ctx } from "./kit";
+import { addExtraSuit, addGear, addPack, SUIT_COLORS } from "./outfits3d";
+import { makeFx, makeProceduralPet, type PetRig } from "./pets3d";
 import { starGeometry } from "@/components/scene3d/world";
 
 /**
@@ -30,38 +34,7 @@ export type Fuzzy3D = {
   dispose: () => void;
 };
 
-const SUITS: Record<SuitId, { light: string; base: string; dark: string; accent: string; glow: string }> = {
-  astro: { light: "#ffffff", base: "#e9eefc", dark: "#aab6d6", accent: "#ff7a2f", glow: "#7be8ff" },
-  ninja: { light: "#4a5068", base: "#2a2e42", dark: "#12141f", accent: "#e11d48", glow: "#ff5c7a" },
-};
-
-class Kit {
-  geos: THREE.BufferGeometry[] = [];
-  mats: THREE.Material[] = [];
-  texs: THREE.Texture[] = [];
-  std(color: string, o: THREE.MeshPhysicalMaterialParameters = {}) {
-    const m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.38, metalness: 0.05, clearcoat: 0.55, clearcoatRoughness: 0.3, ...o });
-    this.mats.push(m);
-    return m;
-  }
-  glow(color: string) {
-    const m = new THREE.MeshBasicMaterial({ color });
-    this.mats.push(m);
-    return m;
-  }
-  mesh(g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0, shadow = true) {
-    this.geos.push(g);
-    const o = new THREE.Mesh(g, m);
-    o.position.set(x, y, z);
-    o.castShadow = shadow;
-    return o;
-  }
-  dispose() {
-    this.geos.forEach((g) => g.dispose());
-    this.mats.forEach((m) => m.dispose());
-    this.texs.forEach((t) => t.dispose());
-  }
-}
+const SUITS = SUIT_COLORS;
 
 /** Dibuja la cara de pantalla: ojos y boca luminosos según la expresión. */
 function drawFace(c: CanvasRenderingContext2D, glow: string, e: Expression, blink: number, mask: boolean) {
@@ -185,6 +158,16 @@ export async function createFuzzy3D(look: Look): Promise<Fuzzy3D> {
       colors.set([c.r, c.g, c.b], i * 3);
     }
     bodyGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  } else if (!suit && look.variant === "galaxy") {
+    const p = bodyGeo.attributes.position as THREE.BufferAttribute;
+    const colors = new Float32Array(p.count * 3);
+    const c = new THREE.Color();
+    for (let i = 0; i < p.count; i++) {
+      const u = Math.min(1, Math.max(0, (p.getY(i) + 0.35) / 0.7));
+      c.setHSL(0.72 + u * 0.14 + Math.sin(p.getX(i) * 9 + p.getY(i) * 7) * 0.02, 0.8, 0.28 + u * 0.3);
+      colors.set([c.r, c.g, c.b], i * 3);
+    }
+    bodyGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   } else paint(bodyGeo, body.dark, mix(body.base, body.light, 0.35), { ao: 0.22, facet: 0, topLight: 0.08 });
   const bodyMat = kit.std("#ffffff", { vertexColors: true, roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.18 });
   const torso = kit.mesh(bodyGeo, bodyMat, 0, 0.52, 0);
@@ -241,11 +224,11 @@ export async function createFuzzy3D(look: Look): Promise<Fuzzy3D> {
   const bulbMat = kit.glow(suit ? suit.accent : pal.light);
   const bulb = kit.mesh(new THREE.SphereGeometry(0.036, 14, 10), bulbMat, 0, 0.16, 0, false);
   antenna.add(bulb);
-  if (look.suit !== "astro") inner.add(antenna);
+  if (look.suit !== "astro" && look.suit !== "wizard") inner.add(antenna);
 
   // piernas con botas y brazos con manos
   const legMat = kit.std(body.dark);
-  const bootMat = kit.std(look.suit === "astro" ? "#f2f5ff" : look.suit === "ninja" ? "#0d0f18" : mix(body.dark, "#000000", 0.2));
+  const bootMat = kit.std(look.suit ? SUITS[look.suit].boot : mix(body.dark, "#000000", 0.2));
   const legs: THREE.Group[] = [];
   for (const sx of [-1, 1]) {
     const leg = new THREE.Group();
@@ -259,7 +242,7 @@ export async function createFuzzy3D(look: Look): Promise<Fuzzy3D> {
   }
   const arms: THREE.Group[] = [];
   const armSleeve = kit.std(suit ? body.base : body.dark);
-  const handMat = kit.std(look.suit === "astro" ? SUITS.astro.accent : look.suit === "ninja" ? "#1a1c2a" : body.light);
+  const handMat = kit.std(look.suit ? SUITS[look.suit].hand : body.light);
   for (const sx of [-1, 1]) {
     const arm = new THREE.Group();
     arm.position.set(sx * 0.42, 0.45, 0);
@@ -273,7 +256,10 @@ export async function createFuzzy3D(look: Look): Promise<Fuzzy3D> {
 
   // ── Trajes completos ─────────────────────────────────────────────────────────────────────
   let helmet: THREE.Mesh | null = null;
-  const flutter: { g: THREE.Object3D; ph: number; amp: number }[] = [];
+  const anim = newAnimated();
+  const flutter = anim.flutter;
+  const ctx: Ctx = { kit, inner, faceZ, glow: glowColor, arms, anim };
+  if (look.suit && look.suit !== "astro" && look.suit !== "ninja") addExtraSuit(look.suit, ctx);
   if (look.suit === "astro") {
     const A = SUITS.astro;
     // anillo de cuello y panel de mandos
@@ -384,6 +370,9 @@ export async function createFuzzy3D(look: Look): Promise<Fuzzy3D> {
     inner.add(shuriken);
   }
 
+  if (look.pack && look.pack !== "explorer") addPack(look.pack, ctx);
+  if (look.gear && look.gear !== "headphones") addGear(look.gear, ctx);
+
   // ── Mochila de explorador ────────────────────────────────────────────────────────────────
   if (look.pack === "explorer") {
     const leather = "#9a6232";
@@ -423,9 +412,9 @@ export async function createFuzzy3D(look: Look): Promise<Fuzzy3D> {
   }
 
   // ── Artículos de la tienda actual (sombrero, gafas, accesorio): mismo aspecto que el Fuzzy de siempre, a la escala del nuevo ─
-  const legacyHatOk = look.suit !== "astro";
+  const legacyHatOk = look.suit !== "astro" && look.suit !== "wizard";
   if (look.hat && legacyHatOk) {
-    const h = hatOf(look.hat, kit.mats, kit.geos);
+    const h = hatOf(look.hat, kit.mats, kit.geos) ?? extraHat(look.hat, ctx);
     if (h) {
       h.position.set(0, 0.84, 0);
       h.scale.setScalar(1.12);
@@ -433,19 +422,24 @@ export async function createFuzzy3D(look: Look): Promise<Fuzzy3D> {
     }
   }
   if (look.glasses && look.suit !== "ninja") {
-    const gl = glassesOf(look.glasses, kit.mats, kit.geos);
+    const old = glassesOf(look.glasses, kit.mats, kit.geos);
+    const gl = old ?? extraGlasses(look.glasses, ctx);
     if (gl) {
-      gl.position.set(0, 0.52, faceZ + 0.075);
-      gl.scale.setScalar(1.12);
+      gl.position.set(0, old ? 0.52 : 0.52, faceZ + (old ? 0.075 : 0.06));
+      gl.scale.setScalar(old ? 1.12 : 1);
       inner.add(gl);
     }
   }
   if (look.neck) {
-    const n = neckOf(look.neck, kit.mats, kit.geos);
-    n.front.position.set(0, 0.25, 0);
-    n.back.position.set(0, 0.44, -0.04);
-    n.front.scale.setScalar(1.1);
-    n.back.scale.setScalar(1.1);
+    const oldN = neckOf(look.neck, kit.mats, kit.geos);
+    const isOld = oldN.front.children.length + oldN.back.children.length > 0;
+    const n = isOld ? oldN : (extraNeck(look.neck, ctx) ?? oldN);
+    if (isOld) {
+      n.front.position.set(0, 0.25, 0);
+      n.back.position.set(0, 0.44, -0.04);
+      n.front.scale.setScalar(1.1);
+      n.back.scale.setScalar(1.1);
+    }
     inner.add(n.front, n.back);
   }
 
@@ -484,10 +478,22 @@ export async function createFuzzy3D(look: Look): Promise<Fuzzy3D> {
   auraG.visible = false;
   inner.add(auraG);
 
+  // ── Efecto cosmético (partículas discretas)
+  let fxUpdate: ((t: number) => void) | null = null;
+  if (look.fx) {
+    const f = makeFx(look.fx, kit);
+    inner.add(f.obj);
+    fxUpdate = f.update;
+  }
+
   // ── Mascota (modelo GLB local) ───────────────────────────────────────────────────────────
   let pet: THREE.Group | null = null;
   const petMats: THREE.Material[] = [];
-  if (look.pet) {
+  let petRig: PetRig | null = null;
+  if (look.pet && (look.pet === "drone" || look.pet === "star" || look.pet === "cloud")) {
+    petRig = makeProceduralPet(look.pet, kit);
+    if (petRig) pet = petRig.group;
+  } else if (look.pet) {
     const tpl = await loadModel(look.pet);
     if (tpl) {
       pet = new THREE.Group();
@@ -560,6 +566,14 @@ export async function createFuzzy3D(look: Look): Promise<Fuzzy3D> {
       bulb.scale.setScalar(1 + Math.sin(t * 4) * 0.2 * k);
       legs.forEach((l, i) => (l.position.y = 0.17 + (expr === "happy" ? Math.max(0, Math.sin(t * 8 + i * Math.PI)) * 0.02 : 0)));
       flutter.forEach((f) => (f.g.rotation.x = Math.sin(t * 5 + f.ph) * f.amp * k + 0.25));
+      anim.spin.forEach((s) => {
+        if (s.o.userData.axis === "z") s.o.rotation.z = t * s.speed * k;
+        else s.o.rotation.y = t * s.speed * (k || 0.2);
+      });
+      anim.pulse.forEach((p) => p.o.scale.setScalar(p.base + Math.sin(t * 4 + p.ph) * p.amp * (k || 0.3)));
+      anim.flap.forEach((f) => (f.g.rotation.y = f.side * (0.5 + Math.sin(t * f.speed) * f.amp * k)));
+      fxUpdate?.(calm ? 0 : t);
+      petRig?.tick(calm ? 0 : t);
       if (helmet) (helmet.material as THREE.MeshPhysicalMaterial).opacity = 0.2 + Math.sin(t * 1.5) * 0.02 * k;
       // parpadeo
       blinkT -= dt;

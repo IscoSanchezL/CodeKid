@@ -22,6 +22,30 @@
     },
     "quaternius-ultimate-space-kit": {
       "sha": "9cfd381e85fd7903ac1bbe6d7cc5aeb16a085ddb"
+    },
+    "kenney-castle-kit": {
+      "sha": "5e4cfad14fab8588bcd508ee45a3eafa783aaa7c"
+    },
+    "kenney-pirate-kit": {
+      "sha": "6eff5b79357bff6bf9b578f7a50b29d8cb42ed74"
+    },
+    "kenney-holiday-kit": {
+      "sha": "6eff5b79357bff6bf9b578f7a50b29d8cb42ed74"
+    },
+    "kenney-platformer-kit": {
+      "sha": "6eff5b79357bff6bf9b578f7a50b29d8cb42ed74"
+    },
+    "kenney-space-kit": {
+      "sha": "5e4cfad14fab8588bcd508ee45a3eafa783aaa7c"
+    },
+    "kenney-fantasy-town-kit": {
+      "sha": "6eff5b79357bff6bf9b578f7a50b29d8cb42ed74"
+    },
+    "kenney-graveyard-kit": {
+      "sha": "6eff5b79357bff6bf9b578f7a50b29d8cb42ed74"
+    },
+    "kenney-food-kit": {
+      "sha": "6eff5b79357bff6bf9b578f7a50b29d8cb42ed74"
     }
   },
   "models": [
@@ -289,6 +313,11 @@
       "id": "p_bee",
       "pack": "quaternius-ultimate-space-kit",
       "name": "Astronaut Barbara The Bee"
+    },
+    {
+      "id": "p_flamingo",
+      "pack": "quaternius-ultimate-space-kit",
+      "name": "Astronaut Fernando The Flamingo"
     },
     {
       "id": "w_cliff_rock",
@@ -762,6 +791,696 @@
       "id": "w_birch_autumn_1",
       "pack": "quaternius-ultimate-nature",
       "name": "Birch Tree Autumn 1",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_oak_dark",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Oak Dark",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_detailed_dark",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Detailed Dark",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_tall_dark",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Tall Dark",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_mushroom_red_tall",
+      "pack": "kenney-nature-kit",
+      "name": "Mushroom Red Tall",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_mushroom_tan_tall",
+      "pack": "kenney-nature-kit",
+      "name": "Mushroom Tan Tall",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_stump_old_tall",
+      "pack": "kenney-nature-kit",
+      "name": "Stump Old Tall",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_statue_head",
+      "pack": "kenney-nature-kit",
+      "name": "Statue Head",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tent_small",
+      "pack": "kenney-nature-kit",
+      "name": "Tent Small Open",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_log",
+      "pack": "kenney-nature-kit",
+      "name": "Log",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_grass_leafs_large",
+      "pack": "kenney-nature-kit",
+      "name": "Grass Leafs Large",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_fence_planks",
+      "pack": "kenney-nature-kit",
+      "name": "Fence Planks",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_pine_round_c",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Pine Round C",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_palm_tall",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Palm Detailed Tall",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_palm_short",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Palm Detailed Short",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_palm_bend",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Palm Bend",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cactus_tall",
+      "pack": "kenney-nature-kit",
+      "name": "Cactus Tall",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cactus_short",
+      "pack": "kenney-nature-kit",
+      "name": "Cactus Short",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_statue_column_dmg",
+      "pack": "kenney-nature-kit",
+      "name": "Statue Column Damaged",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_statue_ring",
+      "pack": "kenney-nature-kit",
+      "name": "Statue Ring",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_stone_tall_a",
+      "pack": "kenney-nature-kit",
+      "name": "Stone Tall A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_palm_short",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Palm Short",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_palm_tall",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Palm Tall",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rock_large_b",
+      "pack": "kenney-nature-kit",
+      "name": "Rock Large B",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rocks_sand_a",
+      "pack": "kenney-pirate-kit",
+      "name": "Rocks Sand A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rocks_sand_b",
+      "pack": "kenney-pirate-kit",
+      "name": "Rocks Sand B",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rocks_sand_c",
+      "pack": "kenney-pirate-kit",
+      "name": "Rocks Sand C",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_ship_wreck",
+      "pack": "kenney-pirate-kit",
+      "name": "Ship Wreck",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_ship_small",
+      "pack": "kenney-pirate-kit",
+      "name": "Ship Small",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_dock",
+      "pack": "kenney-pirate-kit",
+      "name": "Structure Platform Dock",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tower_watch",
+      "pack": "kenney-pirate-kit",
+      "name": "Tower Watch",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_pirate_chest",
+      "pack": "kenney-pirate-kit",
+      "name": "Chest",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_pirate_barrel",
+      "pack": "kenney-pirate-kit",
+      "name": "Barrel",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_pirate_flag",
+      "pack": "kenney-pirate-kit",
+      "name": "Flag Pirate High",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cannon",
+      "pack": "kenney-pirate-kit",
+      "name": "Cannon",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_boat_row",
+      "pack": "kenney-pirate-kit",
+      "name": "Boat Row Small",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_crystals",
+      "pack": "kenney-space-kit",
+      "name": "Rock Crystals",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_crystals_large_a",
+      "pack": "kenney-space-kit",
+      "name": "Rock Crystals Large A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_crystals_large_b",
+      "pack": "kenney-space-kit",
+      "name": "Rock Crystals Large B",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_space_rock_a",
+      "pack": "kenney-space-kit",
+      "name": "Rock Large A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_meteor",
+      "pack": "kenney-space-kit",
+      "name": "Meteor Detailed",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_crater",
+      "pack": "kenney-space-kit",
+      "name": "Crater Large",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_sp_alien",
+      "pack": "kenney-space-kit",
+      "name": "Alien",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_sp_astro",
+      "pack": "kenney-space-kit",
+      "name": "Astronaut A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rocket_base",
+      "pack": "kenney-space-kit",
+      "name": "Rocket Base A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rocket_sides",
+      "pack": "kenney-space-kit",
+      "name": "Rocket Sides A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rocket_top",
+      "pack": "kenney-space-kit",
+      "name": "Rocket Top A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rocket_fins",
+      "pack": "kenney-space-kit",
+      "name": "Rocket Fins A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_dish_large",
+      "pack": "kenney-space-kit",
+      "name": "Satellite Dish Large",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rover",
+      "pack": "kenney-space-kit",
+      "name": "Rover",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_hangar_round",
+      "pack": "kenney-space-kit",
+      "name": "Hangar Round A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_wireless",
+      "pack": "kenney-space-kit",
+      "name": "Machine Wireless",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_generator",
+      "pack": "kenney-space-kit",
+      "name": "Machine Generator Large",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_sp_barrels",
+      "pack": "kenney-space-kit",
+      "name": "Barrels",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_sp_rocks_small",
+      "pack": "kenney-space-kit",
+      "name": "Rocks Small A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_jewel",
+      "pack": "kenney-platformer-kit",
+      "name": "Jewel",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_star",
+      "pack": "kenney-platformer-kit",
+      "name": "Star",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_pine_snow",
+      "pack": "kenney-platformer-kit",
+      "name": "Tree Pine Snow",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_snow",
+      "pack": "kenney-platformer-kit",
+      "name": "Tree Snow",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_pine_snow_small",
+      "pack": "kenney-platformer-kit",
+      "name": "Tree Pine Snow Small",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_fire_basket",
+      "pack": "kenney-graveyard-kit",
+      "name": "Fire Basket",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rocks_tall",
+      "pack": "kenney-graveyard-kit",
+      "name": "Rocks Tall",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rocks_gr",
+      "pack": "kenney-graveyard-kit",
+      "name": "Rocks",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_pine_crooked",
+      "pack": "kenney-graveyard-kit",
+      "name": "Pine Crooked",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_crypt_small",
+      "pack": "kenney-graveyard-kit",
+      "name": "Crypt Small",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_pillar_obelisk",
+      "pack": "kenney-graveyard-kit",
+      "name": "Pillar Obelisk",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_lightpost",
+      "pack": "kenney-graveyard-kit",
+      "name": "Lightpost Single",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_anvil",
+      "pack": "quaternius-fantasy-props-megakit",
+      "name": "Anvil",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cauldron",
+      "pack": "quaternius-fantasy-props-megakit",
+      "name": "Cauldron",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_torch",
+      "pack": "quaternius-fantasy-props-megakit",
+      "name": "Torch Metal",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_candy_cane_red",
+      "pack": "kenney-holiday-kit",
+      "name": "Candy Cane Red",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_candy_cane_green",
+      "pack": "kenney-holiday-kit",
+      "name": "Candy Cane Green",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_present_round",
+      "pack": "kenney-holiday-kit",
+      "name": "Present A Round",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_present_cube",
+      "pack": "kenney-holiday-kit",
+      "name": "Present B Cube",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_gingerbread",
+      "pack": "kenney-holiday-kit",
+      "name": "Gingerbread Man",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_snowman",
+      "pack": "kenney-holiday-kit",
+      "name": "Snowman",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_snow_pile",
+      "pack": "kenney-holiday-kit",
+      "name": "Snow Pile",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_sled",
+      "pack": "kenney-holiday-kit",
+      "name": "Sled",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_reindeer",
+      "pack": "kenney-holiday-kit",
+      "name": "Reindeer",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_holiday_rocks",
+      "pack": "kenney-holiday-kit",
+      "name": "Rocks Large",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_holiday_lantern",
+      "pack": "kenney-holiday-kit",
+      "name": "Lantern",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_snow_bunker",
+      "pack": "kenney-holiday-kit",
+      "name": "Snow Bunker",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cupcake",
+      "pack": "kenney-food-kit",
+      "name": "Cupcake",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_donut",
+      "pack": "kenney-food-kit",
+      "name": "Donut Sprinkles",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_icecream",
+      "pack": "kenney-food-kit",
+      "name": "Ice Cream Cne",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cake",
+      "pack": "kenney-food-kit",
+      "name": "Cake Birthday",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cookie",
+      "pack": "kenney-food-kit",
+      "name": "Cookie Chocolate",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_birch_snow_1",
+      "pack": "quaternius-ultimate-nature",
+      "name": "Birch Tree Snow 1",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_birch_snow_3",
+      "pack": "quaternius-ultimate-nature",
+      "name": "Birch Tree Snow 3",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_birch_dead_snow",
+      "pack": "quaternius-ultimate-nature",
+      "name": "Birch Tree Dead Snow 1",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_ruin_bridge",
+      "pack": "quaternius-ultimate-modular-ruins",
+      "name": "Bridge Section",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_planet_1",
+      "pack": "quaternius-ultimate-space-kit",
+      "name": "Planet 1",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_planet_3",
+      "pack": "quaternius-ultimate-space-kit",
+      "name": "Planet 3",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_planet_5",
+      "pack": "quaternius-ultimate-space-kit",
+      "name": "Planet 5",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_geodesic",
+      "pack": "quaternius-ultimate-space-kit",
+      "name": "Geodesic Dome",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tower_sq_base",
+      "pack": "kenney-castle-kit",
+      "name": "Tower Square Base",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tower_sq_mid",
+      "pack": "kenney-castle-kit",
+      "name": "Tower Square Mid Windows",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tower_sq_top",
+      "pack": "kenney-castle-kit",
+      "name": "Tower Square Top Roof High",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tower_hex_base",
+      "pack": "kenney-castle-kit",
+      "name": "Tower Hexagon Base",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tower_hex_mid",
+      "pack": "kenney-castle-kit",
+      "name": "Tower Hexagon Mid",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tower_hex_roof",
+      "pack": "kenney-castle-kit",
+      "name": "Tower Hexagon Roof",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_wall",
+      "pack": "kenney-castle-kit",
+      "name": "Wall",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_wall_corner",
+      "pack": "kenney-castle-kit",
+      "name": "Wall Corner",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_wall_door",
+      "pack": "kenney-castle-kit",
+      "name": "Wall Doorway",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_gate",
+      "pack": "kenney-castle-kit",
+      "name": "Gate",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_flag_banner",
+      "pack": "kenney-castle-kit",
+      "name": "Flag Banner Long",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_flag_pennant",
+      "pack": "kenney-castle-kit",
+      "name": "Flag Pennant",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_castle_stairs",
+      "pack": "kenney-castle-kit",
+      "name": "Stairs Stone",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_bridge_draw",
+      "pack": "kenney-castle-kit",
+      "name": "Bridge Draw",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_catapult",
+      "pack": "kenney-castle-kit",
+      "name": "Siege Catapult",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_castle_tree",
+      "pack": "kenney-castle-kit",
+      "name": "Tree Large",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_castle_tree_small",
+      "pack": "kenney-castle-kit",
+      "name": "Tree Small",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_ft_fountain",
+      "pack": "kenney-fantasy-town-kit",
+      "name": "Fountain Round",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_ft_hedge",
+      "pack": "kenney-fantasy-town-kit",
+      "name": "Hedge Large",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_ft_banner_red",
+      "pack": "kenney-fantasy-town-kit",
+      "name": "Banner Red",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_ft_lantern",
+      "pack": "kenney-fantasy-town-kit",
+      "name": "Lantern",
       "dir": "worlds"
     }
   ]

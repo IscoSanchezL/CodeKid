@@ -9,18 +9,7 @@ export const ISLAND_COUNT = 10;
 export const ISLAND_SCALE = 0.42;
 
 /** Una silueta distinta por mundo (casillas de camino «.», salida S, meta G; «#» = vacío). */
-export const SHAPES: string[][] = [
-  ["S.......", "#######.", "G......."],
-  ["S...#", "#.#.#", "G.#.."],
-  ["..S..", ".###.", "..G.."],
-  ["S.....", "#####.", "G....."],
-  ["S..#G", ".#.#.", "...#."],
-  ["S.#..", "..#.#", "#...G"],
-  ["#S...", "####.", "G...."],
-  ["S....", ".####", "....G"],
-  ["S.#.G", "..#..", "....."],
-  ["..S..", "#...#", "G...."],
-];
+export const SHAPES: string[][] = Array.from({ length: 10 }, () => ["S.......", "#######.", "G......."]);
 
 export function shapeLevel(index: number): Level {
   return { level: index + 1, challenge: 0, title: "mundo", hint: "", rows: SHAPES[index % SHAPES.length], startDir: 1, allowed: [], par: 0, solution: [] };

@@ -17,6 +17,7 @@ const RARITY_STYLE: Record<ShopItem["rarity"], string> = {
   comun: "bg-white/15 text-white",
   raro: "bg-[#7c3aed] text-white",
   epico: "bg-[#f59e0b] text-[rgb(8_16_48)]",
+  legendario: "bg-gradient-to-r from-fuchsia-500 via-amber-300 to-cyan-300 text-[rgb(8_16_48)]",
 };
 
 const WISH_KEY = "codekid:wishlist:v1";

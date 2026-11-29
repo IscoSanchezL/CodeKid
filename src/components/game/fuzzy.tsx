@@ -5,7 +5,7 @@ import type { Dir } from "@/engine/types";
 import { Glasses, Hat, Neck, NECK_BEHIND, NeckFront } from "./outfits";
 import { useT } from "@/i18n";
 
-export type FuzzyVariant = "cyan" | "purple" | "orange" | "green" | "rainbow" | "pink" | "red" | "gold";
+export type FuzzyVariant = "cyan" | "purple" | "orange" | "green" | "rainbow" | "pink" | "red" | "gold" | "teal" | "lime" | "coral" | "navy" | "graphite" | "silver" | "galaxy";
 export type FuzzyMood = "idle" | "happy" | "bump";
 
 export const PALETTE: Record<FuzzyVariant, { light: string; base: string; dark: string }> = {
@@ -17,6 +17,13 @@ export const PALETTE: Record<FuzzyVariant, { light: string; base: string; dark: 
   pink: { light: "#FFC2E2", base: "#FF6FB1", dark: "#C23B80" },
   red: { light: "#FF9F9F", base: "#EF4444", dark: "#A81818" },
   gold: { light: "#FFF3A8", base: "#FFC524", dark: "#B8860B" },
+  teal: { light: "#8FF5E6", base: "#14B8A6", dark: "#0B6B61" },
+  lime: { light: "#D9F99D", base: "#84CC16", dark: "#4D7C0F" },
+  coral: { light: "#FFC1C8", base: "#FB7185", dark: "#BE3A52" },
+  navy: { light: "#9DB4FF", base: "#3B5BDB", dark: "#1E2F8A" },
+  graphite: { light: "#9CA3AF", base: "#4B5563", dark: "#1F2937" },
+  silver: { light: "#F8FAFC", base: "#CBD5E1", dark: "#7C8AA0" },
+  galaxy: { light: "#C4A8FF", base: "#5B3FD6", dark: "#1B1458" },
 };
 
 /** Hacia dónde mira: se desplaza la cara para dar sensación de volumen. */

@@ -95,12 +95,13 @@ export async function loadModels(ids: string[]): Promise<Map<string, Template>> 
 }
 
 /** Cuánto se tiñe cada tipo de material en un bioma. */
-export type Tint = { leaf?: string; wood?: string; stone?: string; dirt?: string; sway?: number; emissive?: string };
+export type Tint = { leaf?: string; wood?: string; stone?: string; dirt?: string; /** Color de gemas y cristales (materiales «crystal»). */ gem?: string; /** Multiplica el color de cualquier material (oscurece o enfría modelos de textura única). */ mul?: string; sway?: number; emissive?: string };
 
 const LEAF = /leaves|leafs?|foliage|palm|grass|fern|plant/i;
 const WOOD = /bark|wood|trunk/i;
 const STONE = /rock|stone|brick|pebble/i;
-const DIRT = /dirt|soil/i;
+const DIRT = /dirt|soil|^rock/i;
+const GEM = /crystal|jewel|gem/i;
 /** Luminosidad (lineal) del follaje «leafsGreen» de Kenney: sirve de referencia para mantener el contraste entre follaje claro y oscuro al teñir. */
 const REF_LEAF = 0.647;
 const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
@@ -117,9 +118,11 @@ export function biomeMaterial(base: THREE.MeshStandardMaterial, tint: Tint, unif
       const k = Math.min(1.25, lum(m.color) / REF_LEAF);
       m.color.set(tint.leaf).multiplyScalar(k);
     }
-  } else if (DIRT.test(n) && tint.dirt && !m.map) m.color.set(tint.dirt);
+  } else if (GEM.test(n) && tint.gem && !m.map) m.color.set(tint.gem);
+  else if (DIRT.test(n) && tint.dirt && !m.map) m.color.set(tint.dirt);
   else if (WOOD.test(n) && tint.wood) m.color.multiply(new THREE.Color(tint.wood));
   else if (STONE.test(n) && tint.stone) m.color.multiply(new THREE.Color(tint.stone));
+  if (tint.mul) m.color.multiply(new THREE.Color(tint.mul));
   if (tint.emissive && isLeaf) {
     m.emissive = new THREE.Color(tint.emissive);
     m.emissiveIntensity = 0.35;
@@ -163,7 +166,7 @@ export class Instancer {
   add(id: string, tint: Tint, x: number, y: number, z: number, height: number, ry: number, squash = 1) {
     const tpl = this.templates.get(id);
     if (!tpl) return false;
-    const k = `${id}|${tint.leaf}|${tint.wood}|${tint.stone}|${tint.dirt}|${tint.emissive}|${tint.sway}`;
+    const k = `${id}|${tint.leaf}|${tint.wood}|${tint.stone}|${tint.dirt}|${tint.gem}|${tint.mul}|${tint.emissive}|${tint.sway}`;
     let it = this.items.get(k);
     if (!it) this.items.set(k, (it = { tpl, tint, mats: [] }));
     const s = height / Math.max(tpl.size.y, tpl.size.x * 0.5, tpl.size.z * 0.5, 1e-4);
@@ -177,11 +180,27 @@ export class Instancer {
     return true;
   }
 
+  /** Coloca un modelo con una escala uniforme fija (para piezas modulares que deben encajar: torres, muros). */
+  addUniform(id: string, tint: Tint, x: number, y: number, z: number, scale: number, ry: number) {
+    const tpl = this.templates.get(id);
+    if (!tpl) return false;
+    const k = `${id}|${tint.leaf}|${tint.wood}|${tint.stone}|${tint.dirt}|${tint.gem}|${tint.mul}|${tint.emissive}|${tint.sway}`;
+    let it = this.items.get(k);
+    if (!it) this.items.set(k, (it = { tpl, tint, mats: [] }));
+    const m = new THREE.Matrix4()
+      .makeTranslation(x, y, z)
+      .multiply(new THREE.Matrix4().makeRotationY(ry))
+      .multiply(new THREE.Matrix4().makeScale(scale, scale, scale))
+      .multiply(new THREE.Matrix4().makeTranslation(-tpl.center.x, -tpl.baseY, -tpl.center.z));
+    it.mats.push(m);
+    return true;
+  }
+
   /** Coloca una copia con una matriz ya calculada (el modelo se escala por su propio tamaño). */
   addMatrix(id: string, tint: Tint, matrix: THREE.Matrix4) {
     const tpl = this.templates.get(id);
     if (!tpl) return false;
-    const k = `${id}|${tint.leaf}|${tint.wood}|${tint.stone}|${tint.dirt}|${tint.emissive}|${tint.sway}|m`;
+    const k = `${id}|${tint.leaf}|${tint.wood}|${tint.stone}|${tint.dirt}|${tint.gem}|${tint.mul}|${tint.emissive}|${tint.sway}|m`;
     let it = this.items.get(k);
     if (!it) this.items.set(k, (it = { tpl, tint, mats: [] }));
     it.mats.push(matrix.clone().multiply(new THREE.Matrix4().makeTranslation(-tpl.center.x, -tpl.baseY, -tpl.center.z)));

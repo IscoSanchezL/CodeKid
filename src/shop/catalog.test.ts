@@ -11,7 +11,8 @@ describe("catálogo de la tienda", () => {
   });
 
   it("coincide con lo sembrado en la base de datos (migración 0007)", () => {
-    const sql = readFileSync("supabase/migrations/0007_shop_and_coins.sql", "utf8");
+    const sql =
+      readFileSync("supabase/migrations/0007_shop_and_coins.sql", "utf8") + readFileSync("supabase/migrations/0011_shop_expansion.sql", "utf8");
     const rows = [...sql.matchAll(/\('([^']+)', '([^']+)', '([^']+)', '([^']+)', (\d+), \d+\)/g)].map((m) => ({
       id: m[1], slot: m[2], name: m[3], rarity: m[4], price: Number(m[5]),
     }));
@@ -29,7 +30,9 @@ describe("catálogo de la tienda", () => {
   });
 
   it("cada artículo tiene su dibujo", () => {
-    for (const item of CATALOG) {
+    // Los artículos de la ampliación se dibujan en 3D (y su miniatura es un render); el SVG solo cubre los originales.
+    const legacy = new Set(readFileSync("supabase/migrations/0007_shop_and_coins.sql", "utf8").match(/'(?:hat|glasses|neck)-[a-z0-9]+'/g)?.map((s) => s.slice(1, -1)));
+    for (const item of CATALOG.filter((i) => legacy.has(i.id))) {
       if (item.slot === "hat") expect(Hat({ id: item.id }), item.id).not.toBeNull();
       if (item.slot === "glasses") expect(Glasses({ id: item.id }), item.id).not.toBeNull();
       if (item.slot === "neck") expect(Neck({ id: item.id }), item.id).not.toBeNull();
@@ -45,7 +48,7 @@ describe("catálogo de la tienda", () => {
   });
 
   it("las ranuras guardan en claves válidas del avatar", () => {
-    const keys: Record<Slot, string> = { color: "variant", hat: "hat", glasses: "glasses", neck: "neck" };
+    const keys: Record<Slot, string> = { color: "variant", hat: "hat", glasses: "glasses", neck: "neck", suit: "suit", pack: "pack", gear: "gear", pet: "pet", fx: "fx" };
     expect(SLOT_KEY).toEqual(keys);
   });
 });

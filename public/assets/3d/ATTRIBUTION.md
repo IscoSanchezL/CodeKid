@@ -52,6 +52,9 @@ Autor: Quaternius · Licencia: CC0 · https://quaternius.com/packs/ultimatenatur
 | worlds/w_birch_1.glb | Birch Tree 1 | 34 KB | 1704 |
 | worlds/w_birch_3.glb | Birch Tree 3 | 34 KB | 1730 |
 | worlds/w_birch_autumn_1.glb | Birch Tree Autumn 1 | 34 KB | 1704 |
+| worlds/w_birch_snow_1.glb | Birch Tree Snow 1 | 37 KB | 1804 |
+| worlds/w_birch_snow_3.glb | Birch Tree Snow 3 | 37 KB | 1798 |
+| worlds/w_birch_dead_snow.glb | Birch Tree Dead Snow 1 | 19 KB | 876 |
 
 ## Kenney: Nature Kit
 Autor: Kenney · Licencia: CC0 · https://kenney.nl/assets/nature-kit · commit `6eff5b7935`
@@ -131,6 +134,29 @@ Autor: Kenney · Licencia: CC0 · https://kenney.nl/assets/nature-kit · commit 
 | worlds/w_crops_wheat.glb | Crops Wheat Stage B | 9 KB | 360 |
 | worlds/w_crops_corn.glb | Crops Corn Stage D | 8 KB | 186 |
 | worlds/w_pot_large.glb | Pot Large | 4 KB | 68 |
+| worlds/w_tree_oak_dark.glb | Tree Oak Dark | 6 KB | 196 |
+| worlds/w_tree_detailed_dark.glb | Tree Detailed Dark | 11 KB | 402 |
+| worlds/w_tree_tall_dark.glb | Tree Tall Dark | 4 KB | 72 |
+| worlds/w_mushroom_red_tall.glb | Mushroom Red Tall | 4 KB | 48 |
+| worlds/w_mushroom_tan_tall.glb | Mushroom Tan Tall | 4 KB | 48 |
+| worlds/w_stump_old_tall.glb | Stump Old Tall | 4 KB | 120 |
+| worlds/w_statue_head.glb | Statue Head | 6 KB | 196 |
+| worlds/w_tent_small.glb | Tent Small Open | 6 KB | 224 |
+| worlds/w_log.glb | Log | 6 KB | 200 |
+| worlds/w_grass_leafs_large.glb | Grass Leafs Large | 6 KB | 144 |
+| worlds/w_fence_planks.glb | Fence Planks | 3 KB | 96 |
+| worlds/w_tree_pine_round_c.glb | Tree Pine Round C | 6 KB | 206 |
+| worlds/w_palm_tall.glb | Tree Palm Detailed Tall | 9 KB | 336 |
+| worlds/w_palm_short.glb | Tree Palm Detailed Short | 9 KB | 336 |
+| worlds/w_palm_bend.glb | Tree Palm Bend | 6 KB | 200 |
+| worlds/w_cactus_tall.glb | Cactus Tall | 4 KB | 122 |
+| worlds/w_cactus_short.glb | Cactus Short | 4 KB | 116 |
+| worlds/w_statue_column_dmg.glb | Statue Column Damaged | 4 KB | 108 |
+| worlds/w_statue_ring.glb | Statue Ring | 4 KB | 76 |
+| worlds/w_stone_tall_a.glb | Stone Tall A | 5 KB | 136 |
+| worlds/w_tree_palm_short.glb | Tree Palm Short | 6 KB | 190 |
+| worlds/w_tree_palm_tall.glb | Tree Palm Tall | 6 KB | 190 |
+| worlds/w_rock_large_b.glb | Rock Large B | 5 KB | 85 |
 
 ## Quaternius: Farm Buildings Pack
 Autor: Quaternius · Licencia: CC0 · https://quaternius.com/packs/farmbuildings.html · commit `6eff5b7935`
@@ -153,6 +179,7 @@ Autor: Quaternius · Licencia: CC0 · https://quaternius.com/packs/ultimatemodul
 | q_ruin_bridge.glb | Bridge Section | 36 KB | 1888 |
 | q_ruin_column.glb | Column Round Short | 18 KB | 634 |
 | worlds/w_column_short.glb | Column Round Short | 18 KB | 634 |
+| worlds/w_ruin_bridge.glb | Bridge Section | 36 KB | 1888 |
 
 ## Quaternius: Fantasy Props MegaKit
 Autor: Quaternius · Licencia: CC0 · https://quaternius.com/packs/fantasypropsmegakit.html · commit `6eff5b7935`
@@ -168,6 +195,9 @@ Autor: Quaternius · Licencia: CC0 · https://quaternius.com/packs/fantasypropsm
 | worlds/w_crate.glb | Crate Wooden | 49 KB | 1576 |
 | worlds/w_chest.glb | Chest Wood | 84 KB | 2546 |
 | worlds/w_stall_cart.glb | Stall Cart Empty | 94 KB | 3199 |
+| worlds/w_anvil.glb | Anvil | 24 KB | 750 |
+| worlds/w_cauldron.glb | Cauldron | 39 KB | 2020 |
+| worlds/w_torch.glb | Torch Metal | 30 KB | 970 |
 
 ## Quaternius: Ultimate Space Kit
 Autor: Quaternius · Licencia: CC0 · https://quaternius.com/packs/ultimatespacekit.html · commit `9cfd381e85`
@@ -177,3 +207,137 @@ Autor: Quaternius · Licencia: CC0 · https://quaternius.com/packs/ultimatespace
 | p_frog.glb | Astronaut Finn The Frog | 54 KB | 3197 |
 | p_panda.glb | Astronaut Rae The Red Panda | 42 KB | 3198 |
 | p_bee.glb | Astronaut Barbara The Bee | 56 KB | 3197 |
+| p_flamingo.glb | Astronaut Fernando The Flamingo | 54 KB | 3199 |
+| worlds/w_planet_1.glb | Planet 1 | 32 KB | 2672 |
+| worlds/w_planet_3.glb | Planet 3 | 26 KB | 2400 |
+| worlds/w_planet_5.glb | Planet 5 | 20 KB | 1320 |
+| worlds/w_geodesic.glb | Geodesic Dome | 24 KB | 1432 |
+
+## Kenney: Pirate Kit
+Autor: Kenney · Licencia: CC0 · https://kenney.nl/assets/pirate-kit · commit `6eff5b7935`
+
+| Archivo | Modelo | Tamaño | Triángulos |
+| --- | --- | --- | --- |
+| worlds/w_rocks_sand_a.glb | Rocks Sand A | 17 KB | 552 |
+| worlds/w_rocks_sand_b.glb | Rocks Sand B | 16 KB | 516 |
+| worlds/w_rocks_sand_c.glb | Rocks Sand C | 14 KB | 448 |
+| worlds/w_ship_wreck.glb | Ship Wreck | 39 KB | 1622 |
+| worlds/w_ship_small.glb | Ship Small | 26 KB | 1282 |
+| worlds/w_dock.glb | Structure Platform Dock | 10 KB | 324 |
+| worlds/w_tower_watch.glb | Tower Watch | 8 KB | 248 |
+| worlds/w_pirate_chest.glb | Chest | 11 KB | 232 |
+| worlds/w_pirate_barrel.glb | Barrel | 7 KB | 148 |
+| worlds/w_pirate_flag.glb | Flag Pirate High | 7 KB | 144 |
+| worlds/w_cannon.glb | Cannon | 11 KB | 232 |
+| worlds/w_boat_row.glb | Boat Row Small | 9 KB | 168 |
+
+## Kenney: Space Kit
+Autor: Kenney · Licencia: CC0 · https://kenney.nl/assets/space-kit · commit `5e4cfad14f`
+
+| Archivo | Modelo | Tamaño | Triángulos |
+| --- | --- | --- | --- |
+| worlds/w_crystals.glb | Rock Crystals | 9 KB | 364 |
+| worlds/w_crystals_large_a.glb | Rock Crystals Large A | 9 KB | 384 |
+| worlds/w_crystals_large_b.glb | Rock Crystals Large B | 9 KB | 380 |
+| worlds/w_space_rock_a.glb | Rock Large A | 5 KB | 176 |
+| worlds/w_meteor.glb | Meteor Detailed | 5 KB | 196 |
+| worlds/w_crater.glb | Crater Large | 4 KB | 60 |
+| worlds/w_sp_alien.glb | Alien | 21 KB | 292 |
+| worlds/w_sp_astro.glb | Astronaut A | 22 KB | 296 |
+| worlds/w_rocket_base.glb | Rocket Base A | 8 KB | 300 |
+| worlds/w_rocket_sides.glb | Rocket Sides A | 6 KB | 222 |
+| worlds/w_rocket_top.glb | Rocket Top A | 5 KB | 50 |
+| worlds/w_rocket_fins.glb | Rocket Fins A | 6 KB | 192 |
+| worlds/w_dish_large.glb | Satellite Dish Large | 7 KB | 186 |
+| worlds/w_rover.glb | Rover | 7 KB | 172 |
+| worlds/w_hangar_round.glb | Hangar Round A | 7 KB | 166 |
+| worlds/w_wireless.glb | Machine Wireless | 7 KB | 174 |
+| worlds/w_generator.glb | Machine Generator Large | 6 KB | 126 |
+| worlds/w_sp_barrels.glb | Barrels | 6 KB | 100 |
+| worlds/w_sp_rocks_small.glb | Rocks Small A | 3 KB | 60 |
+
+## Kenney: Platformer Kit
+Autor: Kenney · Licencia: CC0 · https://kenney.nl/assets/platformer-kit · commit `6eff5b7935`
+
+| Archivo | Modelo | Tamaño | Triángulos |
+| --- | --- | --- | --- |
+| worlds/w_jewel.glb | Jewel | 5 KB | 12 |
+| worlds/w_star.glb | Star | 6 KB | 30 |
+| worlds/w_tree_pine_snow.glb | Tree Pine Snow | 10 KB | 204 |
+| worlds/w_tree_snow.glb | Tree Snow | 15 KB | 408 |
+| worlds/w_tree_pine_snow_small.glb | Tree Pine Snow Small | 10 KB | 204 |
+
+## Kenney: Graveyard Kit
+Autor: Kenney · Licencia: CC0 · https://kenney.nl/assets/graveyard-kit · commit `6eff5b7935`
+
+| Archivo | Modelo | Tamaño | Triángulos |
+| --- | --- | --- | --- |
+| worlds/w_fire_basket.glb | Fire Basket | 7 KB | 196 |
+| worlds/w_rocks_tall.glb | Rocks Tall | 12 KB | 364 |
+| worlds/w_rocks_gr.glb | Rocks | 12 KB | 364 |
+| worlds/w_pine_crooked.glb | Pine Crooked | 12 KB | 336 |
+| worlds/w_crypt_small.glb | Crypt Small | 11 KB | 414 |
+| worlds/w_pillar_obelisk.glb | Pillar Obelisk | 6 KB | 76 |
+| worlds/w_lightpost.glb | Lightpost Single | 10 KB | 352 |
+
+## Kenney: Holiday Kit
+Autor: Kenney · Licencia: CC0 · https://kenney.nl/assets/holiday-kit · commit `6eff5b7935`
+
+| Archivo | Modelo | Tamaño | Triángulos |
+| --- | --- | --- | --- |
+| worlds/w_candy_cane_red.glb | Candy Cane Red | 6 KB | 84 |
+| worlds/w_candy_cane_green.glb | Candy Cane Green | 6 KB | 84 |
+| worlds/w_present_round.glb | Present A Round | 9 KB | 238 |
+| worlds/w_present_cube.glb | Present B Cube | 9 KB | 238 |
+| worlds/w_gingerbread.glb | Gingerbread Man | 6 KB | 160 |
+| worlds/w_snowman.glb | Snowman | 14 KB | 446 |
+| worlds/w_snow_pile.glb | Snow Pile | 7 KB | 132 |
+| worlds/w_sled.glb | Sled | 8 KB | 236 |
+| worlds/w_reindeer.glb | Reindeer | 24 KB | 870 |
+| worlds/w_holiday_rocks.glb | Rocks Large | 22 KB | 696 |
+| worlds/w_holiday_lantern.glb | Lantern | 8 KB | 172 |
+| worlds/w_snow_bunker.glb | Snow Bunker | 11 KB | 264 |
+
+## Kenney: Food Kit
+Autor: Kenney · Licencia: CC0 · https://kenney.nl/assets/food-kit · commit `6eff5b7935`
+
+| Archivo | Modelo | Tamaño | Triángulos |
+| --- | --- | --- | --- |
+| worlds/w_cupcake.glb | Cupcake | 11 KB | 204 |
+| worlds/w_donut.glb | Donut Sprinkles | 9 KB | 180 |
+| worlds/w_icecream.glb | Ice Cream Cne | 5 KB | 44 |
+| worlds/w_cake.glb | Cake Birthday | 32 KB | 1146 |
+| worlds/w_cookie.glb | Cookie Chocolate | 7 KB | 136 |
+
+## Kenney: Castle Kit
+Autor: Kenney · Licencia: CC0 · https://kenney.nl/assets/castle-kit · commit `5e4cfad14f`
+
+| Archivo | Modelo | Tamaño | Triángulos |
+| --- | --- | --- | --- |
+| worlds/w_tower_sq_base.glb | Tower Square Base | 4 KB | 28 |
+| worlds/w_tower_sq_mid.glb | Tower Square Mid Windows | 8 KB | 364 |
+| worlds/w_tower_sq_top.glb | Tower Square Top Roof High | 6 KB | 116 |
+| worlds/w_tower_hex_base.glb | Tower Hexagon Base | 5 KB | 68 |
+| worlds/w_tower_hex_mid.glb | Tower Hexagon Mid | 10 KB | 404 |
+| worlds/w_tower_hex_roof.glb | Tower Hexagon Roof | 5 KB | 68 |
+| worlds/w_wall.glb | Wall | 6 KB | 178 |
+| worlds/w_wall_corner.glb | Wall Corner | 6 KB | 168 |
+| worlds/w_wall_door.glb | Wall Doorway | 9 KB | 500 |
+| worlds/w_gate.glb | Gate | 6 KB | 146 |
+| worlds/w_flag_banner.glb | Flag Banner Long | 5 KB | 68 |
+| worlds/w_flag_pennant.glb | Flag Pennant | 7 KB | 118 |
+| worlds/w_castle_stairs.glb | Stairs Stone | 5 KB | 104 |
+| worlds/w_bridge_draw.glb | Bridge Draw | 4 KB | 40 |
+| worlds/w_catapult.glb | Siege Catapult | 26 KB | 928 |
+| worlds/w_castle_tree.glb | Tree Large | 8 KB | 229 |
+| worlds/w_castle_tree_small.glb | Tree Small | 7 KB | 164 |
+
+## Kenney: Fantasy Town Kit
+Autor: Kenney · Licencia: CC0 · https://kenney.nl/assets/fantasy-town-kit · commit `6eff5b7935`
+
+| Archivo | Modelo | Tamaño | Triángulos |
+| --- | --- | --- | --- |
+| worlds/w_ft_fountain.glb | Fountain Round | 21 KB | 1002 |
+| worlds/w_ft_hedge.glb | Hedge Large | 6 KB | 90 |
+| worlds/w_ft_banner_red.glb | Banner Red | 6 KB | 98 |
+| worlds/w_ft_lantern.glb | Lantern | 7 KB | 158 |

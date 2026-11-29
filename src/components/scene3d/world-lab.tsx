@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { loadModels } from "./assets3d";
 import { shapeLevel } from "./archipelago-layout";
 import { biomeFor } from "./biomes";
-import { decorateHero } from "./hero-world";
+import { decorateWorld } from "./world-compose";
 import { buildWorld } from "./world";
 
 /** Banco de pruebas de los modelos nuevos de mundos: una rejilla con cada pieza y su nombre. Solo para desarrollo. */
@@ -53,9 +53,10 @@ export function WorldLab() {
       rim.position.set(-6, 4, -7);
       scene.add(rim);
       const quality = { shadows: true, shadowSize: 2048, particles: 0, lowPower: false, lite: true, density: Number(qs.get("d") ?? 0.55) };
-      const world = buildWorld(shapeLevel(0), biomeFor(1), quality);
+      const wi = Math.max(1, Math.min(10, Number(qs.get("w") ?? 1)));
+      const world = buildWorld(shapeLevel(wi - 1), biomeFor(wi), quality);
       scene.add(world.group);
-      const hero = decorateHero(world, biomeFor(1), quality);
+      const hero = decorateWorld(wi - 1, world, biomeFor(wi), quality, (qs.get("detail") as "full" | "map" | "lite") ?? (qs.has("map") ? "map" : "full"));
       scene.add(hero.group);
       const cam = new THREE.PerspectiveCamera(32, el.clientWidth / el.clientHeight, 0.1, 120);
       const yaw = Number(qs.get("yaw") ?? 0);
@@ -68,13 +69,17 @@ export function WorldLab() {
         if (dead) return;
         tt += 0.016;
         world.update(tt, 0.016, false);
-        hero.update(tt);
+        hero.update(tt, 0.016);
         renderer.render(scene, cam);
         requestAnimationFrame(loop);
       };
       Promise.all([world.ready, hero.ready]).then(() => {
         loop();
-        setTimeout(() => (document.body.dataset.labReady = "1"), 1500);
+        setTimeout(() => {
+          const i = renderer.info;
+          document.body.dataset.calls = String(i.render.calls);
+          document.body.dataset.labReady = "1";
+        }, 1500);
       });
       return;
     }
@@ -94,7 +99,7 @@ export function WorldLab() {
         const sun = new THREE.DirectionalLight("#fff3dc", 2.2);
         sun.position.set(3, 6, 4);
         scene.add(sun);
-        const cols = 12;
+        const cols = 16;
         const gap = 2.2;
         list.forEach((id, i) => {
           const t = tpls.get(id);

@@ -16,7 +16,7 @@ import {
 import { col, mix, paint, prep, put, merge, still, slab } from "./geo";
 type Mood = "idle" | "happy" | "bump";
 import { buildWorld, starGeometry, type Quality, type World } from "./world";
-import { decorateHero, type Hero } from "./hero-world";
+import { decorateWorld, type Composed } from "./world-compose";
 
 export type ArchApi = {
   /** Estado de cada isla y mundo actual (número de nivel, 1–10) según el progreso real. */
@@ -113,7 +113,8 @@ type Isl = {
   ph: number;
   deco: { beam: THREE.Mesh; arrow: THREE.Mesh; star: THREE.Group; lock: THREE.Group; fog: THREE.Group; ring: THREE.Mesh; hov: THREE.Mesh };
   falls: THREE.Mesh | null;
-  hero?: Hero;
+  hero?: Composed;
+  detail?: "map" | "lite";
 };
 
 /**
@@ -132,7 +133,8 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
+  // Calidad baja (móviles y tabletas táctiles): sin sombras proyectadas; el resto mantiene la escena completa.
+  renderer.shadowMap.enabled = !coarse;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // En equipos modestos las sombras se refrescan 4 veces por segundo (las islas casi no se mueven): ahorra más de un tercio del coste de dibujo.
   renderer.shadowMap.autoUpdate = !weak;
@@ -459,6 +461,26 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
     });
   }
 
+  // Nivel de detalle de la decoración: los mundos bloqueados (velados) llevan lo esencial; en equipos modestos solo el
+  // mundo actual lleva la decoración completa. Al desbloquear o avanzar se reconstruye con más detalle.
+  function desiredDetail(isl: Isl): "map" | "lite" {
+    if (isl.status === "locked") return "lite";
+    if (weak) return isl.status === "current" ? "map" : "lite";
+    return "map";
+  }
+  function setDecor(isl: Isl, detail: "map" | "lite") {
+    if (!isl.world || isl.detail === detail) return;
+    if (isl.hero) {
+      isl.world.group.remove(isl.hero.group);
+      isl.hero.dispose();
+    }
+    isl.detail = detail;
+    isl.hero = decorateWorld(isl.i, isl.world, isl.biome, quality, detail);
+    isl.world.group.add(isl.hero.group);
+    const me = isl.hero;
+    me.ready.then(() => isl.hero === me && tintIsland(isl));
+  }
+
   let built = 0;
   function buildNext() {
     const i = built++;
@@ -466,19 +488,15 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
     islands.push(isl);
     const biome = isl.biome;
     const lvl = shapeLevel(i);
-    // Mundo 1: composición definitiva con modelos reales (meseta con cascada, bosque, granja, campamento)
-    const hero = i === 0;
-    const world = buildWorld(lvl, biome, hero ? { ...quality, density: weak ? 0.4 : 0.55 } : quality);
+    // Composición definitiva de cada mundo con modelos reales (meseta, agua, arquitectura y vegetación propias)
+    const world = buildWorld(lvl, biome, { ...quality, density: weak ? 0.35 : 0.5 });
     isl.world = world;
-    if (hero) {
-      isl.hero = decorateHero(world, biome, quality, "map");
-      world.group.add(isl.hero.group);
-    }
+    setDecor(isl, desiredDetail(isl));
     const b = world.bounds;
     const wcx = (b.minX + b.maxX) / 2;
     const wcz = (b.minZ + b.maxZ) / 2;
     // el mundo 1 es más ancho y rico: se reduce un poco para que ocupe el mismo hueco del archipiélago
-    const SC = hero ? S * 0.82 : S;
+    const SC = S * 0.82; // islas anchas y ricas: se reducen un poco para ocupar su hueco
     world.group.scale.setScalar(SC);
     world.group.position.set(-wcx * SC, 0, -wcz * SC);
     isl.inner.add(world.group);
@@ -822,6 +840,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
       d.beam.visible = d.arrow.visible = d.ring.visible = st === "current";
       d.star.visible = st === "done";
       d.lock.visible = d.fog.visible = st === "locked";
+      setDecor(isl, desiredDetail(isl));
       if (changed) tintIsland(isl);
       else if (isl.world) tintIsland(isl);
     });
@@ -972,7 +991,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
       isl.pivot.scale.setScalar(s);
       isl.pivot.position.set(isl.base.x, isl.base.y + (calm ? 0 : Math.sin(t * 0.7 + isl.ph) * 0.1) + (1 - e) * -1.2, isl.base.z);
       isl.world?.update(t, dt, calm);
-      isl.hero?.update(t);
+      isl.hero?.update(t, dt);
       const d = isl.deco;
       (d.hov.material as THREE.MeshBasicMaterial).opacity = isl.hover * 0.55;
       if (d.arrow.visible) {
