@@ -1,6 +1,6 @@
 # CodeKid
 
-Plataforma web de programación para estudiantes de **9 a 16 años** (4.º de primaria a 3.º de secundaria). El alumno empieza moviendo personajes con bloques visuales y termina escribiendo JavaScript y Python reales.
+Plataforma web de programación para estudiantes de **7 a 16 años** (2.º de primaria a 3.º de secundaria). El alumno empieza moviendo personajes con bloques visuales y termina escribiendo JavaScript y Python reales.
 
 > Estado: **Hitos 1-3** (base, motor de juego, niveles 1-2, acceso por clase, monedas y tienda de trajes).
 

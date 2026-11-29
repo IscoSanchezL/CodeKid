@@ -39,7 +39,7 @@ async function cutout() {
 const full = await cutout();
 writeFileSync("public/brand/codekid-robot.png", await sharp(full).resize(768, 768, { fit: "inside" }).png({ compressionLevel: 9 }).toBuffer());
 // «cabeza»: antena y cabeza, para los tamaños en los que el cuerpo completo no se distingue
-const headBuf = await sharp(full).extract({ left: 110, top: 0, width: 1040, height: 960 }).png().toBuffer();
+const headBuf = await sharp(full).extract({ left: 120, top: 0, width: 1020, height: 820 }).png().toBuffer();
 
 const tile = async (size, { round = true, pad = 0.1, body = false } = {}) => {
   const src = body ? full : headBuf;
@@ -55,7 +55,7 @@ const tile = async (size, { round = true, pad = 0.1, body = false } = {}) => {
 
 const out = [];
 const save = async (path, buf) => (writeFileSync(path, buf), out.push(path));
-for (const s of [16, 32, 48]) await save(`public/icons/icon-${s}.png`, await tile(s, { pad: s <= 16 ? 0.04 : 0.07 }));
+for (const s of [16, 32, 48]) await save(`public/icons/icon-${s}.png`, await tile(s, { pad: s <= 32 ? 0.02 : 0.05 }));
 await save("public/icons/icon-192.png", await tile(192, { body: true, pad: 0.07 }));
 await save("public/icons/icon-512.png", await tile(512, { body: true, pad: 0.07 }));
 await save("public/icons/apple-touch-icon-180.png", await tile(180, { round: false, body: true, pad: 0.07 }));
@@ -71,7 +71,7 @@ await save("public/apple-icon.svg", wrap((await tile(180, { round: false, body: 
 
 // favicon.ico (PNG incrustados 16, 32 y 48)
 const sizes = [16, 32, 48];
-const frames = await Promise.all(sizes.map((s) => tile(s, { pad: s <= 16 ? 0.04 : 0.07 })));
+const frames = await Promise.all(sizes.map((s) => tile(s, { pad: s <= 32 ? 0.02 : 0.05 })));
 const head = Buffer.alloc(6);
 head.writeUInt16LE(1, 2);
 head.writeUInt16LE(frames.length, 4);

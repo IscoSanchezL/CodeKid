@@ -2,7 +2,7 @@ import type { Part } from "../core";
 
 export const landing: Part = {
   es: {
-    "land.badge": "Para 9 a 16 años · 10 niveles · en español e inglés",
+    "land.badge": "Para 7 a 16 años · 10 niveles · en español e inglés",
     "land.title1": "Aprende a programar ",
     "land.title2": "jugando",
     "land.lead": "Empieza con bloques y termina escribiendo código real. Resuelve retos, gana monedas y viaja por una galaxia de programación.",
@@ -59,7 +59,7 @@ export const landing: Part = {
     "land.cast.astro": "Astronauta",
   },
   en: {
-    "land.badge": "Ages 9 to 16 · 10 levels · in Spanish and English",
+    "land.badge": "Ages 7 to 16 · 10 levels · in Spanish and English",
     "land.title1": "Learn to code by ",
     "land.title2": "playing",
     "land.lead": "Start with blocks and finish writing real code. Solve challenges, win coins and travel through a galaxy of coding.",
