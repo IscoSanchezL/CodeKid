@@ -16,13 +16,16 @@ export const metadata: Metadata = {
   description:
     "Plataforma de programación para 9 a 16 años: de bloques visuales a JavaScript y Python reales.",
   // Identidad gráfica: robot de CodeKid (scripts/brand/build-icons.mjs). /favicon.ico (src/app) es el mismo símbolo en 16/32/48.
+  // ?v= fuerza a los navegadores a descartar el favicon anterior (cambiar el número si se vuelve a actualizar el símbolo).
   icons: {
     icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/icons/icon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon.svg?v=3", type: "image/svg+xml" },
+      { url: "/icons/icon-32.png?v=3", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-16.png?v=3", sizes: "16x16", type: "image/png" },
+      { url: "/favicon.ico?v=3", sizes: "48x48" },
     ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/apple-icon.png?v=3", sizes: "180x180", type: "image/png" }],
+    shortcut: "/favicon.ico?v=3",
   },
   manifest: "/manifest.webmanifest",
 };

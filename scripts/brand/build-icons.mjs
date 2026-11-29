@@ -83,5 +83,5 @@ const dir = frames.map((f, i) => {
   offset += f.length;
   return e;
 });
-await save("src/app/favicon.ico", Buffer.concat([head, ...dir, ...frames]));
+await save("public/favicon.ico", Buffer.concat([head, ...dir, ...frames]));
 console.log(out.join("\n"));
