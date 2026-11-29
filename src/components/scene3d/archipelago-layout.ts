@@ -10,7 +10,7 @@ export const ISLAND_SCALE = 0.42;
 
 /** Una silueta distinta por mundo (casillas de camino «.», salida S, meta G; «#» = vacío). */
 export const SHAPES: string[][] = [
-  ["S....", "####.", "G...."],
+  ["S.......", "#######.", "G......."],
   ["S...#", "#.#.#", "G.#.."],
   ["..S..", ".###.", "..G.."],
   ["S.....", "#####.", "G....."],

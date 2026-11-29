@@ -52,7 +52,8 @@ for (const m of inv.models) {
   await doc.transform(...steps);
   let after = 0;
   for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) after += (p.getIndices()?.getCount() ?? p.getAttribute("POSITION").getCount()) / 3;
-  const file = `${OUT}/${m.id}.glb`;
+  const file = `${OUT}/${m.dir ? m.dir + "/" : ""}${m.id}.glb`;
+  if (m.dir) mkdirSync(`${OUT}/${m.dir}`, { recursive: true });
   await io.write(file, doc);
   const bytes = statSync(file).size;
   m.bytes = bytes;
@@ -68,6 +69,7 @@ const inventory = {
   source: inv.source,
   models: inv.models.map((m) => ({
     id: m.id,
+    dir: m.dir,
     name: m.name,
     pack: packInfo[m.pack].name,
     creator: packInfo[m.pack].creator,
@@ -97,7 +99,7 @@ const md = [
     "",
     "| Archivo | Modelo | Tamaño | Triángulos |",
     "| --- | --- | --- | --- |",
-    ...list.map((m) => `| ${m.id}.glb | ${m.name} | ${Math.round(m.bytes / 1024)} KB | ${m.triangles} |`),
+    ...list.map((m) => `| ${m.dir ? m.dir + "/" : ""}${m.id}.glb | ${m.name} | ${Math.round(m.bytes / 1024)} KB | ${m.triangles} |`),
     "",
   ]),
 ];

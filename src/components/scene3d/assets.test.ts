@@ -5,7 +5,7 @@ import { KITS, modelsOf } from "./catalog";
 
 const DIR = "public/assets/3d";
 const inventory = JSON.parse(readFileSync(`${DIR}/inventory.json`, "utf8")) as {
-  models: { id: string; license: string; sha256: string; source: string; commit: string; bytes: number; creator: string }[];
+  models: { id: string; dir?: string; license: string; sha256: string; source: string; commit: string; bytes: number; creator: string }[];
 };
 
 describe("modelos 3D: procedencia y licencia", () => {
@@ -23,7 +23,7 @@ describe("modelos 3D: procedencia y licencia", () => {
   it("cada archivo del inventario existe, es un GLB válido y pesa poco", () => {
     let total = 0;
     for (const m of inventory.models) {
-      const file = `${DIR}/${m.id}.glb`;
+      const file = `${DIR}/${m.dir ? m.dir + "/" : ""}${m.id}.glb`;
       expect(existsSync(file), file).toBe(true);
       const buf = readFileSync(file);
       expect(buf.readUInt32LE(0), m.id).toBe(0x46546c67); // "glTF"

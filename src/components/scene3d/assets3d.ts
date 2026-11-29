@@ -75,7 +75,7 @@ export function loadModel(id: string): Promise<Template | null> {
   let p = cache.get(id);
   if (!p) {
     p = getLoader()
-      .loadAsync(`${MODEL_BASE}${id}.glb`)
+      .loadAsync(`${MODEL_BASE}${id.startsWith("w_") ? "worlds/" : ""}${id}.glb`)
       .then((g) => parse(id, g))
       .catch((e) => {
         console.warn(`No se pudo cargar el modelo ${id}`, e);
@@ -95,18 +95,29 @@ export async function loadModels(ids: string[]): Promise<Map<string, Template>> 
 }
 
 /** Cuánto se tiñe cada tipo de material en un bioma. */
-export type Tint = { leaf?: string; wood?: string; stone?: string; sway?: number; emissive?: string };
+export type Tint = { leaf?: string; wood?: string; stone?: string; dirt?: string; sway?: number; emissive?: string };
 
 const LEAF = /leaves|leafs?|foliage|palm|grass|fern|plant/i;
 const WOOD = /bark|wood|trunk/i;
 const STONE = /rock|stone|brick|pebble/i;
+const DIRT = /dirt|soil/i;
+/** Luminosidad (lineal) del follaje «leafsGreen» de Kenney: sirve de referencia para mantener el contraste entre follaje claro y oscuro al teñir. */
+const REF_LEAF = 0.647;
+const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 
 /** Material de un modelo para un bioma concreto (color del follaje, de la madera, de la piedra y viento). */
 export function biomeMaterial(base: THREE.MeshStandardMaterial, tint: Tint, uniforms: { uTime: { value: number } }): THREE.MeshStandardMaterial {
   const m = base.clone();
   const n = m.name || "";
   const isLeaf = LEAF.test(n);
-  if (isLeaf && tint.leaf) m.color.set(tint.leaf);
+  if (isLeaf && tint.leaf) {
+    if (m.map) m.color.set(tint.leaf);
+    else {
+      // modelos de color plano (Kenney): se conserva la diferencia entre follaje claro y oscuro
+      const k = Math.min(1.25, lum(m.color) / REF_LEAF);
+      m.color.set(tint.leaf).multiplyScalar(k);
+    }
+  } else if (DIRT.test(n) && tint.dirt && !m.map) m.color.set(tint.dirt);
   else if (WOOD.test(n) && tint.wood) m.color.multiply(new THREE.Color(tint.wood));
   else if (STONE.test(n) && tint.stone) m.color.multiply(new THREE.Color(tint.stone));
   if (tint.emissive && isLeaf) {
@@ -152,7 +163,7 @@ export class Instancer {
   add(id: string, tint: Tint, x: number, y: number, z: number, height: number, ry: number, squash = 1) {
     const tpl = this.templates.get(id);
     if (!tpl) return false;
-    const k = `${id}|${tint.leaf}|${tint.wood}|${tint.stone}|${tint.emissive}|${tint.sway}`;
+    const k = `${id}|${tint.leaf}|${tint.wood}|${tint.stone}|${tint.dirt}|${tint.emissive}|${tint.sway}`;
     let it = this.items.get(k);
     if (!it) this.items.set(k, (it = { tpl, tint, mats: [] }));
     const s = height / Math.max(tpl.size.y, tpl.size.x * 0.5, tpl.size.z * 0.5, 1e-4);
@@ -170,7 +181,7 @@ export class Instancer {
   addMatrix(id: string, tint: Tint, matrix: THREE.Matrix4) {
     const tpl = this.templates.get(id);
     if (!tpl) return false;
-    const k = `${id}|${tint.leaf}|${tint.wood}|${tint.stone}|${tint.emissive}|${tint.sway}|m`;
+    const k = `${id}|${tint.leaf}|${tint.wood}|${tint.stone}|${tint.dirt}|${tint.emissive}|${tint.sway}|m`;
     let it = this.items.get(k);
     if (!it) this.items.set(k, (it = { tpl, tint, mats: [] }));
     it.mats.push(matrix.clone().multiply(new THREE.Matrix4().makeTranslation(-tpl.center.x, -tpl.baseY, -tpl.center.z)));

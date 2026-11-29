@@ -16,6 +16,7 @@ import {
 import { col, mix, paint, prep, put, merge, still, slab } from "./geo";
 type Mood = "idle" | "happy" | "bump";
 import { buildWorld, starGeometry, type Quality, type World } from "./world";
+import { decorateHero, type Hero } from "./hero-world";
 
 export type ArchApi = {
   /** Estado de cada isla y mundo actual (número de nivel, 1–10) según el progreso real. */
@@ -112,6 +113,7 @@ type Isl = {
   ph: number;
   deco: { beam: THREE.Mesh; arrow: THREE.Mesh; star: THREE.Group; lock: THREE.Group; fog: THREE.Group; ring: THREE.Mesh; hov: THREE.Mesh };
   falls: THREE.Mesh | null;
+  hero?: Hero;
 };
 
 /**
@@ -464,20 +466,28 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
     islands.push(isl);
     const biome = isl.biome;
     const lvl = shapeLevel(i);
-    const world = buildWorld(lvl, biome, quality);
+    // Mundo 1: composición definitiva con modelos reales (meseta con cascada, bosque, granja, campamento)
+    const hero = i === 0;
+    const world = buildWorld(lvl, biome, hero ? { ...quality, density: weak ? 0.4 : 0.55 } : quality);
     isl.world = world;
+    if (hero) {
+      isl.hero = decorateHero(world, biome, quality, "map");
+      world.group.add(isl.hero.group);
+    }
     const b = world.bounds;
     const wcx = (b.minX + b.maxX) / 2;
     const wcz = (b.minZ + b.maxZ) / 2;
-    world.group.scale.setScalar(S);
-    world.group.position.set(-wcx * S, 0, -wcz * S);
+    // el mundo 1 es más ancho y rico: se reduce un poco para que ocupe el mismo hueco del archipiélago
+    const SC = hero ? S * 0.82 : S;
+    world.group.scale.setScalar(SC);
+    world.group.position.set(-wcx * SC, 0, -wcz * SC);
     isl.inner.add(world.group);
-    isl.rx = ((b.maxX - b.minX) / 2) * S * 0.9;
-    isl.rz = ((b.maxZ - b.minZ) / 2) * S * 0.9;
+    isl.rx = ((b.maxX - b.minX) / 2) * SC * 0.9;
+    isl.rz = ((b.maxZ - b.minZ) / 2) * SC * 0.9;
     // salida (casilla S): donde espera el robot
     const row = lvl.rows.findIndex((r) => r.includes("S"));
     const sc = world.cell(lvl.rows[row].indexOf("S"), row);
-    isl.spot.set((sc.x - wcx) * S, sc.y * S + 0.02, (sc.z - wcz) * S);
+    isl.spot.set((sc.x - wcx) * SC, sc.y * SC + 0.02, (sc.z - wcz) * SC);
     // marcadores a la medida de la isla
     const d = isl.deco;
     (d.ring as THREE.Mesh).scale.set(isl.rx * 1.12, 1, isl.rz * 1.12);
@@ -962,6 +972,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
       isl.pivot.scale.setScalar(s);
       isl.pivot.position.set(isl.base.x, isl.base.y + (calm ? 0 : Math.sin(t * 0.7 + isl.ph) * 0.1) + (1 - e) * -1.2, isl.base.z);
       isl.world?.update(t, dt, calm);
+      isl.hero?.update(t);
       const d = isl.deco;
       (d.hov.material as THREE.MeshBasicMaterial).opacity = isl.hover * 0.55;
       if (d.arrow.visible) {
@@ -1197,7 +1208,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("click", onClick);
       fx.forEach((f) => f.dispose());
-      islands.forEach((i) => i.world?.dispose());
+      islands.forEach((i) => (i.hero?.dispose(), i.world?.dispose()));
       sea.dispose();
       stones?.dispose();
       disposables.forEach((o) => o.dispose());

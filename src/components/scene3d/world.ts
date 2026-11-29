@@ -8,7 +8,7 @@ import { col, flat, hash2, merge, mix, paint, prep, put, rng, slab, jitter, stil
 import { landmark as procLandmark, tree as procTree } from "./props";
 import { buildTerrain, grainTexture, type Terrain } from "./terrain";
 
-export type Quality = { shadows: boolean; shadowSize: number; particles: number; lowPower: boolean; /** Solo la isla: sin paisaje lejano (el mapa general lo pone una vez para todas). */ lite?: boolean };
+export type Quality = { shadows: boolean; shadowSize: number; particles: number; lowPower: boolean; /** Solo la isla: sin paisaje lejano (el mapa general lo pone una vez para todas). */ lite?: boolean; /** Multiplica la densidad de vegetación del bioma (1 = normal). */ density?: number };
 
 export type World = {
   group: THREE.Group;
@@ -139,7 +139,7 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
   const map = parseLevel(level);
   const base: Kit = KITS[biome.id] ?? KITS.pradera;
   // en móviles y equipos modestos la vegetación es más ligera (menos triángulos)
-  const dens = quality.lowPower ? 0.62 : 1;
+  const dens = (quality.lowPower ? 0.62 : 1) * (quality.density ?? 1);
   const kit: Kit = { ...base, density: { tree: base.density.tree * dens, mid: base.density.mid * dens, ground: base.density.ground * (quality.lowPower ? 0.7 : 1) } };
   const cols = map.width;
   const rows = map.height;

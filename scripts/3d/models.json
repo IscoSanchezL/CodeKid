@@ -289,6 +289,480 @@
       "id": "p_bee",
       "pack": "quaternius-ultimate-space-kit",
       "name": "Astronaut Barbara The Bee"
+    },
+    {
+      "id": "w_cliff_rock",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Rock",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_large_rock",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Large Rock",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_block_rock",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Block Rock",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_corner_rock",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Corner Rock",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_corner_inner_rock",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Corner Inner Rock",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_half_rock",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Half Rock",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_steps_rock",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Steps Rock",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_top_rock",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Top Rock",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_waterfall_rock",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Waterfall Rock",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_waterfall_top_rock",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Waterfall Top Rock",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_cave_rock",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Cave Rock",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_diagonal_rock",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Diagonal Rock",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_stone",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Stone",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_large_stone",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Large Stone",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_corner_stone",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Corner Stone",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_waterfall_stone",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Waterfall Stone",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_cliff_waterfall_top_stone",
+      "pack": "kenney-nature-kit",
+      "name": "Cliff Waterfall Top Stone",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_bridge_wood",
+      "pack": "kenney-nature-kit",
+      "name": "Bridge Wood",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_bridge_wood_round",
+      "pack": "kenney-nature-kit",
+      "name": "Bridge Wood Round",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_bridge_stone_round",
+      "pack": "kenney-nature-kit",
+      "name": "Bridge Stone Round",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_detailed",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Detailed",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_fat",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Fat",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_oak",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Oak",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_default",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Default",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_tall",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Tall",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_thin",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Thin",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_plateau",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Plateau",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_simple",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Simple",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_small",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Small",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_pine_tall_a",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Pine Tall A Detailed",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_pine_round_a",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Pine Round A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_cone",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Cone",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_oak_fall",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Oak Fall",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tree_detailed_fall",
+      "pack": "kenney-nature-kit",
+      "name": "Tree Detailed Fall",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rock_large_a",
+      "pack": "kenney-nature-kit",
+      "name": "Rock Large A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rock_large_c",
+      "pack": "kenney-nature-kit",
+      "name": "Rock Large C",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rock_tall_b",
+      "pack": "kenney-nature-kit",
+      "name": "Rock Tall B",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rock_small_a",
+      "pack": "kenney-nature-kit",
+      "name": "Rock Small A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_rock_small_d",
+      "pack": "kenney-nature-kit",
+      "name": "Rock Small D",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_stone_large_b",
+      "pack": "kenney-nature-kit",
+      "name": "Stone Large B",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_stone_tall_c",
+      "pack": "kenney-nature-kit",
+      "name": "Stone Tall C",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_log_large",
+      "pack": "kenney-nature-kit",
+      "name": "Log Large",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_log_stack",
+      "pack": "kenney-nature-kit",
+      "name": "Log Stack",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_stump_round",
+      "pack": "kenney-nature-kit",
+      "name": "Stump Round Detailed",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_mushroom_red_group",
+      "pack": "kenney-nature-kit",
+      "name": "Mushroom Red Group",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_mushroom_tan_group",
+      "pack": "kenney-nature-kit",
+      "name": "Mushroom Tan Group",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_lily_large",
+      "pack": "kenney-nature-kit",
+      "name": "Lily Large",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_lily_small",
+      "pack": "kenney-nature-kit",
+      "name": "Lily Small",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_flower_red_a",
+      "pack": "kenney-nature-kit",
+      "name": "Flower Red A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_flower_yellow_a",
+      "pack": "kenney-nature-kit",
+      "name": "Flower Yellow A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_flower_purple_a",
+      "pack": "kenney-nature-kit",
+      "name": "Flower Purple A",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_bush_detailed",
+      "pack": "kenney-nature-kit",
+      "name": "Plant Bush Detailed",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_bush_large",
+      "pack": "kenney-nature-kit",
+      "name": "Plant Bush Large",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_grass_large",
+      "pack": "kenney-nature-kit",
+      "name": "Grass Large",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_hanging_moss",
+      "pack": "kenney-nature-kit",
+      "name": "Hanging Moss",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_fence_simple",
+      "pack": "kenney-nature-kit",
+      "name": "Fence Simple",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_fence_gate",
+      "pack": "kenney-nature-kit",
+      "name": "Fence Gate",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tent_open",
+      "pack": "kenney-nature-kit",
+      "name": "Tent Detailed Open",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_campfire_logs",
+      "pack": "kenney-nature-kit",
+      "name": "Campfire Logs",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_canoe",
+      "pack": "kenney-nature-kit",
+      "name": "Canoe",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_sign",
+      "pack": "kenney-nature-kit",
+      "name": "Sign",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_statue_obelisk",
+      "pack": "kenney-nature-kit",
+      "name": "Statue Obelisk",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_path_wood",
+      "pack": "kenney-nature-kit",
+      "name": "Path Wood",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_platform_grass",
+      "pack": "kenney-nature-kit",
+      "name": "Platform Grass",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_crops_wheat",
+      "pack": "kenney-nature-kit",
+      "name": "Crops Wheat Stage B",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_crops_corn",
+      "pack": "kenney-nature-kit",
+      "name": "Crops Corn Stage D",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_pot_large",
+      "pack": "kenney-nature-kit",
+      "name": "Pot Large",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_barn_small",
+      "pack": "quaternius-farm-buildings",
+      "name": "Small Barn",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_chicken_coop",
+      "pack": "quaternius-farm-buildings",
+      "name": "Chicken Coop",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_tower_windmill",
+      "pack": "quaternius-farm-buildings",
+      "name": "Tower Windmill",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_bench",
+      "pack": "quaternius-fantasy-props-megakit",
+      "name": "Bench",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_barrel",
+      "pack": "quaternius-fantasy-props-megakit",
+      "name": "Barrel",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_crate",
+      "pack": "quaternius-fantasy-props-megakit",
+      "name": "Crate Wooden",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_chest",
+      "pack": "quaternius-fantasy-props-megakit",
+      "name": "Chest Wood",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_stall_cart",
+      "pack": "quaternius-fantasy-props-megakit",
+      "name": "Stall Cart Empty",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_column_short",
+      "pack": "quaternius-ultimate-modular-ruins",
+      "name": "Column Round Short",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_birch_1",
+      "pack": "quaternius-ultimate-nature",
+      "name": "Birch Tree 1",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_birch_3",
+      "pack": "quaternius-ultimate-nature",
+      "name": "Birch Tree 3",
+      "dir": "worlds"
+    },
+    {
+      "id": "w_birch_autumn_1",
+      "pack": "quaternius-ultimate-nature",
+      "name": "Birch Tree Autumn 1",
+      "dir": "worlds"
     }
   ]
 }
