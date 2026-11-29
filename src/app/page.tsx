@@ -3,6 +3,7 @@ import { CosmosSky } from "@/components/brand/cosmos";
 import { Logo } from "@/components/brand/logo";
 import { CodeRain } from "@/components/landing/code-rain";
 import { CodeWindow } from "@/components/landing/code-window";
+import { RobotGuide } from "@/components/landing/robot-guide";
 import { LandingMap } from "@/components/landing/landing-map";
 import { FloatingBlocks } from "@/components/landing/floating-blocks";
 import { Reveal } from "@/components/landing/reveal";
@@ -40,6 +41,7 @@ export default function Home() {
           <div className="relative flex min-h-[100svh] flex-col">
             <CodeRain />
             <FloatingBlocks />
+            <RobotGuide k="land.robot.hero" side="right" size={190} className="absolute right-[2%] top-[34%] z-10 hidden w-max xl:flex [&_.robot-say]:max-w-[14rem]" />
 
             <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center px-4 py-5">
               <Logo />
@@ -92,6 +94,9 @@ export default function Home() {
               <T k="land.codeText" />
             </Heading>
           </Reveal>
+          <Reveal delay={60}>
+            <RobotGuide k="land.robot.code" side="left" size={130} className="mb-4 justify-center lg:justify-start" />
+          </Reveal>
           <Reveal delay={120}>
             <CodeWindow />
           </Reveal>
@@ -103,6 +108,9 @@ export default function Home() {
             <Heading kicker={<T k="land.worldsKicker" />} title={<T k="land.worldsTitle" />}>
               <T k="land.worldsText" />
             </Heading>
+          </Reveal>
+          <Reveal delay={60}>
+            <RobotGuide k="land.robot.map" side="right" size={130} className="mb-4 justify-center lg:justify-end" />
           </Reveal>
           <Reveal delay={120}>
             <LandingMap />
@@ -138,6 +146,9 @@ export default function Home() {
               <T k="land.shopText" />
             </Heading>
           </Reveal>
+          <Reveal delay={60}>
+            <RobotGuide k="land.robot.shop" side="left" size={130} className="mb-4 justify-center lg:justify-start" />
+          </Reveal>
           <Reveal delay={120}>
             <WardrobeShowcase />
           </Reveal>
@@ -157,6 +168,7 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
+              <RobotGuide k="land.robot.teacher" side="left" size={120} className="mt-8" />
             </div>
           </Reveal>
           <Reveal delay={150}>

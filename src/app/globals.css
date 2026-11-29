@@ -2059,3 +2059,33 @@ a.ar-label:focus-visible {
   box-shadow: inset 0 3px 4px rgb(0 0 0 / 0.5);
   pointer-events: none;
 }
+
+/* Globo de diálogo del robot guía de la portada */
+.robot-say {
+  position: relative;
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #0b1440;
+  background: #fff;
+  box-shadow: 0 4px 0 #b7c3e6, 0 14px 28px -10px rgb(0 0 0 / 0.5);
+}
+.robot-say::after {
+  content: "";
+  position: absolute;
+  bottom: 14px;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  transform: rotate(45deg);
+}
+.robot-say-l::after {
+  left: -6px;
+  box-shadow: -3px 3px 0 #b7c3e6;
+}
+.robot-say-r::after {
+  right: -6px;
+  box-shadow: 3px -3px 0 #b7c3e6;
+}
