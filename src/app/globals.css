@@ -2004,23 +2004,40 @@ a.ar-label:focus-visible {
   }
 }
 
-/* Bloques del programa: pieza de rompecabezas con lengüeta que encaja con la siguiente */
+/* Bloques del programa: pieza de rompecabezas — la lengüeta de arriba encaja en la muesca del siguiente */
 .step-block {
   position: relative;
+  --gap: 8px;
 }
-.step-block::after {
+.step-block.step-compact {
+  --gap: 4px;
+}
+/* lengüeta: baja por el hueco y se mete en la muesca del bloque de abajo */
+.step-block:not([data-last])::after {
   content: "";
   position: absolute;
+  z-index: 2;
   left: 18px;
-  bottom: -7px;
+  bottom: calc(-1 * var(--gap) - 5px);
   width: 26px;
-  height: 7px;
+  height: calc(var(--gap) + 5px);
   border-radius: 0 0 9px 9px;
   background: inherit;
   background-image: none;
-  filter: brightness(0.92);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18);
   pointer-events: none;
 }
-.step-block.step-compact::after {
-  display: none;
+/* muesca: hueco oscuro donde entra la lengüeta */
+.step-block:not([data-first])::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 15px;
+  top: 0;
+  width: 32px;
+  height: 6px;
+  border-radius: 0 0 11px 11px;
+  background: rgb(0 0 0 / 0.28);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.35);
+  pointer-events: none;
 }

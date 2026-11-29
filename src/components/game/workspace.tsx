@@ -429,7 +429,7 @@ function BlockList({
       {blocks.map((b, i) => (
         <Fragment key={b.id}>
           <Slot containerId={containerId} index={i} />
-          <BlockRow block={b} n={containerId === null ? i + 1 : undefined} />
+          <BlockRow block={b} n={containerId === null ? i + 1 : undefined} first={i === 0 || isContainer(blocks[i - 1])} last={i === blocks.length - 1} />
         </Fragment>
       ))}
       <Slot containerId={containerId} index={blocks.length} empty={empty} />
@@ -437,7 +437,7 @@ function BlockList({
   );
 }
 
-function BlockRow({ block, n }: { block: Block; n?: number }) {
+function BlockRow({ block, n, first, last }: { block: Block; n?: number; first: boolean; last: boolean }) {
   const ctx = useWs();
   const t = useT();
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({
@@ -479,6 +479,8 @@ function BlockRow({ block, n }: { block: Block; n?: number }) {
       )}
       <div className="min-w-0 flex-1">
       <div
+        data-first={first || undefined}
+        data-last={last || undefined}
         className={cn(
           "step-block flex items-center gap-2 block-chip rounded-xl px-3 font-semibold transition-all",
           ctx.compact ? "step-compact py-1 text-sm" : "py-2",
