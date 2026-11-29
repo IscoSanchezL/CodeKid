@@ -15,6 +15,16 @@ export const metadata: Metadata = {
   title: { default: "CodeKid — aprende a programar jugando", template: "%s · CodeKid" },
   description:
     "Plataforma de programación para 9 a 16 años: de bloques visuales a JavaScript y Python reales.",
+  // Identidad gráfica: robot de CodeKid (scripts/brand/build-icons.mjs). /favicon.ico (src/app) es el mismo símbolo en 16/32/48.
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {
