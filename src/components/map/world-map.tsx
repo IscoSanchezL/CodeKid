@@ -15,6 +15,7 @@ import { PASS_STARS, maxStars } from "@/lib/unlock";
 import { LevelStars } from "./level-stars";
 import { MapStateProvider, useMapState } from "./use-current-level";
 import { StarsTotal } from "./stars-total";
+import { ArrowLeft, Lock, LockOpen, Medal, Play, ShoppingBag, Star, Zap } from "lucide-react";
 
 const KEY = "codekid:map:rocket";
 
@@ -205,7 +206,7 @@ function Archipelago() {
     <div ref={boxRef}>
       <div className="sticky top-2 z-20 flex items-start justify-between gap-2 pb-3">
         <Link href="/" aria-label={t("map.home")} className="ar-hud grid h-11 w-11 place-items-center rounded-full text-xl font-black text-white">
-          ←
+          <ArrowLeft aria-hidden className="h-5 w-5" strokeWidth={3} />
         </Link>
         <div className="ar-hud hidden rounded-full px-6 py-1.5 text-center font-extrabold leading-tight text-white md:block">
           {t("map.galaxy")}
@@ -213,7 +214,7 @@ function Archipelago() {
         </div>
         <div className="ar-hud flex flex-wrap items-center justify-end gap-2 rounded-3xl px-3 py-1.5 text-sm text-white sm:gap-3">
           <Link href="/tienda" className="btn-gloss inline-flex min-h-[40px] items-center rounded-full bg-gradient-to-b from-[#ffd75e] to-[#ffb800] px-3 py-1 font-extrabold text-[#0b1440] shadow-[0_2px_0_#b98600]">
-            {t("map.shop")}
+            <ShoppingBag aria-hidden className="mr-1.5 h-4 w-4" strokeWidth={2.6} />{t("map.shop")}
           </Link>
           <StarsTotal />
           <UserBar />
@@ -230,7 +231,7 @@ function Archipelago() {
           <div ref={hostRef} className="absolute inset-0" />
           {toast && (
             <div className="mw-toast" role="status">
-              <b aria-hidden>🔓</b>
+              <b aria-hidden><LockOpen className="h-5 w-5" strokeWidth={2.4} /></b>
               {t("map.newWorld")}
             </div>
           )}
@@ -302,11 +303,11 @@ function WorldLabel({
   const body = (
     <>
       <span className="ar-badge" aria-hidden>
-        {locked ? "🔒" : status === "done" ? "★" : level}
+        {locked ? <Lock className="h-[1em] w-[1em]" strokeWidth={2.6} /> : status === "done" ? <Star className="h-[1em] w-[1em]" fill="currentColor" strokeWidth={1.5} /> : level}
       </span>
       <span className="ar-main">
         <span className="ar-name">{name}</span>
-        {locked ? <span className="ar-chip">{statusText}</span> : status === "current" ? <span className="ar-chip ar-go">▶ {t("map.play")}</span> : <LevelStars level={level} />}
+        {locked ? <span className="ar-chip">{statusText}</span> : status === "current" ? <span className="ar-chip ar-go"><Play aria-hidden className="mr-1 inline h-3 w-3 fill-current" />{t("map.play")}</span> : <LevelStars level={level} />}
       </span>
     </>
   );
@@ -339,7 +340,7 @@ function WorldLabel({
           title={t("map.advTitle", { n: advStars })}
           className={`ar-adv ${advDone ? "is-done" : ""}`}
         >
-          <span aria-hidden>{advDone ? "🏅" : "⚡"}</span>
+          {advDone ? <Medal aria-hidden className="h-[1em] w-[1em]" strokeWidth={2.4} /> : <Zap aria-hidden className="h-[1em] w-[1em]" strokeWidth={2.4} />}
         </Link>
       )}
     </div>

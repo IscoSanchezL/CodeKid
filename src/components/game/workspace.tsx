@@ -18,6 +18,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
+import { ArrowDown, ChevronDown, ChevronRight, Flag, Play } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import {
   addBlock,
@@ -35,7 +36,7 @@ import {
 import type { Block, BlockType } from "@/engine/types";
 import { BlockParams } from "./block-params";
 import { cn } from "@/lib/utils";
-import { blockLabel } from "./program-editor";
+import { BlockIcon, blockLabel } from "./program-editor";
 import { useT, type TFn } from "@/i18n";
 
 type Drag = {
@@ -235,7 +236,7 @@ export function Workspace({
             <BlockList blocks={program} containerId={null} />
             {program.length > 0 && (
               <div aria-hidden className="mt-2 flex items-center gap-2 pl-1 text-xs font-bold text-[#0b1440]/55">
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-[#0b1440]/15">🏁</span>
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-[#0b1440]/15"><Flag aria-hidden className="h-3.5 w-3.5" strokeWidth={2.6} /></span>
                 <span className="h-px flex-1 bg-[#0b1440]/20" />
               </div>
             )}
@@ -246,7 +247,7 @@ export function Workspace({
               onClick={() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" })}
               className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#0b1440] px-4 py-1.5 text-xs font-extrabold text-white shadow-lg"
             >
-              ⬇ {t("ws.more")}
+              <ArrowDown aria-hidden className="mr-1 inline h-3.5 w-3.5" strokeWidth={3} />{t("ws.more")}
             </button>
           )}
         </Card>
@@ -277,7 +278,7 @@ function Chip({
           "rotate-2 scale-105 cursor-grabbing shadow-[0_14px_28px_-8px_rgba(0,0,0,0.5)]",
       )}
     >
-      <span aria-hidden>{l.icon}</span>
+      <BlockIcon type={type} />
       {t(`block.${type}`)}
     </div>
   );
@@ -363,7 +364,7 @@ function PaletteChip({
         l.color,
       )}
     >
-      <span aria-hidden>{l.icon}</span>
+      <BlockIcon type={type} />
       {t(`block.${type}`)}
     </button>
   );
@@ -474,7 +475,7 @@ function BlockRow({ block, n, first, last }: { block: Block; n?: number; first: 
             running ? "bg-[#0b1440] text-white" : "bg-[#0b1440]/15 text-[#0b1440]/80",
           )}
         >
-          {running ? "▶" : n}
+          {running ? <Play aria-hidden className="h-3.5 w-3.5 fill-current" /> : n}
         </span>
       )}
       <div className="min-w-0 flex-1">
@@ -503,7 +504,7 @@ function BlockRow({ block, n, first, last }: { block: Block; n?: number; first: 
           <span aria-hidden className="text-lg leading-none opacity-60">
             ⠿
           </span>
-          <span aria-hidden>{l.icon}</span>
+          <BlockIcon type={block.type} />
           <span>{t(`block.${block.type}`)}</span>
         </span>
 
@@ -541,7 +542,7 @@ function BlockRow({ block, n, first, last }: { block: Block; n?: number; first: 
             }}
             className="grid h-7 w-7 place-items-center rounded-lg bg-black/15 text-xs hover:bg-black/30"
           >
-            {open ? "▾" : "▸"}
+            {open ? <ChevronDown aria-hidden className="h-4 w-4" strokeWidth={3} /> : <ChevronRight aria-hidden className="h-4 w-4" strokeWidth={3} />}
           </button>
         )}
         <button

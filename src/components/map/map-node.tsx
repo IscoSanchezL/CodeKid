@@ -9,6 +9,7 @@ import { PASS_STARS, maxStars } from "@/lib/unlock";
 import { ADV_OFFSET } from "@/lib/levels";
 import { PLAYABLE_LEVELS } from "@/engine/levels";
 import { useT } from "@/i18n";
+import { Lock, Medal, Zap } from "lucide-react";
 
 type Props = {
   level: number;
@@ -132,15 +133,7 @@ export function MapNode({ level, title, icon, x, y, open: exists }: Props) {
               </text>
             </g>
           ) : (
-            <text
-              x="85"
-              y="66"
-              textAnchor="middle"
-              fontSize="26"
-              style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.6))" }}
-            >
-              🔒
-            </text>
+            <Lock x="70" y="44" width="30" height="30" color="#fff" strokeWidth={2.4} style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.6))" }} />
           )}
           {/* número del nivel */}
           <circle
@@ -216,7 +209,7 @@ export function MapNode({ level, title, icon, x, y, open: exists }: Props) {
           title={t("map.advTitle", { n: advStars })}
           className={`btn-gloss absolute -right-[2%] top-[2%] z-10 grid h-[clamp(26px,4.2cqw,44px)] w-[clamp(26px,4.2cqw,44px)] place-items-center rounded-full border-2 text-[clamp(12px,2cqw,22px)] shadow-[0_0_16px_rgba(255,120,240,0.8)] ${advDone ? "border-yellow-200 bg-gradient-to-b from-yellow-300 to-orange-400" : "border-fuchsia-200 bg-gradient-to-b from-fuchsia-500 to-indigo-600"}`}
         >
-          <span aria-hidden>{advDone ? "🏅" : "⚡"}</span>
+          {advDone ? <Medal aria-hidden className="h-[1em] w-[1em]" strokeWidth={2.4} /> : <Zap aria-hidden className="h-[1em] w-[1em]" strokeWidth={2.4} />}
         </Link>
       )}
       {open ? (

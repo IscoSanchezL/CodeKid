@@ -6,6 +6,7 @@ import { FuzzyAvatar } from "@/components/game/fuzzy-avatar";
 import { useWallet } from "@/components/shop/use-wallet";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/i18n";
+import { Coins } from "lucide-react";
 
 /** Muestra quién juega, sus monedas y permite salir de la cuenta. */
 export function UserBar() {
@@ -43,7 +44,7 @@ export function UserBar() {
           className="btn-gloss flex items-center gap-1 rounded-full bg-gradient-to-b from-[#ffd75e] to-[#ffb800] px-3 py-1.5 font-extrabold text-[#0b1440] shadow-[0_3px_0_0_#b98600]"
           aria-label={t("user.coinsAria", { n: wallet.coins })}
         >
-          <span aria-hidden>🪙</span>
+          <Coins aria-hidden className="h-4 w-4" strokeWidth={2.6} />
           {wallet.coins}
         </Link>
       )}

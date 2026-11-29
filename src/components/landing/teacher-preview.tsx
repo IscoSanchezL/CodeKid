@@ -2,6 +2,7 @@
 
 import { Fuzzy, type FuzzyVariant } from "@/components/game/fuzzy";
 import { useT } from "@/i18n";
+import { Coins, Star } from "lucide-react";
 
 const STUDENTS: { name: string; variant: FuzzyVariant; stars: number; coins: number }[] = [
   { name: "Ana", variant: "cyan", stars: 11, coins: 95 },
@@ -34,8 +35,8 @@ export function TeacherPreview() {
           <li key={s.name} className="flex items-center gap-3 py-2">
             <Fuzzy variant={s.variant} size={36} dir={2} mood="happy" />
             <span className="flex-1 font-semibold">{s.name}</span>
-            <span className="text-sm font-bold text-[#ffd43b]">★ {s.stars}</span>
-            <span className="w-14 text-right text-sm font-bold">🪙 {s.coins}</span>
+            <span className="flex items-center gap-1 text-sm font-bold text-[#ffd43b]"><Star aria-hidden className="h-3.5 w-3.5" fill="currentColor" strokeWidth={1.5} />{s.stars}</span>
+            <span className="flex w-14 items-center justify-end gap-1 text-sm font-bold"><Coins aria-hidden className="h-3.5 w-3.5" strokeWidth={2.4} />{s.coins}</span>
           </li>
         ))}
       </ul>

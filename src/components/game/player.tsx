@@ -26,6 +26,7 @@ import type { FuzzyVariant } from "./fuzzy";
 import { Workspace } from "./workspace";
 import { challengeHint, TX, useLang, useT } from "@/i18n";
 import { starterIn } from "@/lib/code-names";
+import { Check, Coins, Lightbulb, Maximize2, Minimize2, Pencil, Play, Trophy, Undo2, X } from "lucide-react";
 
 type Props = { level: Level; total: number };
 
@@ -284,7 +285,7 @@ export function Player({ level, total }: Props) {
               role="note"
               className="absolute left-1/2 top-3 z-10 max-w-[90%] -translate-x-1/2 rounded-xl bg-white/95 px-4 py-2 text-center text-sm font-semibold text-[#0b1440] shadow-lg"
             >
-              💡 {challengeHint(t, level.level, level.challenge, level.hint)}
+              <Lightbulb aria-hidden className="mr-1 inline h-4 w-4 align-[-2px] text-[#d98a00]" strokeWidth={2.6} />{challengeHint(t, level.level, level.challenge, level.hint)}
             </p>
           )}
 
@@ -294,7 +295,7 @@ export function Player({ level, total }: Props) {
               onClick={() => setDismissed(false)}
               className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-white/95 px-4 py-2 text-sm font-extrabold text-[#0b1440] shadow-lg"
             >
-              {result.status === "win" ? "🏆" : "↩"} {t("play.showResult")}
+              {result.status === "win" ? <Trophy aria-hidden className="mr-1 inline h-4 w-4 align-[-2px]" strokeWidth={2.6} /> : <Undo2 aria-hidden className="mr-1 inline h-4 w-4 align-[-2px]" strokeWidth={2.6} />}{t("play.showResult")}
             </button>
           )}
           {finished && result && reveal && !dismissed && (
@@ -310,7 +311,7 @@ export function Player({ level, total }: Props) {
                   title={t("play.hideResult")}
                   className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-surface-2 text-sm font-black text-muted hover:text-fg"
                 >
-                  ✕
+                  <X aria-hidden className="h-4 w-4" strokeWidth={3} />
                 </button>
                 {result.status === "win" ? (
                   <>
@@ -382,11 +383,11 @@ export function Player({ level, total }: Props) {
         <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 pb-16 lg:pb-0 lg:pl-[16rem]">
           {editing ? (
             <Button size="lg" variant="go" onClick={execute}>
-              {t("play.run")}
+              <Play aria-hidden className="mr-2 inline h-5 w-5 fill-current" strokeWidth={2} />{t("play.run")}
             </Button>
           ) : (
             <Button size="lg" variant="secondary" onClick={reset}>
-              {t("play.edit")}
+              <Pencil aria-hidden className="mr-1.5 inline h-[1.1em] w-[1.1em] align-[-0.15em]" strokeWidth={2.6} />{t("play.edit")}
             </Button>
           )}
           <Button
@@ -395,7 +396,7 @@ export function Player({ level, total }: Props) {
             onClick={() => setShowHint((v) => !v)}
             aria-expanded={showHint}
           >
-            {t("play.hint")}
+            <Lightbulb aria-hidden className="mr-1.5 inline h-[1.1em] w-[1.1em] align-[-0.15em]" strokeWidth={2.6} />{t("play.hint")}
           </Button>
           <Button
             variant="outline"
@@ -405,7 +406,7 @@ export function Player({ level, total }: Props) {
             aria-pressed={wide}
             title={t("play.widenTitle")}
           >
-            {wide ? t("play.narrow") : t("play.widen")}
+            {wide ? <Minimize2 aria-hidden className="mr-1.5 inline h-4 w-4" strokeWidth={2.6} /> : <Maximize2 aria-hidden className="mr-1.5 inline h-4 w-4" strokeWidth={2.6} />}{wide ? t("play.narrow") : t("play.widen")}
           </Button>
         </div>
       </div>
@@ -451,7 +452,7 @@ function TestList({ tests }: { tests: { passed: boolean }[] }) {
           key={i}
           className={`rounded-full px-3 py-1 ${test.passed ? "bg-success/15 text-success" : "bg-danger/15 text-danger"}`}
         >
-          {test.passed ? "✔" : "✘"} {t("play.test", { n: i + 1 })}
+          {test.passed ? <Check aria-hidden className="mr-0.5 inline h-4 w-4" strokeWidth={3} /> : <X aria-hidden className="mr-0.5 inline h-4 w-4" strokeWidth={3} />}{t("play.test", { n: i + 1 })}
         </li>
       ))}
     </ul>
@@ -469,7 +470,7 @@ function RewardPanel({ reward }: { reward: Reward }) {
     >
       <p className="text-3xl font-extrabold text-warn">
         <span aria-hidden className="coin-drop">
-          🪙
+          <Coins aria-hidden className="inline h-[0.9em] w-[0.9em]" strokeWidth={2.4} />
         </span>{" "}
         +{total}
       </p>
@@ -524,7 +525,7 @@ function SaveStatus({
   if (state === "saved")
     return (
       <p role="status" className="mt-3 text-sm font-bold text-success">
-        {t("save.saved")}
+        <Check aria-hidden className="mr-1.5 inline h-[1.1em] w-[1.1em] align-[-0.15em]" strokeWidth={2.6} />{t("save.saved")}
       </p>
     );
   return (

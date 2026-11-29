@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { loadProgress } from "@/lib/progress";
 import { useT } from "@/i18n";
+import { Star } from "lucide-react";
 
 /** Total de estrellas ganadas por el usuario actual. */
 export function StarsTotal() {
@@ -23,7 +24,7 @@ export function StarsTotal() {
       aria-label={t("map.starsAria", { n: total })}
     >
       <span aria-hidden className="text-warn">
-        ★
+        <Star className="h-[1em] w-[1em]" fill="currentColor" strokeWidth={1.5} />
       </span>
       {total}
     </span>

@@ -5,6 +5,7 @@ import { forwardRef } from "react";
 import { useT } from "@/i18n";
 import { ChallengeName } from "./level-heading";
 import type { MissionStatus } from "@/components/scene3d/mission-map";
+import { Check, Lock, Minus, Play, Star } from "lucide-react";
 
 export type MissionCardProps = {
   level: number;
@@ -24,7 +25,13 @@ export type MissionCardProps = {
   pick?: "chosen" | "other" | null;
 };
 
-const ICON: Record<MissionStatus, string> = { locked: "–", new: "▶", next: "▶", done: "✓", perfect: "★" };
+const ICON: Record<MissionStatus, React.ReactNode> = {
+  locked: <Minus className="h-3 w-3" strokeWidth={3} />,
+  new: <Play className="h-3 w-3 fill-current" strokeWidth={2} />,
+  next: <Play className="h-3 w-3 fill-current" strokeWidth={2} />,
+  done: <Check className="h-3 w-3" strokeWidth={3.4} />,
+  perfect: <Star className="h-3 w-3 fill-current" strokeWidth={1.5} />,
+};
 const LABEL: Record<MissionStatus, string> = {
   locked: "mission.locked",
   new: "mission.new",
@@ -47,7 +54,7 @@ export const MissionCard = forwardRef<HTMLDivElement, MissionCardProps>(function
   const body = (
     <>
       <span className="mc-badge" aria-hidden>
-        {locked ? <span className="mc-lock">🔒</span> : <span className="mc-badge-n">{challenge}</span>}
+        {locked ? <span className="mc-lock"><Lock className="h-5 w-5" strokeWidth={2.4} /></span> : <span className="mc-badge-n">{challenge}</span>}
       </span>
       <span className="mc-main">
         <span className="mc-title">
@@ -56,7 +63,7 @@ export const MissionCard = forwardRef<HTMLDivElement, MissionCardProps>(function
         <span className="mc-stars" aria-hidden>
           {[0, 1, 2].map((k) => (
             <span key={k} className={`mc-star ${k < stars ? "on" : ""} ${fresh && k < stars ? "fresh" : ""}`} style={{ animationDelay: `${k * 0.18}s` }}>
-              ★
+              <Star className="h-full w-full" fill="currentColor" strokeWidth={1.2} />
             </span>
           ))}
         </span>
@@ -74,7 +81,7 @@ export const MissionCard = forwardRef<HTMLDivElement, MissionCardProps>(function
     <div ref={ref} className={`mc-wrap ${compact ? "mc-compact" : ""}`} data-pick={pick ?? undefined}>
       {!!gain && (
         <span className="mc-gain" aria-hidden>
-          +{gain} ★
+          +{gain} <Star className="inline h-3 w-3" fill="currentColor" strokeWidth={1.5} />
         </span>
       )}
       {locked ? (

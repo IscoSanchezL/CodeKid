@@ -12,6 +12,7 @@ import {
   subscribeSound,
 } from "@/lib/audio";
 import { useT } from "@/i18n";
+import { Volume2, VolumeX } from "lucide-react";
 
 /** Cada mundo tiene su música: niveles 1, 2 y 3 distintos y el resto repite en ciclo; menús y mapa, «cielo». */
 const WORLD_THEMES = ["pradera", "bosque", "playa"];
@@ -59,7 +60,7 @@ export function SoundToggle() {
       title={on ? t("sound.mute") : t("sound.unmute")}
       className="btn-gloss !fixed bottom-4 left-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-gradient-to-b from-[#8b7bff] to-[#5a46e0] text-2xl text-white shadow-[0_4px_0_#3a2aa8,0_12px_22px_-8px_rgba(90,70,224,0.7)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
     >
-      <span aria-hidden>{on ? "🔊" : "🔇"}</span>
+      {on ? <Volume2 aria-hidden className="h-6 w-6" strokeWidth={2.4} /> : <VolumeX aria-hidden className="h-6 w-6" strokeWidth={2.4} />}
     </button>
   );
 }

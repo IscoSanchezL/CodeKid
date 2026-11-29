@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useT } from "@/i18n";
 import { THEME_KEY } from "./theme-init";
+import { Moon, Sun } from "lucide-react";
 
 type Theme = "light" | "dark";
 
@@ -41,7 +42,7 @@ export function ThemeToggle() {
       title={next === "light" ? t("theme.toLight") : t("theme.toDark")}
       className="btn-gloss !fixed bottom-4 left-[12.5rem] z-40 grid h-12 w-12 place-items-center rounded-full bg-gradient-to-b from-[#ffd75e] to-[#ffb800] text-2xl shadow-[0_4px_0_#b98600,0_12px_22px_-8px_rgba(185,134,0,0.7)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
     >
-      <span aria-hidden>{theme === "dark" ? "☀️" : "🌙"}</span>
+      {theme === "dark" ? <Sun aria-hidden className="h-6 w-6 text-[#5a3b00]" strokeWidth={2.4} /> : <Moon aria-hidden className="h-6 w-6 text-[#5a3b00]" strokeWidth={2.4} />}
     </button>
   );
 }

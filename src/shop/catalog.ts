@@ -6,16 +6,16 @@ export type Slot = "color" | "hat" | "glasses" | "neck" | "suit" | "pack" | "gea
 export type Rarity = "comun" | "raro" | "epico" | "legendario";
 export type ShopItem = { id: string; slot: Slot; name: string; rarity: Rarity; price: number };
 
-export const SLOTS: { slot: Slot; label: string; icon: string }[] = [
-  { slot: "suit", label: "Trajes", icon: "🦸" },
-  { slot: "color", label: "Colores", icon: "🎨" },
-  { slot: "hat", label: "Sombreros", icon: "🎩" },
-  { slot: "glasses", label: "Gafas", icon: "🕶️" },
-  { slot: "neck", label: "Accesorios", icon: "🧣" },
-  { slot: "pack", label: "Mochilas", icon: "🎒" },
-  { slot: "gear", label: "En la mano", icon: "🪄" },
-  { slot: "pet", label: "Mascotas", icon: "🐾" },
-  { slot: "fx", label: "Efectos", icon: "✨" },
+export const SLOTS: { slot: Slot; label: string }[] = [
+  { slot: "suit", label: "Trajes" },
+  { slot: "color", label: "Colores" },
+  { slot: "hat", label: "Sombreros" },
+  { slot: "glasses", label: "Gafas" },
+  { slot: "neck", label: "Accesorios" },
+  { slot: "pack", label: "Mochilas" },
+  { slot: "gear", label: "En la mano" },
+  { slot: "pet", label: "Mascotas" },
+  { slot: "fx", label: "Efectos" },
 ];
 
 /** Clave con la que cada ranura se guarda en profiles.avatar. */

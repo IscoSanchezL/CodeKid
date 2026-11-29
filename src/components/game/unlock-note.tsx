@@ -6,6 +6,7 @@ import { ADV_OFFSET, isAdvanced, levelMeta, planetOf } from "@/lib/levels";
 import { maxStars, PASS_STARS } from "@/lib/unlock";
 import { useMapProgress } from "@/components/map/use-current-level";
 import { levelTitle, useT } from "@/i18n";
+import { Map, Rocket, Zap } from "lucide-react";
 
 /** Estado del planeta (11★) al ganar: cuánto falta, o qué camino elegir al superarlo (modo avanzado o siguiente planeta). */
 export function UnlockNote({ level }: { level: number }) {
@@ -43,16 +44,16 @@ export function UnlockNote({ level }: { level: number }) {
       <div className="mt-2 flex flex-wrap gap-2 text-fg">
         {!adv && hasAdv && (
           <Link href={`/nivel/${advLevel}`} className="rounded-full border border-fuchsia-400/60 bg-surface px-3 py-1 font-extrabold">
-            {t("unlock.advMode")}
+            <Zap aria-hidden className="mr-1 inline h-4 w-4 align-[-3px]" strokeWidth={2.6} />{t("unlock.advMode")}
           </Link>
         )}
         {next ? (
           <Link href={`/nivel/${planet + 1}`} className="rounded-full border border-cyan-400/60 bg-surface px-3 py-1 font-extrabold">
-            {t("unlock.nextPlanet", { title: levelTitle(t, next.id, next.title) })}
+            <Rocket aria-hidden className="mr-1 inline h-4 w-4 align-[-3px]" strokeWidth={2.6} />{t("unlock.nextPlanet", { title: levelTitle(t, next.id, next.title) })}
           </Link>
         ) : (
           <Link href="/mapa" className="rounded-full border border-cyan-400/60 bg-surface px-3 py-1 font-extrabold">
-            {t("unlock.backMap")}
+            <Map aria-hidden className="mr-1 inline h-4 w-4 align-[-3px]" strokeWidth={2.6} />{t("unlock.backMap")}
           </Link>
         )}
       </div>

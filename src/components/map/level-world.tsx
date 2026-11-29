@@ -14,6 +14,7 @@ import { progressKey } from "@/lib/progress";
 import { unlockedLevels } from "@/lib/unlock";
 import { MissionCard } from "./mission-card";
 import { useMapProgress } from "./use-current-level";
+import { LockOpen, Trophy } from "lucide-react";
 
 type Challenge = { challenge: number; title: string };
 
@@ -201,7 +202,7 @@ export function LevelWorld({ level, challenges }: { level: number; challenges: C
           <div ref={hostRef} className="absolute inset-0" />
           {toast && (
             <div className="mw-toast" role="status">
-              <b aria-hidden>{toast === "passed" ? "🏆" : "🔓"}</b>
+              <b aria-hidden>{toast === "passed" ? <Trophy className="h-5 w-5" strokeWidth={2.4} /> : <LockOpen className="h-5 w-5" strokeWidth={2.4} />}</b>
               {t(toast === "passed" ? "mission.passed" : "mission.unlocked")}
             </div>
           )}

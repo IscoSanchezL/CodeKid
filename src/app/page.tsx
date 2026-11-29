@@ -3,27 +3,28 @@ import { CosmosSky } from "@/components/brand/cosmos";
 import { Logo } from "@/components/brand/logo";
 import { CodeRain } from "@/components/landing/code-rain";
 import { CodeWindow } from "@/components/landing/code-window";
-import { Constellation } from "@/components/landing/constellation";
+import { LandingMap } from "@/components/landing/landing-map";
 import { FloatingBlocks } from "@/components/landing/floating-blocks";
 import { Reveal } from "@/components/landing/reveal";
 import { TeacherPreview } from "@/components/landing/teacher-preview";
 import { WardrobeShowcase } from "@/components/landing/wardrobe-showcase";
 import { ButtonLink } from "@/components/ui/button";
 import { T } from "@/i18n/t";
+import { Accessibility, ChevronRight, Coins, FlaskConical, Puzzle, School, ShieldCheck } from "lucide-react";
 
 const FEATURES = [
-  { icon: "🧩", id: "f1" },
-  { icon: "🔬", id: "f2" },
-  { icon: "🪙", id: "f3" },
-  { icon: "🏫", id: "f4" },
-  { icon: "🛡️", id: "f5" },
-  { icon: "♿", id: "f6" },
+  { Icon: Puzzle, id: "f1" },
+  { Icon: FlaskConical, id: "f2" },
+  { Icon: Coins, id: "f3" },
+  { Icon: School, id: "f4" },
+  { Icon: ShieldCheck, id: "f5" },
+  { Icon: Accessibility, id: "f6" },
 ];
 
 function Heading({ kicker, title, children }: { kicker: React.ReactNode; title: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="mx-auto mb-10 max-w-2xl text-center">
-      <p className="font-mono text-sm font-bold uppercase tracking-[0.25em] text-[#5ee3ff]">{`// ${kicker}`}</p>
+      <p className="font-mono text-sm font-bold uppercase tracking-[0.25em] text-[#5ee3ff]">{"// "}{kicker}</p>
       <h2 className="mt-3 text-3xl font-extrabold leading-tight sm:text-5xl">{title}</h2>
       {children && <p className="mt-4 text-lg text-white/70">{children}</p>}
     </div>
@@ -84,7 +85,7 @@ export default function Home() {
       </section>
 
       <main className="relative">
-        {/* ── Bloques ⇄ código ──────────────────────────────────────── */}
+        {/* ── Bloques y código ──────────────────────────────────────── */}
         <section className="mx-auto max-w-6xl px-4 py-20">
           <Reveal>
             <Heading kicker={<T k="land.codeKicker" />} title={<T k="land.codeTitle" />}>
@@ -104,7 +105,7 @@ export default function Home() {
             </Heading>
           </Reveal>
           <Reveal delay={120}>
-            <Constellation />
+            <LandingMap />
           </Reveal>
         </section>
 
@@ -118,8 +119,8 @@ export default function Home() {
               <li key={f.id}>
                 <Reveal delay={i * 70} className="h-full">
                   <div className="glass neon h-full rounded-2xl p-6">
-                    <span className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-[#22d3ee]/30 to-[#8b5cff]/30 text-2xl" aria-hidden>
-                      {f.icon}
+                    <span className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-[#22d3ee]/30 to-[#8b5cff]/30 text-[#8af0ff]" aria-hidden>
+                      <f.Icon className="h-6 w-6" strokeWidth={2.2} />
                     </span>
                     <h3 className="mt-4 text-xl font-extrabold"><T k={`land.${f.id}.title`} /></h3>
                     <p className="mt-2 text-white/70"><T k={`land.${f.id}.text`} /></p>
@@ -151,7 +152,7 @@ export default function Home() {
               <ul className="mt-6 space-y-3 text-lg text-white/75">
                 {["land.teach1", "land.teach2", "land.teach3"].map((k) => (
                   <li key={k} className="flex gap-3">
-                    <span aria-hidden className="mt-1 text-[#5ee3ff]">▸</span>
+                    <ChevronRight aria-hidden className="mt-1.5 h-5 w-5 shrink-0 text-[#5ee3ff]" strokeWidth={3} />
                     <T k={k} />
                   </li>
                 ))}

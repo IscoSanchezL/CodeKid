@@ -19,6 +19,7 @@ import {
 } from "@/lib/report";
 import { createClient } from "@/lib/supabase/client";
 import { challengeTitle, TX, useLang, useT, type TFn } from "@/i18n";
+import { Hand, Star, X } from "lucide-react";
 
 const CATALOG: Challenge[] = CHALLENGES.map((c) => ({
   level: c.level,
@@ -46,7 +47,7 @@ function Stars({ n }: { n: number }) {
     <span aria-label={t("p.stars", { n })} className="whitespace-nowrap">
       {[1, 2, 3].map((i) => (
         <span key={i} className={i <= n ? "text-warn" : "text-border"}>
-          ★
+          <Star aria-hidden className="inline h-[1em] w-[1em] align-[-0.12em]" fill="currentColor" strokeWidth={1.5} />
         </span>
       ))}
     </span>
@@ -309,9 +310,9 @@ export function ProgressPanel({
                         }`}
                       >
                         {cell.done
-                          ? `${cell.stars}★`
+                          ? <>{cell.stars}<Star aria-hidden className="inline h-[0.9em] w-[0.9em]" fill="currentColor" strokeWidth={1.5} /></>
                           : cell.failures
-                            ? `✕${cell.failures}`
+                            ? <><X aria-hidden className="inline h-[0.9em] w-[0.9em]" strokeWidth={3} />{cell.failures}</>
                             : "·"}
                       </span>
                     </td>
@@ -378,7 +379,7 @@ function StudentDetail({
       </div>
       {r.help && (
         <p className="mt-3 rounded-xl bg-warn/15 p-2 text-sm font-medium">
-          🙋 <TX text={r.help} />
+          <Hand aria-hidden className="mr-1 inline h-4 w-4 align-[-3px]" strokeWidth={2.4} /> <TX text={r.help} />
         </p>
       )}
 

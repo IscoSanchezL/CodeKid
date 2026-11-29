@@ -12,6 +12,20 @@ import { CATALOG, itemById, itemsOf, SLOT_KEY, SLOTS, type ShopItem, type Slot }
 import { buyItem, equipItem, loadDeal, loadPrices, priceWithDiscount, type Deal } from "@/lib/wallet";
 import { useWallet } from "./use-wallet";
 import { translateText, useLang, useT } from "@/i18n";
+import { Check, Coins, Eye, Flame, Heart, RotateCcw, RotateCw, ShoppingBag, Sparkles } from "lucide-react";
+import { Backpack, Gem, Glasses, GraduationCap, Palette, PawPrint, Shirt, Wand2, type LucideIcon } from "lucide-react";
+
+const SLOT_ICON: Record<Slot, LucideIcon> = {
+  suit: Shirt,
+  color: Palette,
+  hat: GraduationCap,
+  glasses: Glasses,
+  neck: Gem,
+  pack: Backpack,
+  gear: Wand2,
+  pet: PawPrint,
+  fx: Sparkles,
+};
 
 const RARITY_STYLE: Record<ShopItem["rarity"], string> = {
   comun: "bg-white/15 text-white",
@@ -178,7 +192,7 @@ export function ShopView() {
     return (
       <Card className="mx-auto max-w-md text-center">
         <p className="text-5xl" aria-hidden>
-          🛍️
+          <ShoppingBag aria-hidden className="mx-auto h-14 w-14" strokeWidth={1.8} />
         </p>
         <h1 className="mt-2 text-2xl font-extrabold">{t("shop.studentsOnly")}</h1>
         <p className="mt-2 text-muted">{t("shop.studentsOnlyText")}</p>
@@ -234,7 +248,7 @@ export function ShopView() {
           <h1 className="text-3xl font-extrabold">{t("shop.title")}</h1>
         </div>
         <p className="coin-badge flex items-center gap-2 rounded-full border-2 border-amber-200/80 bg-gradient-to-b from-[#ffe27a] to-[#ffb000] px-5 py-2 text-xl font-black text-[#3b2a00] shadow-[0_4px_0_#b57a00,0_0_28px_rgba(255,200,60,0.55)]" aria-label={t("shop.coinsAria", { n: wallet.coins })}>
-          <span aria-hidden className="text-2xl">🪙</span>
+          <Coins aria-hidden className="h-6 w-6" strokeWidth={2.4} />
           {wallet.coins}
         </p>
       </div>
@@ -256,7 +270,7 @@ export function ShopView() {
                 aria-pressed={showBefore}
                 className="absolute right-3 top-3 rounded-full bg-white/90 px-4 py-2 text-sm font-extrabold text-[#0b1440] shadow-lg"
               >
-                {showBefore ? `👀 ${t("shop.before")}` : `✨ ${t("shop.after")}`}
+                {showBefore ? <Eye aria-hidden className="mr-1 inline h-4 w-4 align-[-3px]" strokeWidth={2.6} /> : <Sparkles aria-hidden className="mr-1 inline h-4 w-4 align-[-3px]" strokeWidth={2.6} />}{showBefore ? t("shop.before") : t("shop.after")}
               </button>
             )}
             <p className="pointer-events-none absolute left-3 top-3 max-w-[60%] rounded-full bg-black/40 px-3 py-1.5 text-sm font-bold backdrop-blur">
@@ -264,10 +278,10 @@ export function ShopView() {
             </p>
             <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2">
               <button type="button" onClick={() => turn(-Math.PI / 3)} aria-label={`${t("shop.rotate")} ←`} className="grid h-12 w-12 place-items-center rounded-full bg-white/90 text-xl font-black text-[#0b1440] shadow-lg">
-                ↺
+                <RotateCcw aria-hidden className="h-5 w-5" strokeWidth={2.8} />
               </button>
               <button type="button" onClick={() => turn(Math.PI / 3)} aria-label={`${t("shop.rotate")} →`} className="grid h-12 w-12 place-items-center rounded-full bg-white/90 text-xl font-black text-[#0b1440] shadow-lg">
-                ↻
+                <RotateCw aria-hidden className="h-5 w-5" strokeWidth={2.8} />
               </button>
             </div>
           </div>
@@ -286,7 +300,7 @@ export function ShopView() {
                     aria-pressed={wishing(selected.id)}
                     className={`rounded-full px-3 py-2 text-sm font-bold ${wishing(selected.id) ? "bg-pink-500 text-white" : "bg-white/15 text-white"}`}
                   >
-                    {wishing(selected.id) ? "♥" : "♡"} {wishing(selected.id) ? t("shop.wishOn") : t("shop.wish")}
+                    <Heart aria-hidden className="mr-1 inline h-4 w-4 align-[-3px]" fill={wishing(selected.id) ? "currentColor" : "none"} strokeWidth={2.4} />{wishing(selected.id) ? t("shop.wishOn") : t("shop.wish")}
                   </button>
                 )}
               </div>
@@ -329,13 +343,11 @@ export function ShopView() {
               }}
               className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[#ff4d6d] to-[#ff8a3d] p-3 text-left text-white shadow-card"
             >
-              <span className="text-3xl" aria-hidden>
-                🔥
-              </span>
+              <Flame aria-hidden className="h-8 w-8 shrink-0" strokeWidth={2.2} />
               <span className="flex-1">
                 <span className="block text-sm font-bold uppercase tracking-wide">{t("shop.deal")}</span>
                 <span className="font-extrabold">
-                  {t(`item.${dealItem.id}`)}: <s className="opacity-70">{prices[dealItem.id] ?? dealItem.price}</s> {priceOf(dealItem)} 🪙 (−{deal.discount} %)
+                  {t(`item.${dealItem.id}`)}: <s className="opacity-70">{prices[dealItem.id] ?? dealItem.price}</s> {priceOf(dealItem)} <Coins aria-hidden className="inline h-[1em] w-[1em] align-[-0.12em]" strokeWidth={2.4} /> (−{deal.discount} %)
                 </span>
               </span>
             </button>
@@ -357,7 +369,7 @@ export function ShopView() {
                 onClick={() => setSlot(s.slot)}
                 className={`flex min-h-[48px] items-center gap-2 rounded-2xl px-4 py-2 font-extrabold shadow-[0_4px_0_0_rgba(0,0,0,0.3)] transition ${slot === s.slot ? "bg-gradient-to-b from-cyan-300 to-cyan-500 text-[#06204a] shadow-[0_4px_0_0_#0b7fa6,0_0_22px_rgba(94,227,255,0.6)]" : "bg-white/10 text-white hover:bg-white/20"}`}
               >
-                <span aria-hidden className="text-xl">{s.icon}</span> {t(`slot.${s.slot}`)}
+                {(() => { const I = SLOT_ICON[s.slot]; return <I aria-hidden className="h-5 w-5" strokeWidth={2.4} />; })()} {t(`slot.${s.slot}`)}
               </button>
             ))}
             <label className="ml-auto flex items-center gap-2 text-sm font-medium">
@@ -390,10 +402,10 @@ export function ShopView() {
                     <span className="text-sm font-extrabold leading-tight">{t(`item.${item.id}`)}</span>
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${RARITY_STYLE[item.rarity]}`}>{t(`rarity.${item.rarity}`)}</span>
                     {mine ? (
-                      <span className="text-sm font-bold text-emerald-300">{isEquipped(item) ? t("shop.worn") : t("shop.mine")}</span>
+                      <span className="flex items-center gap-1 text-sm font-bold text-emerald-300"><Check aria-hidden className="h-4 w-4" strokeWidth={3} />{isEquipped(item) ? t("shop.worn") : t("shop.mine")}</span>
                     ) : (
                       <span className={`w-full text-sm font-extrabold ${afford ? "" : "text-white/70"}`}>
-                        🪙 {p}
+                        <Coins aria-hidden className="mr-1 inline h-4 w-4 align-[-3px]" strokeWidth={2.4} />{p}
                         {isDeal && <s className="ml-1 text-xs opacity-60">{prices[item.id] ?? item.price}</s>}
                         {!afford && <Savings coins={wallet.coins} price={p} compact />}
                       </span>
@@ -407,7 +419,7 @@ export function ShopView() {
                       aria-label={`${wishing(item.id) ? t("shop.wishOn") : t("shop.wish")}: ${t(`item.${item.id}`)}`}
                       className={`absolute right-2 top-2 z-10 grid h-10 w-10 place-items-center rounded-full text-lg ${wishing(item.id) ? "bg-pink-500 text-white" : "bg-black/35 text-white/90"}`}
                     >
-                      {wishing(item.id) ? "♥" : "♡"}
+                      <Heart aria-hidden className="h-5 w-5" fill={wishing(item.id) ? "currentColor" : "none"} strokeWidth={2.4} />
                     </button>
                   )}
                 </li>
@@ -417,7 +429,7 @@ export function ShopView() {
           </ul>
 
           <div className="rounded-3xl border border-white/20 bg-white/10 p-4">
-            <h2 className="text-lg font-extrabold">♥ {t("shop.goals")}</h2>
+            <h2 className="flex items-center gap-2 text-lg font-extrabold"><Heart aria-hidden className="h-5 w-5" fill="currentColor" strokeWidth={2} />{t("shop.goals")}</h2>
             {goals.length === 0 ? (
               <p className="mt-1 text-sm text-white/75">{t("shop.goalsHint")}</p>
             ) : (
@@ -435,7 +447,7 @@ export function ShopView() {
                       <span className="min-w-0 flex-1">
                         <span className="flex justify-between gap-2 text-sm font-extrabold">
                           <span className="truncate">{t(`item.${g.id}`)}</span>
-                          <span>🪙 {priceOf(g)}</span>
+                          <span className="flex items-center gap-1"><Coins aria-hidden className="h-4 w-4" strokeWidth={2.4} />{priceOf(g)}</span>
                         </span>
                         <Savings coins={wallet.coins} price={priceOf(g)} />
                       </span>

@@ -5,8 +5,7 @@ import { WORLDS } from "@/components/map/island";
 import { PLAYABLE_LEVELS } from "@/engine/levels";
 import { LEVELS } from "@/lib/levels";
 import { useT } from "@/i18n";
-
-const ICONS = ["🚩", "🔁", "🔀", "⚙️", "➕", "📋", "🧠", "💻", "🐍", "🏆"];
+import { Lock } from "lucide-react";
 
 const POINTS: Pt[] = LEVELS.map((_, i) => [70 + i * 95.5, 175 + Math.sin(i * 1.15) * 78] as const);
 const { d: PATH } = smoothPath(POINTS);
@@ -48,9 +47,13 @@ export function Constellation() {
               {open && <circle className="map-pulse" cx={x} cy={y} r={r + 7} fill="none" stroke="#ffd43b" strokeWidth="3" />}
               <ellipse cx={x} cy={y} rx={r + 17} ry={(r + 17) * 0.28} fill="none" stroke="#fff" strokeOpacity="0.28" strokeWidth="1.5" transform={`rotate(-20 ${x} ${y})`} />
               <circle cx={x} cy={y} r={r} fill={`url(#cs-p${i})`} style={open ? undefined : { filter: "grayscale(0.7)" }} />
-              <text x={x} y={y + 9} textAnchor="middle" fontSize="26">
-                {open ? ICONS[i] : "🔒"}
-              </text>
+              {open ? (
+                <text x={x} y={y + 10} textAnchor="middle" fontSize="28" fontWeight="800" fill="#fff" fontFamily="inherit">
+                  {l.id}
+                </text>
+              ) : (
+                <Lock x={x - 13} y={y - 13} width="26" height="26" color="#fff" strokeWidth={2.4} />
+              )}
               <circle cx={x + r * 0.78} cy={y - r * 0.78} r="11" fill="#fff" />
               <text x={x + r * 0.78} y={y - r * 0.78 + 4.5} textAnchor="middle" fontSize="13" fontWeight="800" fill="#03051a" fontFamily="inherit">
                 {l.id}

@@ -1,4 +1,5 @@
 import { Fuzzy } from "@/components/game/fuzzy";
+import { Lock } from "lucide-react";
 
 export type World = { name: string; top: string; side: string };
 
@@ -74,7 +75,7 @@ export function Island({ level, open, current }: Props) {
           aria-hidden
           className="absolute left-1/2 top-[34px] -translate-x-1/2 text-2xl"
         >
-          🔒
+          <Lock aria-hidden className="h-6 w-6" strokeWidth={2.4} />
         </span>
       )}
     </div>

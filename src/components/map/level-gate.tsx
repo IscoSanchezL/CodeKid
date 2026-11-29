@@ -7,6 +7,7 @@ import { isAdvanced, levelMeta } from "@/lib/levels";
 import { prerequisite, starsNeeded } from "@/lib/unlock";
 import { useMapProgress } from "./use-current-level";
 import { levelTitle, useT } from "@/i18n";
+import { Lock } from "lucide-react";
 
 /** Protege un planeta: solo se puede jugar si el jugador reunió las estrellas del planeta anterior. */
 export function LevelGate({
@@ -30,7 +31,7 @@ export function LevelGate({
   return (
     <Card className="mx-auto max-w-md text-center">
       <p className="text-5xl" aria-hidden>
-        🔒
+        <Lock aria-hidden className="mx-auto h-12 w-12" strokeWidth={2} />
       </p>
       <h2 className="mt-2 text-2xl font-extrabold">
         {adv ? t("gate.advClosed") : t("gate.planetClosed")}

@@ -22,6 +22,7 @@ import { createClient } from "@/lib/supabase/client";
 import { AdminPanel } from "@/components/admin/admin-panel";
 import { ProgressPanel } from "./progress-panel";
 import { translateText, TX, useLang, useT } from "@/i18n";
+import { Coins, Trash2 } from "lucide-react";
 
 type Classroom = {
   id: string;
@@ -571,7 +572,7 @@ export function TeacherDashboard() {
                       disabled={busy}
                       onClick={removeClass}
                     >
-                      🗑 {t("t.deleteClass")}
+                      <Trash2 aria-hidden className="mr-1 inline h-4 w-4 align-[-3px]" strokeWidth={2.4} />{t("t.deleteClass")}
                     </Button>
                   </div>
                 </Card>
@@ -702,7 +703,7 @@ export function TeacherDashboard() {
                               disabled={busy || picked.size === 0}
                               onClick={removePicked}
                             >
-                              🗑 {t("t.deletePicked", { n: picked.size })}
+                              <Trash2 aria-hidden className="mr-1 inline h-4 w-4 align-[-3px]" strokeWidth={2.4} />{t("t.deletePicked", { n: picked.size })}
                             </Button>
                           </div>
                         )}
@@ -742,7 +743,7 @@ export function TeacherDashboard() {
                                 className="text-sm font-bold text-warn"
                                 title={t("t.coins")}
                               >
-                                🪙 {s.coins ?? 0}
+                                <Coins aria-hidden className="mr-0.5 inline h-3.5 w-3.5 align-[-2px]" strokeWidth={2.4} />{s.coins ?? 0}
                               </span>
                               <span className="text-xs text-muted">
                                 {s.hasPin ? t("t.withPin") : t("t.noPin")}

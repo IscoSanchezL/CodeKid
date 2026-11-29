@@ -1,3 +1,5 @@
+import { Star } from "lucide-react";
+
 /** Efectos visuales ligeros: solo CSS (transform/opacity), sin librerías. */
 
 const COLORS = ["#ffd43b", "#5ee3ff", "#ff6b9a", "#8b5cff", "#4ade80", "#ff8a3d"];
@@ -45,7 +47,7 @@ export function PopStars({ earned, total = 3 }: { earned: number; total?: number
           className={i < earned ? "pop-star text-[#ffc524] drop-shadow-[0_0_14px_rgba(255,197,36,0.8)]" : "text-border"}
           style={{ animationDelay: `${0.25 + i * 0.3}s` }}
         >
-          ★
+          <Star aria-hidden className="h-[1em] w-[1em]" fill="currentColor" strokeWidth={1.5} />
         </span>
       ))}
     </p>

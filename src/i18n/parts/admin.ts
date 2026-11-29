@@ -2,10 +2,10 @@ import type { Part } from "../core";
 
 export const admin: Part = {
   es: {
-    "a.tabOverview": "📈 Resumen",
-    "a.tabUsers": "👥 Cuentas",
-    "a.tabClasses": "🏫 Clases",
-    "a.tabAudit": "🧾 Registro",
+    "a.tabOverview": "Resumen",
+    "a.tabUsers": "Cuentas",
+    "a.tabClasses": "Clases",
+    "a.tabAudit": "Registro",
     "a.aria": "Administración",
     "a.err.action": "No se pudo completar la acción",
     "a.loading": "Cargando…",
@@ -79,10 +79,10 @@ export const admin: Part = {
     "audit.dRemoved": "{n} alumno(s) eliminados",
   },
   en: {
-    "a.tabOverview": "📈 Summary",
-    "a.tabUsers": "👥 Accounts",
-    "a.tabClasses": "🏫 Classes",
-    "a.tabAudit": "🧾 Log",
+    "a.tabOverview": "Summary",
+    "a.tabUsers": "Accounts",
+    "a.tabClasses": "Classes",
+    "a.tabAudit": "Log",
     "a.aria": "Administration",
     "a.err.action": "The action could not be completed",
     "a.loading": "Loading…",

@@ -9,6 +9,7 @@ import { FuzzyAvatar } from "@/components/game/fuzzy-avatar";
 import { ApiError, callClassAccess, type Student } from "@/lib/class-api";
 import { createClient } from "@/lib/supabase/client";
 import { TX, useT } from "@/i18n";
+import { Delete } from "lucide-react";
 
 type Base = { className: string; needsPassword: boolean; students: Student[] };
 type Step =
@@ -349,7 +350,7 @@ export function ClassLogin() {
           onClick={() => setPin((p) => p.slice(0, -1))}
           aria-label={t("cls.erase")}
         >
-          ⌫
+          <Delete aria-hidden className="h-5 w-5" strokeWidth={2.4} />
         </Button>
         <Button
           type="button"

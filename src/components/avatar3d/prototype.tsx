@@ -7,12 +7,12 @@ import type { Expression, GearId, PackId, PetId, SuitId } from "./fuzzy3d";
 
 const COLORS: FuzzyVariant[] = ["cyan", "purple", "orange", "green", "pink", "red", "gold", "rainbow"];
 const FACES: { id: Expression; icon: string }[] = [
-  { id: "happy", icon: "😄" },
-  { id: "idle", icon: "🙂" },
-  { id: "wink", icon: "😉" },
-  { id: "wow", icon: "😮" },
-  { id: "love", icon: "😍" },
-  { id: "sleepy", icon: "😴" },
+  { id: "happy", icon: "happy" },
+  { id: "idle", icon: "idle" },
+  { id: "wink", icon: "wink" },
+  { id: "wow", icon: "wow" },
+  { id: "love", icon: "love" },
+  { id: "sleepy", icon: "sleepy" },
 ];
 
 /**
@@ -70,9 +70,9 @@ export function AvatarPrototype() {
           {!api && !failed && <p className="absolute inset-0 grid place-items-center text-sm text-white/70">Cargando laboratorio…</p>}
           {failed && <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm">Este navegador no puede mostrar 3D.</p>}
           <div className="pointer-events-none absolute left-4 top-4 rounded-full bg-black/35 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.25em] text-cyan-200 backdrop-blur">Avatar Lab · prototipo</div>
-          {complete && <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-b from-yellow-200 to-amber-400 px-5 py-2 text-sm font-black text-[#3b2a00] shadow-[0_0_28px_rgba(255,214,90,0.8)]">✨ ¡Conjunto completo!</div>}
+          {complete && <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-b from-yellow-200 to-amber-400 px-5 py-2 text-sm font-black text-[#3b2a00] shadow-[0_0_28px_rgba(255,214,90,0.8)]">¡Conjunto completo!</div>}
           <p className="pointer-events-none absolute bottom-4 right-4 hidden rounded-full bg-black/35 px-3 py-1 text-xs text-white/80 backdrop-blur sm:block">Arrastra para girar</p>
-          <button type="button" onClick={() => api?.celebrate()} className="absolute right-4 top-4 rounded-full bg-white/90 px-4 py-2 text-sm font-extrabold text-[#0b1440] shadow-lg">🎉 Celebrar</button>
+          <button type="button" onClick={() => api?.celebrate()} className="absolute right-4 top-4 rounded-full bg-white/90 px-4 py-2 text-sm font-extrabold text-[#0b1440] shadow-lg">Celebrar</button>
         </section>
 
         <aside className="flex flex-col gap-3 rounded-3xl border border-white/15 bg-white/5 p-4 backdrop-blur">
@@ -82,22 +82,22 @@ export function AvatarPrototype() {
           </div>
           <Group title="Personaje completo">
             <button className={chip(suit === null)} onClick={() => setSuit(null)}>Fuzzy clásico</button>
-            <button className={chip(suit === "astro")} onClick={() => setSuit("astro")}>🧑‍🚀 Astronauta</button>
-            <button className={chip(suit === "ninja")} onClick={() => setSuit("ninja")}>🥷 Ninja</button>
+            <button className={chip(suit === "astro")} onClick={() => setSuit("astro")}>Astronauta</button>
+            <button className={chip(suit === "ninja")} onClick={() => setSuit("ninja")}>Ninja</button>
           </Group>
           <Group title="Mochila">
             <button className={chip(pack === null)} onClick={() => setPack(null)}>Ninguna</button>
-            <button className={chip(pack === "explorer")} onClick={() => setPack("explorer")}>🎒 Explorador</button>
+            <button className={chip(pack === "explorer")} onClick={() => setPack("explorer")}>Explorador</button>
           </Group>
           <Group title="Accesorio">
             <button className={chip(gear === null)} onClick={() => setGear(null)}>Ninguno</button>
-            <button className={chip(gear === "headphones")} onClick={() => setGear("headphones")}>🎧 Auriculares</button>
+            <button className={chip(gear === "headphones")} onClick={() => setGear("headphones")}>Auriculares</button>
           </Group>
           <Group title="Mascota">
             <button className={chip(pet === null)} onClick={() => setPet(null)}>Ninguna</button>
-            <button className={chip(pet === "p_frog")} onClick={() => setPet("p_frog")}>🐸 Rana astronauta</button>
-            <button className={chip(pet === "p_panda")} onClick={() => setPet("p_panda")}>🦊 Panda rojo</button>
-            <button className={chip(pet === "p_bee")} onClick={() => setPet("p_bee")}>🐝 Abeja</button>
+            <button className={chip(pet === "p_frog")} onClick={() => setPet("p_frog")}>Rana astronauta</button>
+            <button className={chip(pet === "p_panda")} onClick={() => setPet("p_panda")}>Panda rojo</button>
+            <button className={chip(pet === "p_bee")} onClick={() => setPet("p_bee")}>Abeja</button>
           </Group>
           <Group title="Color (sin traje)">
             {COLORS.map((c) => (

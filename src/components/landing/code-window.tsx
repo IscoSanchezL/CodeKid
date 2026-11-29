@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { blockLabel } from "@/components/game/program-editor";
+import { BlockIcon, blockLabel } from "@/components/game/program-editor";
 import type { Block } from "@/engine/types";
 import { toCode, type Lang } from "@/lib/codegen";
 import { useLang, useT } from "@/i18n";
+import { ArrowLeftRight } from "lucide-react";
 
 /** Programa de ejemplo: el reto «Zigzag» del nivel 2. */
 const DEMO: Block[] = [
@@ -44,28 +45,45 @@ function Highlight({ line }: { line: string }) {
   );
 }
 
-function BlockTree({ blocks }: { blocks: Block[] }) {
+/** Los bloques tal como se ven en el juego: piezas que encajan, numeradas, con la «C» de color alrededor de lo que repiten. */
+function BlockTree({ blocks, top = true }: { blocks: Block[]; top?: boolean }) {
   const t = useT();
   return (
-    <ul className="flex flex-col gap-1.5">
-      {blocks.map((b) => {
+    <ol className="flex flex-col">
+      {blocks.map((b, i) => {
         const l = blockLabel(b.type);
+        const container = b.type === "repeat";
+        const first = i === 0 || blocks[i - 1].type === "repeat";
         return (
-          <li key={b.id}>
-            <div className={`flex w-fit items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-bold shadow-[0_2px_0_rgba(0,0,0,0.3)] ${l.color}`}>
-              <span aria-hidden>{l.icon}</span>
-              {t(`block.${b.type}`)}
-              {b.type === "repeat" && <span className="rounded bg-black/20 px-1.5 text-xs">{t("block.times", { n: b.times })}</span>}
-            </div>
-            {b.type === "repeat" && (
-              <div className="ml-4 mt-1.5 border-l-2 border-dashed border-white/25 pl-3">
-                <BlockTree blocks={b.body} />
-              </div>
+          <li key={b.id} className="flex items-start gap-2">
+            {top && (
+              <span aria-hidden className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/15 text-xs font-extrabold tabular-nums text-white/80">
+                {i + 1}
+              </span>
             )}
+            <div className="min-w-0 flex-1">
+              <div
+                data-first={first || undefined}
+                data-last={i === blocks.length - 1 || undefined}
+                className={`step-block block-chip flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold ${l.color} ${container ? "rounded-b-md" : ""} ${!first ? "rounded-t-md" : ""} ${i < blocks.length - 1 && !container ? "rounded-b-md" : ""}`}
+              >
+                <BlockIcon type={b.type} />
+                {t(`block.${b.type}`)}
+                {b.type === "repeat" && <span className="ml-auto rounded-lg bg-black/20 px-2 py-0.5 text-xs">{t("block.times", { n: b.times })}</span>}
+              </div>
+              {b.type === "repeat" && (
+                <div className={`flex rounded-b-xl rounded-tr-xl ${l.color}`}>
+                  <div aria-hidden className="w-3 shrink-0" />
+                  <div className="my-1 mb-2 mr-2 min-w-0 flex-1 rounded-lg bg-[#fff3c4]/90 p-2">
+                    <BlockTree blocks={b.body} top={false} />
+                  </div>
+                </div>
+              )}
+            </div>
           </li>
         );
       })}
-    </ul>
+    </ol>
   );
 }
 
@@ -130,7 +148,7 @@ export function CodeWindow() {
           <BlockTree blocks={DEMO} />
         </div>
         <div aria-hidden className="hidden items-center md:flex">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-[#22d3ee] text-xl font-black text-[#03051a] shadow-[0_0_24px_#22d3ee]">⇄</span>
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-[#22d3ee] text-[#03051a] shadow-[0_0_24px_#22d3ee]"><ArrowLeftRight className="h-5 w-5" strokeWidth={3} /></span>
         </div>
         <div className="border-t border-white/10 bg-black/30 p-5 md:border-l md:border-t-0">
           <p className="mb-3 text-xs font-bold uppercase tracking-widest text-[#ffb454]">{t("land.window.code")}</p>
