@@ -2003,3 +2003,24 @@ a.ar-label:focus-visible {
     background: linear-gradient(180deg, #050a2c, #27428f);
   }
 }
+
+/* Bloques del programa: pieza de rompecabezas con lengüeta que encaja con la siguiente */
+.step-block {
+  position: relative;
+}
+.step-block::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  bottom: -7px;
+  width: 26px;
+  height: 7px;
+  border-radius: 0 0 9px 9px;
+  background: inherit;
+  background-image: none;
+  filter: brightness(0.92);
+  pointer-events: none;
+}
+.step-block.step-compact::after {
+  display: none;
+}

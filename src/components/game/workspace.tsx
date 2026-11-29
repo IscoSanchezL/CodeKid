@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, Fragment, useContext, useState } from "react";
+import { createContext, Fragment, useContext, useEffect, useRef, useState } from "react";
 import {
   closestCenter,
   DndContext,
@@ -105,6 +105,23 @@ export function Workspace({
   const t = useT();
   const [drag, setDrag] = useState<Drag | null>(null);
   const [container, setContainer] = useState<string | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  const total = countBlocks(program);
+  const prevTotal = useRef(total);
+
+  /** ¿Queda programa fuera de la vista, hacia abajo? */
+  function measure() {
+    const el = scroller.current;
+    if (el) setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 24);
+  }
+  useEffect(() => {
+    const el = scroller.current;
+    // al añadir un bloque al final, el programa baja solo para que se vea lo último que pusiste
+    if (el && total > prevTotal.current && container === null) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    prevTotal.current = total;
+    measure();
+  }, [total, container]);
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -191,13 +208,20 @@ export function Workspace({
           used={countBlocks(program)}
         />
 
-        <Card className="plank min-h-48 p-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-          <h2 className="mb-3 flex items-center justify-between font-bold">
-            {t("ws.program")}
+        <Card className="plank relative flex min-h-48 flex-col overflow-hidden p-0 max-lg:max-h-[62vh] lg:min-h-0 lg:flex-1">
+          <h2 className="flex shrink-0 items-center justify-between gap-2 px-4 pb-2 pt-4 font-bold">
+            <span className="flex items-center gap-2">
+              {t("ws.program")}
+              {total > 0 && (
+                <span className="rounded-full bg-[#0b1440]/15 px-2 py-0.5 text-xs font-extrabold tabular-nums">
+                  {total}
+                </span>
+              )}
+            </span>
             {program.length > 0 && editing && (
               <button
                 type="button"
-                className="text-sm font-medium text-danger"
+                className="rounded-lg px-2 py-1 text-sm font-semibold text-danger hover:bg-danger/10"
                 onClick={() => {
                   onChange([]);
                   setContainer(null);
@@ -207,7 +231,24 @@ export function Workspace({
               </button>
             )}
           </h2>
-          <BlockList blocks={program} containerId={null} />
+          <div ref={scroller} onScroll={measure} className="relative min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+            <BlockList blocks={program} containerId={null} />
+            {program.length > 0 && (
+              <div aria-hidden className="mt-2 flex items-center gap-2 pl-1 text-xs font-bold text-[#0b1440]/55">
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-[#0b1440]/15">🏁</span>
+                <span className="h-px flex-1 bg-[#0b1440]/20" />
+              </div>
+            )}
+          </div>
+          {more && (
+            <button
+              type="button"
+              onClick={() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" })}
+              className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#0b1440] px-4 py-1.5 text-xs font-extrabold text-white shadow-lg"
+            >
+              ⬇ {t("ws.more")}
+            </button>
+          )}
         </Card>
 
         <DragOverlay dropAnimation={{ duration: 160 }}>
@@ -356,7 +397,7 @@ function Slot({
       aria-hidden
       className={cn(
         "flex list-none items-center justify-center rounded-lg text-center text-xs font-semibold transition-colors",
-        empty ? "min-h-16 border-2 border-dashed p-3" : compact ? "h-1" : "h-3",
+        empty ? "min-h-16 border-2 border-dashed p-3" : compact ? "h-1" : "h-2",
         live && !empty && "border-2 border-dashed border-[#0b1440]/30",
         empty && !live && "border-[#0b1440]/35 text-[#0b1440]/70",
         live && "border-[#0b1440]/40",
@@ -388,7 +429,7 @@ function BlockList({
       {blocks.map((b, i) => (
         <Fragment key={b.id}>
           <Slot containerId={containerId} index={i} />
-          <BlockRow block={b} />
+          <BlockRow block={b} n={containerId === null ? i + 1 : undefined} />
         </Fragment>
       ))}
       <Slot containerId={containerId} index={blocks.length} empty={empty} />
@@ -396,7 +437,7 @@ function BlockList({
   );
 }
 
-function BlockRow({ block }: { block: Block }) {
+function BlockRow({ block, n }: { block: Block; n?: number }) {
   const ctx = useWs();
   const t = useT();
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({
@@ -406,18 +447,44 @@ function BlockRow({ block }: { block: Block }) {
   });
   const l = blockLabel(block.type);
   const running = ctx.runningId === block.id;
+  const box = useRef<HTMLLIElement | null>(null);
+  const [folded, setFolded] = useState(false);
+  const container = isContainer(block);
+  const inside = container && !!ctx.runningId && !!findBlock(block.body, ctx.runningId);
+  const open = !folded || !!ctx.drag || ctx.container === block.id || inside;
+
+  // durante la ejecución, el bloque que corre se mantiene a la vista
+  useEffect(() => {
+    if (running) box.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [running]);
 
   return (
     <li
-      ref={setNodeRef}
-      className={cn("list-none transition-opacity", isDragging && "opacity-30")}
+      ref={(el) => {
+        box.current = el;
+        setNodeRef(el);
+      }}
+      className={cn("flex list-none items-start gap-2 transition-opacity", isDragging && "opacity-30")}
     >
+      {n !== undefined && (
+        <span
+          aria-hidden
+          className={cn(
+            "mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-extrabold tabular-nums transition-colors",
+            running ? "bg-[#0b1440] text-white" : "bg-[#0b1440]/15 text-[#0b1440]/80",
+          )}
+        >
+          {running ? "▶" : n}
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
       <div
         className={cn(
-          "flex items-center gap-2 block-chip rounded-xl px-3 font-semibold transition-all",
-          ctx.compact ? "py-1 text-sm" : "py-2",
+          "step-block flex items-center gap-2 block-chip rounded-xl px-3 font-semibold transition-all",
+          ctx.compact ? "step-compact py-1 text-sm" : "py-2",
           l.color,
-          running && "scale-[1.03] ring-4 ring-fg/30",
+          container && "rounded-b-md",
+          running && "scale-[1.02] ring-4 ring-[#0b1440]/60 shadow-[0_0_18px_4px_rgba(255,255,255,0.65)]",
         )}
       >
         <span
@@ -459,6 +526,20 @@ function BlockRow({ block }: { block: Block }) {
             {t("ws.timesWord")}
           </label>
         )}
+        {container && (
+          <button
+            type="button"
+            aria-label={folded ? t("ws.unfold") : t("ws.fold")}
+            aria-expanded={open}
+            onClick={() => {
+              if (open) ctx.container === block.id && ctx.setContainer(null);
+              setFolded(open);
+            }}
+            className="grid h-7 w-7 place-items-center rounded-lg bg-black/15 text-xs hover:bg-black/30"
+          >
+            {open ? "▾" : "▸"}
+          </button>
+        )}
         <button
           type="button"
           aria-label={t("ws.remove", { name: t(`block.${block.type}`) })}
@@ -470,30 +551,41 @@ function BlockRow({ block }: { block: Block }) {
         </button>
       </div>
 
-      {isContainer(block) && (
-        <div
-          className={cn(
-            "ml-4 mt-1 rounded-xl border-2 border-dashed p-2",
-            ctx.container === block.id
-              ? "border-warn bg-warn/10"
-              : "border-[#0b1440]/30",
-          )}
+      {container && !open && (
+        <button
+          type="button"
+          onClick={() => setFolded(false)}
+          className={cn("mt-1 w-full rounded-b-xl px-3 py-1 text-left text-xs font-bold text-white/95", l.color)}
         >
-          <button
-            type="button"
-            disabled={!ctx.editing}
-            onClick={() =>
-              ctx.setContainer(ctx.container === block.id ? null : block.id)
-            }
-            className="mb-1 text-xs font-semibold text-[#0b1440]/70 underline-offset-2 hover:underline"
+          {t("ws.inside", { n: countBlocks(block.body) })}
+        </button>
+      )}
+      {container && open && (
+        <div className={cn("relative mt-0 flex rounded-b-xl rounded-tr-xl", l.color, ctx.container === block.id && "ring-2 ring-warn")}>
+          {/* la «C» del bloque: el lomo de color envuelve lo que hay dentro */}
+          <div className="w-3 shrink-0" aria-hidden />
+          <div
+            className={cn(
+              "my-1 mb-2 mr-2 min-w-0 flex-1 rounded-lg p-2",
+              ctx.container === block.id ? "bg-[#fff6d6]" : "bg-[#fff3c4]/90",
+            )}
           >
-            {ctx.container === block.id
-              ? t("ws.addInsideOn")
-              : t("ws.addInside")}
-          </button>
-          <BlockList blocks={block.body} containerId={block.id} />
+            <button
+              type="button"
+              disabled={!ctx.editing}
+              onClick={() => ctx.setContainer(ctx.container === block.id ? null : block.id)}
+              className={cn(
+                "mb-1 rounded-md px-2 py-0.5 text-xs font-bold",
+                ctx.container === block.id ? "bg-warn text-[#0b1440]" : "bg-[#0b1440]/10 text-[#0b1440]/75 hover:bg-[#0b1440]/20",
+              )}
+            >
+              {ctx.container === block.id ? t("ws.addInsideOn") : t("ws.addInside")}
+            </button>
+            <BlockList blocks={block.body} containerId={block.id} />
+          </div>
         </div>
       )}
+      </div>
     </li>
   );
 }
