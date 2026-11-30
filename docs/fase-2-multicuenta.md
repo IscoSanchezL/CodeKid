@@ -49,3 +49,23 @@ Reversión: `supabase/rollbacks/0013_tenancy_foundation.down.sql` (restaura `is_
 - **Interfaz**: el mapa pide el nivel la primera vez (sugerido por la edad del perfil), muestra «Tu nivel» y las misiones propias del nivel; los mundos del camino del nivel llevan su icono.
   El panel familiar y los informes del docente miden con las actividades del nivel de cada estudiante (sin nivel: los 100 retos de siempre).
 - Pendiente: mapas 3D propios por nivel (hoy un mismo archipiélago con «tu camino» marcado), más actividades para Creadores, rúbricas de evaluación, tiempo de trabajo real (`activity_attempts`).
+
+# Fase 5 — Planes, licencias y horarios (estado)
+
+- **Una sola fuente**: la función SQL `resolve_access(estudiante, momento)` decide acceso, contenido (gratis/premium), cierre y próxima apertura. El cliente solo muestra el resultado.
+  Reglas: perfil no activo = negación dura; se unen todas las fuentes (licencias vigentes + base gratuita); `past_due` conserva 7 días de gracia; licencia vencida o suspendida se ignora.
+- **Planes** (tabla `plans`, `features` JSON): Family Free, Family Premium, Teacher Free, Teacher Pro y School Standard. Los gratuitos usan la política `free_school_hours`:
+  lunes a viernes, 07:00–16:00, America/Bogota, festivos cerrados (`holidays`, Colombia 2026-2028 calculados con la Ley Emiliani y la Pascua; **verificar cada año** con el calendario oficial).
+  Cambiar el horario = editar la fila de `schedule_policies`; no hay horas escritas en el código.
+- **Licencias** independientes de los pagos (`source`: subscription, grant, promo, convenio…) con asignación por estudiante, clase, alumnos de una cuenta o clases de una cuenta (`license_assignments`).
+  Superadmin: `admin_grant_license(...)` y `admin_set_enforcement(bool)`, ambas en la bitácora.
+- **Aplicación del acceso APAGADA** (`platform_settings.enforce_access = false`): hoy nada cambia para nadie. Con ella apagada `award_progress` no consulta nada.
+  Al encenderla, `award_progress` rechaza (`ACCESS_DENIED:<motivo>`) fuera de horario o sin plan, y la interfaz muestra un aviso (`AccessGate`).
+  La licencia de **continuidad** (School Standard hasta 2027-06-30) cubre las 3 clases existentes para que sigan sin horario ni límites.
+- **Pagos**: solo están las tablas (`subscriptions`, `payment_events` con idempotencia por proveedor+evento, `coupons`). No hay pasarela, webhooks ni cobros: falta decidir proveedor.
+  Los textos de conversión dicen «los pagos llegarán pronto».
+- **Pruebas**: `supabase/tests/fase5_acceso.sql` (≈55 comprobaciones, todas OK en producción dentro de una transacción revertida) + `src/lib/access.test.ts`.
+- **Antes de encender la aplicación**: (1) desplegar de nuevo `submit-result` y `submit-answer` (ya traducen `ACCESS_DENIED` a 403; sin eso devolverían 500 y el cliente reintentaría);
+  (2) decidir y revisar con el cliente fines de semana/festivos y el límite de horas; (3) probar con cuentas reales; (4) activar con `select admin_set_enforcement(true)` como superadmin.
+- Límites de plan (`limits`: hijos, clases, alumnos por clase) están definidos pero **aún no se hacen cumplir**.
+- Rollbacks: `supabase/rollbacks/0017_…down.sql` y luego `0016_…down.sql`.

@@ -34,7 +34,10 @@ const store: Store = {
   },
   async award(userId, level, challenge, stars) {
     const { data, error } = await admin.rpc("award_progress", { p_student: userId, p_level: level, p_challenge: challenge, p_stars: stars, p_blocks: 0 });
-    if (error) throw new HttpError(500, "No se pudo guardar el progreso");
+    if (error) {
+      if (error.code === "42501" && /ACCESS_DENIED/.test(error.message ?? "")) throw new HttpError(403, "Esta actividad no está disponible ahora");
+      throw new HttpError(500, "No se pudo guardar el progreso");
+    }
     return data as Record<string, unknown>;
   },
 };

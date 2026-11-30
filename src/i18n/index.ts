@@ -12,8 +12,9 @@ import { levels } from "./parts/levels";
 import { server } from "./parts/server";
 import { portal } from "./parts/portal";
 import { quiz } from "./parts/quiz";
+import { access } from "./parts/access";
 
-export const PARTS = { common, landing, auth, classAccess, game, map, shop, teacher, admin, levels, server, portal, quiz };
+export const PARTS = { common, landing, auth, classAccess, game, map, shop, teacher, admin, levels, server, portal, quiz, access };
 register(...Object.values(PARTS));
 
 export * from "./core";

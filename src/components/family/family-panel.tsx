@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { FuzzyAvatar } from "@/components/game/fuzzy-avatar";
 import { ApiError } from "@/lib/class-api";
 import { callFamilyApi, type AgeBand, type Child } from "@/lib/family-api";
+import { loadStudentAccess, type Access } from "@/lib/access";
 import { summarizeChild, type ChildSummary, type StarRow } from "@/lib/skills";
 import { activityLabel } from "@/lib/report";
 import { createClient } from "@/lib/supabase/client";
@@ -25,6 +26,7 @@ export function FamilyPanel() {
   const [me, setMe] = useState<{ name: string } | null>(null);
   const [children, setChildren] = useState<Child[]>([]);
   const [summaries, setSummaries] = useState<Record<string, ChildSummary>>({});
+  const [access, setAccess] = useState<Record<string, Access>>({});
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -54,6 +56,8 @@ export function FamilyPanel() {
         const by: Record<string, StarRow[]> = {};
         for (const r of (data ?? []) as (StarRow & { student_id: string })[]) (by[r.student_id] ??= []).push(r);
         setSummaries(Object.fromEntries(ids.map((id) => [id, summarizeChild(by[id] ?? [], list.find((c) => c.id === id)?.track)])));
+        const acc = await Promise.all(ids.map(async (id) => [id, await loadStudentAccess(id)] as const));
+        setAccess(Object.fromEntries(acc.filter((e): e is readonly [string, Access] => e[1] !== null)));
       }
     } catch (e) {
       fail(e);
@@ -156,6 +160,7 @@ export function FamilyPanel() {
                 <ChildCard
                   child={c}
                   summary={summaries[c.id]}
+                  access={access[c.id]}
                   lang={lang}
                   busy={busy}
                   playing={playing === c.id}
@@ -290,6 +295,7 @@ function ChildForm({
 function ChildCard({
   child,
   summary,
+  access,
   lang,
   busy,
   playing,
@@ -303,6 +309,7 @@ function ChildCard({
 }: {
   child: Child;
   summary: ChildSummary | undefined;
+  access?: Access;
   lang: "es" | "en";
   busy: boolean;
   playing: boolean;
@@ -347,6 +354,11 @@ function ChildCard({
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-xl font-extrabold">{child.name}</h3>
           {child.track && <span className="rounded-full bg-brand/15 px-2.5 py-0.5 text-xs font-bold text-brand">{t(`fam.track.${child.track}`)}</span>}
+          {access && (
+            <span className="ml-1.5 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-bold text-muted">
+              {t(!access.enforced ? "acc.status.off" : !access.allowed ? "acc.status.closed" : access.tiers?.includes("premium") ? "acc.status.open" : "acc.status.free")}
+            </span>
+          )}
         </div>
         <Button onClick={onAskPlay} disabled={busy || playing}>
           <Play aria-hidden className="mr-1.5 h-4 w-4 fill-current" />

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { UserBar } from "@/components/brand/user-bar";
 import { Player } from "@/components/game/player";
+import { AccessGate } from "@/components/access/access-gate";
 import { LevelGate } from "@/components/map/level-gate";
 import { challengesOf, CHALLENGES, getChallenge } from "@/engine/levels";
 import { QuizPlayer } from "@/components/quiz/quiz-player";
@@ -47,7 +48,9 @@ export default function RetoPage({ params }: { params: Params }) {
           <h1 className="mb-4 text-center text-2xl font-extrabold sm:text-3xl">
             <T k={`ch.${quiz.level}.${quiz.challenge}.title`} />
           </h1>
-          <QuizPlayer key={`${quiz.level}-${quiz.challenge}`} quiz={quiz} />
+          <AccessGate level={quiz.level} challenge={quiz.challenge}>
+            <QuizPlayer key={`${quiz.level}-${quiz.challenge}`} quiz={quiz} />
+          </AccessGate>
         </main>
       </>
     );
@@ -71,7 +74,9 @@ export default function RetoPage({ params }: { params: Params }) {
       <main className="rise mx-auto flex w-full max-w-[1400px] flex-col gap-2 px-4 py-3 lg:h-[calc(100dvh-62px)]">
         <ChallengeHeading level={level.level} challenge={level.challenge} title={level.title} />
         <LevelGate level={level.level}>
-          <Player level={level} total={challengesOf(level.level).length} />
+          <AccessGate level={level.level} challenge={level.challenge}>
+            <Player level={level} total={challengesOf(level.level).length} />
+          </AccessGate>
         </LevelGate>
       </main>
     </>

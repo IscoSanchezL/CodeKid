@@ -134,6 +134,9 @@ Deno.serve(async (req) => {
       p_blocks: result.blocks,
     });
     if (error) {
+      if (error.code === "42501" && /ACCESS_DENIED/.test(error.message ?? "")) {
+        return json({ error: "Esta actividad no está disponible ahora", access: (error.message.split("ACCESS_DENIED:")[1] ?? "").trim() }, 403);
+      }
       console.error(error);
       return json({ error: "No se pudo guardar el progreso" }, 500);
     }
