@@ -63,8 +63,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
             .eq("id", auth.user.id)
             .maybeSingle()
         : { data: null };
-      const staff = profile?.role === "teacher" || profile?.role === "admin";
-      router.push(staff ? "/docente" : "/mapa");
+      const role = profile?.role;
+      router.push(role === "teacher" || role === "admin" ? "/docente" : role === "guardian" ? "/familia" : "/mapa");
       router.refresh();
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";

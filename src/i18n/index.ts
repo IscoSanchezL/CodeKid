@@ -10,8 +10,9 @@ import { teacher } from "./parts/teacher";
 import { admin } from "./parts/admin";
 import { levels } from "./parts/levels";
 import { server } from "./parts/server";
+import { portal } from "./parts/portal";
 
-export const PARTS = { common, landing, auth, classAccess, game, map, shop, teacher, admin, levels, server };
+export const PARTS = { common, landing, auth, classAccess, game, map, shop, teacher, admin, levels, server, portal };
 register(...Object.values(PARTS));
 
 export * from "./core";
