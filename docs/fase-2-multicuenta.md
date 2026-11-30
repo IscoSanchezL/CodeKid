@@ -23,3 +23,15 @@ Reversión: `supabase/rollbacks/0013_tenancy_foundation.down.sql` (restaura `is_
   (sin acceso de red a Supabase). Se escribe y prueba junto con la interfaz familiar de la Fase 3.
 - Endurecer `class-access` (clave antes de listar alumnos; ignorar inscripciones `left`) y cambiar «borrar alumno/clase» por «desvincular/archivar» en la interfaz: Fase 3.
 - Aún no hay interfaz para cuentas, familias ni instituciones.
+
+---
+# Fase 3 — Paneles docente y familiar (estado)
+
+- **Edge Function `family-api`** (desplegada, v1, `verify_jwt` activo): crear/editar/archivar perfiles infantiles, PIN y sesión del hijo.
+  La lógica (`handler.ts`) tiene 10 pruebas de autorización, límites (5 perfiles activos), PIN y bloqueo. La conexión a Supabase (`index.ts`)
+  **no se ha ejecutado contra la base real** (el entorno de desarrollo no llega a Supabase): la primera prueba real es crear un hijo desde `/familia`.
+- **`/familia`**: perfiles de hijos, nivel, progreso traducido a aprendizajes por mundo, PIN, archivar/reactivar y «Jugar» (sesión del niño en el dispositivo).
+- **Espacio docente** (`/docente/*`): Inicio (resumen y quién necesita apoyo), Mis clases (el panel de siempre, intacto), Estudiantes, Informes (por habilidad, CSV, imprimir) y Configuración.
+  Actividades, Asignaciones, Biblioteca y Recursos aparecen como «Pronto».
+- Tras iniciar sesión: docente/admin → `/docente`, acudiente → `/familia`, estudiante → `/mapa`.
+- Comprobado con una base simulada (Playwright) en escritorio y móvil; pruebas: 427 en verde.
