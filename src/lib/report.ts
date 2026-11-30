@@ -186,7 +186,7 @@ export function toCsv(rows: StudentReport[], catalog: Challenge[], now: Date = n
       r.help ? translateText(lang, r.help) : "",
       ...catalog.map((c) => {
         const cell = r.cells[cellKey(c.level, c.challenge)];
-        return cell.done ? cell.stars : "";
+        return cell?.done ? cell.stars : "";
       }),
     ]
       .map(csvCell)

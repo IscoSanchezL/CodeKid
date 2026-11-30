@@ -53,7 +53,7 @@ export function FamilyPanel() {
         const { data } = await supabase.from("progress").select("student_id, level, stars, completed_at").in("student_id", ids);
         const by: Record<string, StarRow[]> = {};
         for (const r of (data ?? []) as (StarRow & { student_id: string })[]) (by[r.student_id] ??= []).push(r);
-        setSummaries(Object.fromEntries(ids.map((id) => [id, summarizeChild(by[id] ?? [])])));
+        setSummaries(Object.fromEntries(ids.map((id) => [id, summarizeChild(by[id] ?? [], list.find((c) => c.id === id)?.track)])));
       }
     } catch (e) {
       fail(e);

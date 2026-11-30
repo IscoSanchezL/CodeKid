@@ -35,3 +35,17 @@ Reversión: `supabase/rollbacks/0013_tenancy_foundation.down.sql` (restaura `is_
   Actividades, Asignaciones, Biblioteca y Recursos aparecen como «Pronto».
 - Tras iniciar sesión: docente/admin → `/docente`, acudiente → `/familia`, estudiante → `/mapa`.
 - Comprobado con una base simulada (Playwright) en escritorio y móvil; pruebas: 427 en verde.
+
+---
+# Fase 4 — Experiencia multinivel (estado)
+
+- **Niveles educativos** (`src/catalog/tracks.ts`): Exploradores 7-8, Creadores 9-12, Innovadores 13-16. Cada uno tiene icono propio (lupa tecnológica, engranaje, chip) y color.
+- **Catálogo**: `src/catalog/activities.ts` clasifica las 100 actividades de robot (nivel principal y de repaso, dificultad, minutos estimados, habilidad, plan gratuito/premium)
+  y las 25 nuevas. La base tiene `tracks`, `worlds` y `activities` (migración 0015, aplicada y verificada: 125 actividades); una prueba comprueba que coinciden.
+  Regenerar: `npx vite-node scripts/catalog/write.ts`.
+- **Progreso**: `progress.activity_id` (se rellena solo con un disparador; las 17 filas existentes quedaron enlazadas y sin cambios). El límite de nivel pasó de 1-20 a 1-99.
+- **Actividades nuevas (mundos 21-25, 25 retos)**: Patrones, Clasificar y Orientación (Exploradores), «¿Dónde termina?» con bloques (Creadores) y leyendo código (Innovadores).
+  El servidor (`submit-answer`, desplegada) comprueba la respuesta, cuenta los fallos y decide las estrellas (3 a la primera, 2 con hasta dos fallos, 1 después).
+- **Interfaz**: el mapa pide el nivel la primera vez (sugerido por la edad del perfil), muestra «Tu nivel» y las misiones propias del nivel; los mundos del camino del nivel llevan su icono.
+  El panel familiar y los informes del docente miden con las actividades del nivel de cada estudiante (sin nivel: los 100 retos de siempre).
+- Pendiente: mapas 3D propios por nivel (hoy un mismo archipiélago con «tu camino» marcado), más actividades para Creadores, rúbricas de evaluación, tiempo de trabajo real (`activity_attempts`).

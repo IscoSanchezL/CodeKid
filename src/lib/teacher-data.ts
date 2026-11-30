@@ -1,4 +1,7 @@
-import { CHALLENGES } from "@/engine/levels";
+import { activitiesOfTrack, allActivities } from "@/catalog/activities";
+import { isTrack } from "@/catalog/tracks";
+import { CHALLENGES, getChallenge } from "@/engine/levels";
+import { getQuiz } from "@/engine/quiz";
 import {
   buildReport,
   type AttemptRow,
@@ -10,7 +13,18 @@ import {
 } from "@/lib/report";
 import { createClient } from "@/lib/supabase/client";
 
-export const CATALOG: Challenge[] = CHALLENGES.map((c) => ({ level: c.level, challenge: c.challenge, title: c.title, par: c.par }));
+const robot: Challenge[] = CHALLENGES.map((c) => ({ level: c.level, challenge: c.challenge, title: c.title, par: c.par }));
+const challengeOf = (a: { level: number; challenge: number }): Challenge => {
+  const r = getChallenge(a.level, a.challenge);
+  return r ? { level: r.level, challenge: r.challenge, title: r.title, par: r.par } : { level: a.level, challenge: a.challenge, title: getQuiz(a.level, a.challenge)?.title ?? "", par: 0 };
+};
+/** Todas las actividades (columnas del CSV). */
+export const CATALOG: Challenge[] = allActivities().map(challengeOf);
+/**
+ * Actividades sobre las que se mide el avance de un estudiante: las de su nivel educativo; si aún no tiene nivel, los 100 retos
+ * de robot de siempre (así los informes existentes no cambian).
+ */
+export const catalogFor = (track: string | null): Challenge[] => (isTrack(track) ? activitiesOfTrack(track).map(challengeOf) : robot);
 
 export type ClassRow = { id: string; name: string; join_code: string };
 export type MemberRow = { classroom_id: string; student_id: string };
@@ -36,16 +50,28 @@ export function buildTeacherView(raw: TeacherRaw, now: Date = new Date()): Teach
   const classes: ClassView[] = raw.classes.map((cls) => {
     const ids = new Set(raw.members.filter((m) => m.classroom_id === cls.id).map((m) => m.student_id));
     const people = raw.people.filter((p) => ids.has(p.id));
-    const { rows, summary } = buildReport(
-      people.map((p) => ({ id: p.id, name: p.display_name })),
-      raw.progress.filter((r) => ids.has(r.student_id)),
-      raw.attempts.filter((a) => ids.has(a.student_id)),
-      people,
-      CATALOG,
-      now,
-    );
+    // Cada estudiante se mide con el catálogo de su nivel; se agrupan para calcular cada grupo con su catálogo.
+    const groups = new Map<string, PersonRow[]>();
+    for (const p of people) {
+      const k = isTrack(p.track) ? p.track : "";
+      groups.set(k, [...(groups.get(k) ?? []), p]);
+    }
+    const rows: StudentReport[] = [];
+    for (const [k, members] of groups) {
+      const memberIds = new Set(members.map((m) => m.id));
+      rows.push(
+        ...buildReport(
+          members.map((p) => ({ id: p.id, name: p.display_name })),
+          raw.progress.filter((r) => memberIds.has(r.student_id)),
+          raw.attempts.filter((a) => memberIds.has(a.student_id)),
+          members,
+          catalogFor(k || null),
+          now,
+        ).rows,
+      );
+    }
     rows.sort((a, b) => a.name.localeCompare(b.name, "es"));
-    return { cls, rows, summary };
+    return { cls, rows, summary: summarizeRows(rows, now) };
   });
   const seen = new Set<string>();
   const students = classes.flatMap((c) =>
@@ -60,6 +86,21 @@ export function buildTeacherView(raw: TeacherRaw, now: Date = new Date()): Teach
       activeWeek: students.filter((s) => s.lastActivity && now.getTime() - s.lastActivity.getTime() <= 7 * 86_400_000).length,
       needHelp: students.filter((s) => s.help).length,
     },
+  };
+}
+
+/** Resumen de un grupo a partir de sus filas (cada una con su propio catálogo). */
+export function summarizeRows(rows: StudentReport[], now: Date): ClassSummary {
+  const week = now.getTime() - 7 * 86_400_000;
+  return {
+    students: rows.length,
+    totalStars: rows.reduce((n, r) => n + r.stars, 0),
+    maxStars: rows.reduce((n, r) => n + r.maxStars, 0),
+    avgPct: rows.length ? Math.round(rows.reduce((n, r) => n + r.pct, 0) / rows.length) : 0,
+    activeWeek: rows.filter((r) => r.lastActivity && r.lastActivity.getTime() >= week).length,
+    completedChallenges: rows.reduce((n, r) => n + r.completed, 0),
+    needHelp: rows.filter((r) => r.help).length,
+    notStarted: rows.filter((r) => !r.started).length,
   };
 }
 

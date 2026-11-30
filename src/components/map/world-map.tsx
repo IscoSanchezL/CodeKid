@@ -16,6 +16,11 @@ import { LevelStars } from "./level-stars";
 import { MapStateProvider, useMapState } from "./use-current-level";
 import { StarsTotal } from "./stars-total";
 import { ArrowLeft, Lock, LockOpen, Medal, Play, ShoppingBag, Star, Zap } from "lucide-react";
+import { TrackBar } from "@/components/track/track-bar";
+import { TrackIcon } from "@/components/track/track-icon";
+import { useTrack } from "@/components/track/use-track";
+import { primaryWorlds } from "@/catalog/activities";
+import type { TrackId } from "@/catalog/tracks";
 
 const KEY = "codekid:map:rocket";
 
@@ -78,6 +83,8 @@ function Archipelago() {
   const busy = useRef(false);
   const [hoverLabel, setHoverLabel] = useState<number | null>(null);
 
+  const { track } = useTrack();
+  const pathWorlds = useMemo(() => new Set(track ? primaryWorlds(track) : []), [track]);
   const tall = width < 900;
   const statuses: IslandStatus[] = useMemo(
     () =>
@@ -204,6 +211,7 @@ function Archipelago() {
 
   return (
     <div ref={boxRef}>
+      <TrackBar />
       <div className="sticky top-2 z-20 flex items-start justify-between gap-2 pb-3">
         <Link href="/" aria-label={t("map.home")} className="ar-hud grid h-11 w-11 place-items-center rounded-full text-xl font-black text-white">
           <ArrowLeft aria-hidden className="h-5 w-5" strokeWidth={3} />
@@ -249,7 +257,7 @@ function Archipelago() {
                 }}
                 className="ar-anchor"
               >
-                <WorldLabel level={l.id} status={statuses[i]} hover={hoverLabel === i} onPick={(e) => {
+                <WorldLabel level={l.id} status={statuses[i]} path={pathWorlds.has(l.id) ? track : null} hover={hoverLabel === i} onPick={(e) => {
                   if (!api || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
                   e.preventDefault();
                   go(i);
@@ -263,7 +271,7 @@ function Archipelago() {
         <ol className="rise-stagger grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3" aria-label={t("map.archAria")}>
           {LEVELS.slice(0, ISLAND_COUNT).map((l, i) => (
             <li key={l.id}>
-              <WorldLabel level={l.id} status={statuses[i]} wide />
+              <WorldLabel level={l.id} status={statuses[i]} path={pathWorlds.has(l.id) ? track : null} wide />
             </li>
           ))}
         </ol>
@@ -278,6 +286,7 @@ function WorldLabel({
   status,
   hover,
   wide,
+  path,
   onPick,
   onHover,
 }: {
@@ -285,6 +294,8 @@ function WorldLabel({
   status: IslandStatus;
   hover?: boolean;
   wide?: boolean;
+  /** Nivel educativo para el que este mundo es «tu camino» (null = ninguno). */
+  path?: TrackId | null;
   onPick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   onHover?: (on: boolean) => void;
 }) {
@@ -306,7 +317,10 @@ function WorldLabel({
         {locked ? <Lock className="h-[1em] w-[1em]" strokeWidth={2.6} /> : status === "done" ? <Star className="h-[1em] w-[1em]" fill="currentColor" strokeWidth={1.5} /> : level}
       </span>
       <span className="ar-main">
-        <span className="ar-name">{name}</span>
+        <span className="ar-name">
+          {name}
+          {path && <TrackIcon track={path} className="ml-1 inline h-3.5 w-3.5 align-[-2px] opacity-80" />}
+        </span>
         {locked ? <span className="ar-chip">{statusText}</span> : status === "current" ? <span className="ar-chip ar-go"><Play aria-hidden className="mr-1 inline h-3 w-3 fill-current" />{t("map.play")}</span> : <LevelStars level={level} />}
       </span>
     </>

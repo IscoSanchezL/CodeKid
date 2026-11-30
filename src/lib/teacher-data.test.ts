@@ -36,6 +36,24 @@ describe("vista del docente", () => {
     expect(v.students.find((s) => s.name === "Eva")?.started).toBe(false);
   });
 
+  it("un estudiante con nivel se mide con las actividades de su nivel (y los demás, como siempre)", () => {
+    const raw2: TeacherRaw = {
+      classes: [{ id: "c1", name: "1A", join_code: "AAAA" }],
+      members: [{ classroom_id: "c1", student_id: "mini" }, { classroom_id: "c1", student_id: "ana" }],
+      people: [{ ...person("mini", "Mini", null), track: "explorers" }, person("ana", "Ana", null)],
+      progress: [prog("mini", 21, 1, 3, "2026-11-30T10:00:00Z"), prog("mini", 21, 2, 3, "2026-11-30T10:01:00Z"), prog("ana", 1, 1, 3, "2026-11-30T10:00:00Z")],
+      attempts: [],
+    };
+    const view = buildTeacherView(raw2, NOW);
+    const mini = view.students.find((s) => s.name === "Mini")!;
+    const ana = view.students.find((s) => s.name === "Ana")!;
+    expect(mini.total).toBe(25); // 15 de Patrones/Clasificar/Orientación + 10 de robot (mundos 1 y 2)
+    expect(mini.completed).toBe(2);
+    expect(mini.cells["21-1"].stars).toBe(3);
+    expect(ana.total).toBe(100); // sin nivel: los 100 retos de robot de siempre
+    expect(view.classes[0].summary.students).toBe(2);
+  });
+
   it("sin clases no hay nada y no falla", () => {
     const empty = buildTeacherView({ classes: [], members: [], people: [], progress: [], attempts: [] }, NOW);
     expect(empty.totals).toEqual({ classes: 0, students: 0, activeWeek: 0, needHelp: 0 });

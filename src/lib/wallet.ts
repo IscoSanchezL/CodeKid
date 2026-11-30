@@ -3,7 +3,7 @@ import { invalidateProgress } from "@/lib/progress";
 import { createClient } from "@/lib/supabase/client";
 
 export type Avatar = Record<string, string>;
-export type Wallet = { id: string; name: string; coins: number; avatar: Avatar; owned: string[]; streak: number; role: string };
+export type Wallet = { id: string; name: string; coins: number; avatar: Avatar; owned: string[]; streak: number; role: string; track: string | null; ageBand: string | null };
 export type Deal = { itemId: string; discount: number };
 
 export type Reward = {
@@ -30,7 +30,7 @@ export async function loadWallet(): Promise<Wallet | null> {
   const uid = auth.session?.user.id;
   if (!uid) return null;
   const [{ data: profile }, { data: inv }] = await Promise.all([
-    supabase.from("profiles").select("display_name, coins, avatar, streak_days, role").eq("id", uid).maybeSingle(),
+    supabase.from("profiles").select("display_name, coins, avatar, streak_days, role, track, age_band").eq("id", uid).maybeSingle(),
     supabase.from("inventory").select("item_id").eq("student_id", uid),
   ]);
   if (!profile) return null;
@@ -42,6 +42,8 @@ export async function loadWallet(): Promise<Wallet | null> {
     owned: (inv ?? []).map((r) => r.item_id as string),
     streak: (profile.streak_days as number) ?? 0,
     role: profile.role as string,
+    track: (profile.track as string | null) ?? null,
+    ageBand: (profile.age_band as string | null) ?? null,
   };
 }
 
@@ -112,5 +114,36 @@ export async function submitResult(level: number, challenge: number, program: Bl
   if (!res.ok) throw new SubmitError(payload.error ?? "No se pudo guardar el progreso", res.status);
   invalidateProgress();
   notifyWallet();
+  return payload;
+}
+
+export type AnswerResponse = { correct: boolean; stars: number; reward: Reward | null };
+
+/** Envía la respuesta de una actividad de respuesta: el servidor la comprueba, cuenta los fallos y reparte las monedas. */
+export async function submitAnswer(level: number, challenge: number, answer: unknown): Promise<AnswerResponse> {
+  const supabase = createClient();
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new SubmitError("Sin sesión", 401);
+  let res: Response;
+  try {
+    res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/submit-answer`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ level, challenge, answer }),
+    });
+  } catch {
+    throw new SubmitError("No hay conexión con el servidor", 0);
+  }
+  const payload = (await res.json().catch(() => ({}))) as AnswerResponse & { error?: string };
+  if (!res.ok) throw new SubmitError(payload.error ?? "No se pudo comprobar la respuesta", res.status);
+  if (payload.correct) {
+    invalidateProgress();
+    notifyWallet();
+  }
   return payload;
 }

@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { FuzzyAvatar } from "@/components/game/fuzzy-avatar";
 import { activityLabel, toCsv, type StudentReport } from "@/lib/report";
 import { BASE_WORLDS } from "@/lib/skills";
+import { QUIZ_LEVELS } from "@/engine/quiz";
 import { buildTeacherView, CATALOG, loadTeacherRaw, type TeacherView } from "@/lib/teacher-data";
 import { createClient } from "@/lib/supabase/client";
 import { levelTitle, TX, useLang, useT } from "@/i18n";
@@ -231,18 +232,22 @@ export function TeacherReports() {
   const current = view.classes.find((c) => c.cls.id === (sel ?? view.classes[0]?.cls.id)) ?? null;
 
   const skills = current
-    ? BASE_WORLDS.map((w) => {
-        const cells = CATALOG.filter((c) => c.level === w);
-        const max = cells.length * 3 * current.rows.length;
-        let stars = 0;
-        let mastered = 0;
-        for (const r of current.rows) {
-          const mine = cells.reduce((n, c) => n + (r.cells[`${c.level}-${c.challenge}`]?.stars ?? 0), 0);
-          stars += mine;
-          if (mine >= Math.min(11, cells.length * 3)) mastered++;
-        }
-        return { w, pct: max ? Math.round((stars / max) * 100) : 0, mastered };
-      })
+    ? [...BASE_WORLDS, ...QUIZ_LEVELS]
+        .map((w) => {
+          const cells = CATALOG.filter((c) => c.level === w);
+          // solo cuentan los estudiantes para los que ese mundo forma parte de su nivel
+          const who = current.rows.filter((r) => cells.some((c) => r.cells[`${c.level}-${c.challenge}`]));
+          const max = cells.length * 3 * who.length;
+          let stars = 0;
+          let mastered = 0;
+          for (const r of who) {
+            const mine = cells.reduce((n, c) => n + (r.cells[`${c.level}-${c.challenge}`]?.stars ?? 0), 0);
+            stars += mine;
+            if (mine >= Math.min(11, cells.length * 3)) mastered++;
+          }
+          return { w, pct: max ? Math.round((stars / max) * 100) : 0, mastered, count: who.length };
+        })
+        .filter((s) => s.count > 0)
     : [];
 
   function exportCsv() {
@@ -292,7 +297,7 @@ export function TeacherReports() {
               {skills.map(({ w, pct, mastered }) => (
                 <div key={w}>
                   <div className="mb-1 flex flex-wrap justify-between gap-2 text-sm font-semibold">
-                    <span>{w}. {levelTitle(t, w, LEVELS[w - 1]?.title)} <span className="font-normal text-muted">· {t(`skill.${w}`)}</span></span>
+                    <span>{w <= 10 ? `${w}. ${levelTitle(t, w, LEVELS[w - 1]?.title)}` : t(`qw.${w}.title`)} <span className="font-normal text-muted">· {t(`skill.${w}`)}</span></span>
                     <span className="text-muted">{pct}% · {t("tp.reports.mastered", { n: mastered })}</span>
                   </div>
                   <Bar pct={pct} />

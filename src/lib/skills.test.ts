@@ -23,6 +23,17 @@ describe("aprendizajes por mundo", () => {
     expect(s.growing).toEqual([2]);
   });
 
+  it("con nivel educativo cuentan los mundos de ese nivel, incluidas las actividades de respuesta", () => {
+    const rows = [{ level: 21, stars: 3 }, { level: 21, stars: 3 }, { level: 21, stars: 3 }, { level: 21, stars: 3 }, { level: 21, stars: 2 }];
+    const s = summarizeChild(rows, "explorers");
+    expect(s.started).toBe(true);
+    expect(s.mastered).toEqual([21]);
+    expect(s.skills.map((x) => x.world)).toEqual([1, 2, 21, 22, 23]);
+    expect(s.currentWorld).toBe(1);
+    expect(s.maxStars).toBe(75);
+    expect(summarizeChild(rows).started).toBe(false); // sin nivel, solo los 10 mundos básicos (comportamiento anterior)
+  });
+
   it("el modo avanzado (11-20) no cuenta en las estrellas básicas y la última actividad es la más reciente", () => {
     const s = summarizeChild([
       { level: 1, stars: 3, completed_at: "2026-11-01T10:00:00Z" },
