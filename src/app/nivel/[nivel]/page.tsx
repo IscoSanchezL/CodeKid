@@ -36,16 +36,18 @@ export default function NivelPage({ params }: { params: Params }) {
 
   return (
     <SceneShell>
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-        <Logo href="/mapa" />
-        <div className="flex items-center gap-4">
-          <Link
-            href="/mapa"
-            className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-fg/80 hover:text-fg"
-          >
-            <T k="nav.map" />
-          </Link>
-          <UserBar />
+      <header className="topbar">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+          <Logo href="/mapa" />
+          <div className="flex items-center gap-4">
+            <Link
+              href="/mapa"
+              className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-fg/80 hover:text-fg"
+            >
+              <T k="nav.map" />
+            </Link>
+            <UserBar />
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4">

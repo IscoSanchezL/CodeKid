@@ -7,8 +7,10 @@ export const metadata: Metadata = { title: "Panel familiar" };
 export default function FamiliaPage() {
   return (
     <>
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-        <Logo href="/familia" />
+      <header className="topbar">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+          <Logo href="/familia" />
+        </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 pb-20">
         <FamilyPanel />
