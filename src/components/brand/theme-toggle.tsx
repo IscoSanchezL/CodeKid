@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useT } from "@/i18n";
+import { flushSync } from "react-dom";
+import { conRevelado } from "@/lib/theme-transition";
 import { THEME_KEY } from "./theme-init";
 import { Moon, Sun } from "lucide-react";
 
@@ -24,14 +26,16 @@ export function ThemeToggle() {
   }, []);
 
   const next: Theme = theme === "dark" ? "light" : "dark";
-  const toggle = () => {
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      window.localStorage.setItem(THEME_KEY, next);
-    } catch {
-      /* sin almacenamiento: el tema vale solo para esta visita */
-    }
-    setTheme(next);
+  const toggle = (ev: React.MouseEvent<HTMLButtonElement>) => {
+    conRevelado(() => {
+      document.documentElement.setAttribute("data-theme", next);
+      try {
+        window.localStorage.setItem(THEME_KEY, next);
+      } catch {
+        /* sin almacenamiento: el tema vale solo para esta visita */
+      }
+      flushSync(() => setTheme(next));
+    }, ev);
   };
 
   return (
