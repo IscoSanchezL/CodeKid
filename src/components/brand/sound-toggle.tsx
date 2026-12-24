@@ -58,7 +58,7 @@ export function SoundToggle() {
       aria-pressed={on}
       aria-label={on ? t("sound.mute.aria") : t("sound.unmute.aria")}
       title={on ? t("sound.mute") : t("sound.unmute")}
-      className="btn-gloss !fixed bottom-4 left-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-gradient-to-b from-[#8b7bff] to-[#5a46e0] text-2xl text-white shadow-[0_4px_0_#3a2aa8,0_12px_22px_-8px_rgba(90,70,224,0.7)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+      className={`btn-gloss !fixed bottom-4 left-4 z-40 grid h-12 w-12 place-items-center rounded-full text-2xl text-white transition-transform hover:-translate-y-0.5 active:translate-y-0.5 ${on ? "bg-gradient-to-b from-[#8b7bff] to-[#5a46e0] shadow-[0_4px_0_#3a2aa8,0_12px_22px_-8px_rgba(90,70,224,0.7)]" : "bg-gradient-to-b from-[#7d869c] to-[#4d566b] shadow-[0_4px_0_#2f374a,0_12px_22px_-8px_rgba(40,50,80,0.7)] ring-2 ring-[#ff6b6b]/80"}`}
     >
       {on ? <Volume2 aria-hidden className="h-6 w-6" strokeWidth={2.4} /> : <VolumeX aria-hidden className="h-6 w-6" strokeWidth={2.4} />}
     </button>

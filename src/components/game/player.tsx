@@ -18,6 +18,7 @@ import {
 import { Burst, PopStars } from "@/components/fx/fx";
 import { useWallet } from "@/components/shop/use-wallet";
 import { Board } from "./board";
+import { MissionHud } from "./mission-hud";
 import { UnlockNote } from "./unlock-note";
 import { CodeEditor } from "./code-editor";
 import { parseCode, type Lang } from "@/lib/code-parser";
@@ -279,6 +280,8 @@ export function Player({ level, total }: Props) {
             variant={variant}
             outfit={outfit}
           />
+
+          <MissionHud level={level} program={program} result={finished ? result : null} />
 
           {showHint && (
             <p

@@ -18,17 +18,17 @@ export const quizWorldsFor = (track: TrackId): number[] =>
 function Picker({ suggested, current, onPick, onClose }: { suggested: TrackId | null; current: TrackId | null; onPick: (t: TrackId) => void; onClose?: () => void }) {
   const t = useT();
   return (
-    <section aria-labelledby="trk-pick" className="rounded-3xl border border-white/20 bg-[#0b1440]/70 p-4 text-white backdrop-blur sm:p-6">
+    <section aria-labelledby="trk-pick" className="rounded-3xl border border-white/20 bg-[#0b1440]/70 p-4 text-white backdrop-blur sm:px-6 sm:py-4">
       <h2 id="trk-pick" className="text-xl font-extrabold sm:text-2xl">{t("trk.pickTitle")}</h2>
       <p className="mt-1 text-sm text-white/75">{t("trk.pickHint")}</p>
-      <div className="mt-4 grid gap-3 md:grid-cols-3">
+      <div className="mt-3 grid gap-3 md:grid-cols-3">
         {TRACK_IDS.map((id) => (
           <button
             key={id}
             type="button"
             onClick={() => onPick(id)}
             aria-pressed={current === id}
-            className="flex min-h-[132px] flex-col gap-2 rounded-2xl border-4 bg-white/10 p-4 text-left transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
+            className="flex min-h-[104px] flex-col gap-1.5 rounded-2xl border-[3px] bg-white/10 p-3 text-left transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
             style={{ borderColor: current === id ? TRACKS[id].accent : "rgb(255 255 255 / 0.2)" }}
           >
             <span className="flex items-center gap-3">

@@ -438,10 +438,12 @@ export function createLevelScene(
     pads.forEach((pad, i) => {
       const el = cards![i];
       if (!el) return;
-      tmp.set(pad.pos.x, pad.pos.y + (i < 3 ? 1.2 : 0.95), pad.pos.z).project(camera);
+      // fila de atrás: la tarjeta sobre su pedestal; fila de delante: debajo, para que no se monten unas sobre otras
+      const front = i >= 3;
+      tmp.set(pad.pos.x, pad.pos.y + (front ? 0.05 : 1.2), pad.pos.z).project(camera);
       const x = (tmp.x * 0.5 + 0.5) * w;
       const y = (-tmp.y * 0.5 + 0.5) * h;
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, ${front ? "18%" : "-100%"})`;
     });
   }
 

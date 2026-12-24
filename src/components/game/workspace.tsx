@@ -465,7 +465,9 @@ function BlockRow({ block, n, first, last }: { block: Block; n?: number; first: 
         box.current = el;
         setNodeRef(el);
       }}
-      className={cn("flex list-none items-start gap-2 transition-opacity", isDragging && "opacity-30")}
+      data-spine={n !== undefined && !last ? "1" : undefined}
+      data-done={running ? "1" : undefined}
+      className={cn("prog-row flex list-none items-start gap-2 transition-opacity", isDragging && "opacity-30")}
     >
       {n !== undefined && (
         <span

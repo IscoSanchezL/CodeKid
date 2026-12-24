@@ -220,18 +220,18 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
   scene.add(stars);
   disposables.push(starGeo, stars.material as THREE.Material);
   function setNightNow(on: boolean) {
-    drawSky(on ? ["#050a2c", "#101e66", "#27428f"] : SKY);
-    (scene.fog as THREE.Fog).color.set(on ? "#27428f" : SKY[2]);
-    hemi.color.set(on ? "#7f95ff" : "#cfeeff");
-    hemi.groundColor.set(on ? "#1b2760" : "#a9d27f");
-    hemi.intensity = on ? 0.55 : 0.85;
-    sun.color.set(on ? "#aebfff" : "#fff1d2");
-    sun.intensity = on ? 0.9 : 2.5;
+    drawSky(on ? ["#0d1a5c", "#2342a8", "#5a7be0"] : SKY);
+    (scene.fog as THREE.Fog).color.set(on ? "#5a7be0" : SKY[2]);
+    hemi.color.set(on ? "#b4c4ff" : "#cfeeff");
+    hemi.groundColor.set(on ? "#3a4f9a" : "#a9d27f");
+    hemi.intensity = on ? 1.0 : 0.85;
+    sun.color.set(on ? "#cfd9ff" : "#fff1d2");
+    sun.intensity = on ? 1.7 : 2.5;
     rim.color.set(on ? "#7f6bff" : "#9fd6ff");
     rim.intensity = on ? 0.7 : 0.5;
-    renderer.toneMappingExposure = on ? 1.0 : 1.05;
-    cloudMat.color.set(on ? "#7d8fd0" : "#ffffff");
-    fogMat.color.set(on ? "#8190cf" : "#ffffff");
+    renderer.toneMappingExposure = on ? 1.12 : 1.05;
+    cloudMat.color.set(on ? "#a9b8f0" : "#ffffff");
+    fogMat.color.set(on ? "#a3b2ea" : "#ffffff");
     (sunSprite.material as THREE.SpriteMaterial).color.set(on ? "#dbe6ff" : "#fff2c0");
     sunSprite.scale.setScalar(on ? 22 : 38);
     stars.visible = on;
