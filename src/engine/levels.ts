@@ -23,16 +23,16 @@ const BASE: Level[] = [
     solution: [move(), move(), right(), move(), move()],
   },
   {
-    level: 1, challenge: 4, title: "Giro doble", par: 8, startDir: 1, allowed: SEQ,
+    level: 1, challenge: 4, title: "Giro doble", par: 5, startDir: 1, allowed: SEQ,
     hint: "Un giro a la derecha y luego otro a la izquierda.",
-    rows: ["S.#..", "#.#.#", "#...G"],
-    solution: [move(), right(), move(), move(), left(), move(), move(), move()],
+    rows: ["S.#", "#.G"],
+    solution: [move(), right(), move(), left(), move()],
   },
   {
-    level: 1, challenge: 5, title: "Escalera", par: 10, startDir: 1, allowed: SEQ,
-    hint: "Divide el camino en tramos rectos.",
-    rows: ["S..#.", "##.#.", "##...", "###.#", "###G#"],
-    solution: [move(), move(), right(), move(), move(), left(), move(), right(), move(), move()],
+    level: 1, challenge: 5, title: "Escalera", par: 7, startDir: 1, allowed: SEQ,
+    hint: "Baja la escalera: avanza, gira a la derecha, avanza, gira a la izquierda… y otra vez.",
+    rows: ["S.#", "#*.", "##G"],
+    solution: [move(), right(), move(), left(), move(), right(), move()],
   },
 
   // ── Nivel 2 · Bucles ───────────────────────────────────────────────────
@@ -70,33 +70,33 @@ const BASE: Level[] = [
   // ── Nivel 3 · Condicionales ────────────────────────────────────────────
   {
     level: 3, challenge: 1, title: "Si hay pared", par: 5, startDir: 1, allowed: LOGIC,
-    hint: "Repite: «si hay camino libre» avanza y «si hay pared» gira a la derecha.",
+    hint: "Repite 3 veces: «si hay camino libre» avanza y «si hay pared» gira a la derecha.",
+    rows: ["S..", "##G"],
+    solution: [repeat(3, ...walk(right))],
+  },
+  {
+    level: 3, challenge: 2, title: "Una esquina", par: 5, startDir: 1, allowed: LOGIC,
+    hint: "El mismo plan, ahora con 5 repeticiones: el robot avanza hasta la pared y gira solo.",
     rows: ["S...", "###.", "###G"],
     solution: [repeat(5, ...walk(right))],
   },
   {
-    level: 3, challenge: 2, title: "Dos esquinas", par: 5, startDir: 1, allowed: LOGIC,
-    hint: "El mismo patrón sirve para todas las esquinas. Repite 9 veces.",
-    rows: ["S....", "##G#.", "##..."],
+    level: 3, challenge: 3, title: "La gran vuelta", par: 5, startDir: 1, allowed: LOGIC,
+    hint: "Rodea el muro: hay 9 casillas por recorrer, así que repite 9 veces.",
+    rows: ["S...", "G##.", "...."],
     solution: [repeat(9, ...walk(right))],
   },
   {
-    level: 3, challenge: 3, title: "Hacia la izquierda", par: 5, startDir: 1, allowed: LOGIC,
-    hint: "Ahora las esquinas giran a la izquierda: cambia el bloque de giro.",
+    level: 3, challenge: 4, title: "Hacia la izquierda", par: 5, startDir: 1, allowed: LOGIC,
+    hint: "Ahora las esquinas giran a la izquierda: cambia el bloque de giro. Repite 9 veces.",
     rows: ["##...", "##G#*", "S.*.."],
     solution: [repeat(9, ...walk(left))],
   },
   {
-    level: 3, challenge: 4, title: "La gran vuelta", par: 6, startDir: 1, allowed: LOGIC,
-    hint: "Necesitas 13 vueltas: pon un «Repetir» dentro de otro (2 × 7).",
-    rows: ["S....", "G###.", ".###.", "....."],
-    solution: [repeat(2, repeat(7, ...walk(right)))],
-  },
-  {
-    level: 3, challenge: 5, title: "Vuelta con monedas", par: 6, startDir: 1, allowed: LOGIC,
-    hint: "Gira a la izquierda y recoge las dos monedas por el camino.",
-    rows: ["..*..", ".###.", "G###*", "S...."],
-    solution: [repeat(2, repeat(7, ...walk(left)))],
+    level: 3, challenge: 5, title: "Vuelta con monedas", par: 5, startDir: 1, allowed: LOGIC,
+    hint: "Gira a la izquierda, repite 9 veces y recoge las dos monedas por el camino.",
+    rows: ["..*.", "G##.", "S.*."],
+    solution: [repeat(9, ...walk(left))],
   },
 
   // ── Nivel 4 · Funciones ────────────────────────────────────────────────
@@ -113,22 +113,22 @@ const BASE: Level[] = [
     solution: [def("A", move(), right(), move(), left()), call("A"), call("A"), call("A"), call("A")],
   },
   {
-    level: 4, challenge: 3, title: "Bloques con bloques", par: 11, startDir: 1, allowed: FUNCS,
-    hint: "Un bloque puede usar a otro: A es dos pasos y un giro; B es A dos veces.",
-    rows: ["#S..", "###.", "##..", "##.#", "G..#"],
-    solution: [def("A", move(), move(), right()), def("B", call("A"), call("A")), call("B"), move(), left(), call("B")],
-  },
-  {
-    level: 4, challenge: 4, title: "Escalones con monedas", par: 11, startDir: 1, allowed: FUNCS,
+    level: 4, challenge: 3, title: "Escalones con monedas", par: 11, startDir: 1, allowed: FUNCS,
     hint: "Tres escalones con el bloque A y después un tramo recto.",
     rows: ["S.##", "#.*#", "##..", "###*", "###.", "###G"],
     solution: [def("A", move(), right(), move(), left()), call("A"), call("A"), call("A"), right(), move(), move()],
   },
   {
-    level: 4, challenge: 5, title: "Gran recorrido", par: 12, startDir: 1, allowed: FUNCS,
-    hint: "A son tres pasos; B es A, giro derecha, A y giro izquierda. Usa B tres veces.",
-    rows: ["S...######", "###.######", "###.######", "###....###", "######.###", "######.###", "######....", "#########.", "#########.", "#########G"],
-    solution: [def("A", move(), move(), move()), def("B", call("A"), right(), call("A"), left()), call("B"), call("B"), call("B")],
+    level: 4, challenge: 4, title: "Bloques con bloques", par: 11, startDir: 1, allowed: FUNCS,
+    hint: "Un bloque puede usar a otro: A es dos pasos y un giro; B es A dos veces.",
+    rows: ["#S..", "###.", "##..", "##.#", "G..#"],
+    solution: [def("A", move(), move(), right()), def("B", call("A"), call("A")), call("B"), move(), left(), call("B")],
+  },
+  {
+    level: 4, challenge: 5, title: "Gran recorrido", par: 11, startDir: 1, allowed: FUNCS,
+    hint: "A son dos pasos; B es A, giro derecha, A y giro izquierda. Usa B dos veces y termina con un paso.",
+    rows: ["S..###", "##.###", "##...#", "####.#", "####.G"],
+    solution: [def("A", move(), move()), def("B", call("A"), right(), call("A"), left()), call("B"), call("B"), move()],
   },
 
   // ── Nivel 5 · Variables y operadores ───────────────────────────────────
@@ -145,10 +145,10 @@ const BASE: Level[] = [
     solution: [setv(1), repeat(4, movev(), right(), addv("+", 1))],
   },
   {
-    level: 5, challenge: 3, title: "Doblar", par: 5, startDir: 1, allowed: VARS,
-    hint: "Aquí los pasos se multiplican: 1, 2, 4. Usa × 2 después de cada giro.",
-    rows: ["###S.", "####.", "G...."],
-    solution: [setv(1), repeat(3, movev(), right(), addv("*", 2))],
+    level: 5, challenge: 3, title: "De dos en dos", par: 5, startDir: 1, allowed: VARS,
+    hint: "Empieza con pasos = 2 y súmale 2 después de cada giro: 2, 4, 6.",
+    rows: ["####S..", "######.", "######.", "######.", "G......"],
+    solution: [setv(2), repeat(3, movev(), right(), addv("+", 2))],
   },
   {
     level: 5, challenge: 4, title: "Restar", par: 5, startDir: 1, allowed: VARS,

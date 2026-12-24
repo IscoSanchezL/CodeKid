@@ -34,6 +34,32 @@ export function seedSql(): string {
   return `insert into public.tracks (id, age_min, age_max, age_band, sort) values\n${tracks}\non conflict (id) do nothing;\n\ninsert into public.worlds (level, kind, base_level, skill, primary_track) values\n${worlds}\non conflict (level) do nothing;\n\ninsert into public.activities (slug, level, challenge, type, track, tracks, difficulty, minutes, skill, tier, assignable, has_assessment, retries) values\n${rows}\non conflict (slug) do nothing;\n`;
 }
 
+
+const COLS = "slug, level, challenge, type, track, tracks, difficulty, minutes, skill, tier, assignable, has_assessment, retries";
+const SET = "type = excluded.type, track = excluded.track, tracks = excluded.tracks, difficulty = excluded.difficulty, minutes = excluded.minutes, skill = excluded.skill, tier = excluded.tier";
+
+/** Filas de `activities` como valores SQL (una por actividad). */
+export const activityValues = (acts: ActivityMeta[]) =>
+  acts
+    .map(
+      (a) =>
+        `  (${q(a.slug)}, ${a.level}, ${a.challenge}, ${q(a.type)}, ${q(a.track)}, array[${a.tracks.map(q).join(", ")}], ${a.difficulty}, ${a.minutes}, ${q(a.skill)}, ${q(a.tier)}, ${a.assignable}, ${a.hasAssessment}, ${a.retries})`,
+    )
+    .join(",\n");
+
+/** Migración 0019: pone al día la tabla `activities` con el catálogo actual (retos renovados por grado). Solo actualiza filas. */
+export function refreshSql(acts: ActivityMeta[] = allActivities()): string {
+  return `-- CodeKid · Retos renovados por grado (mundos 1, 3, 4, 5 y 23-24) y práctica de Creadores acotada a su edad.
+-- SOLO ACTUALIZA filas de public.activities (nivel educativo, dificultad, duración). La genera scripts/catalog/seed.ts (refreshSql): no editar a mano.
+-- Reversión: supabase/rollbacks/0019_catalog_refresh.down.sql
+
+insert into public.activities (${COLS}) values
+${activityValues(acts)}
+on conflict (slug) do update set ${SET};
+`;
+}
+export const REFRESH_FILE = "supabase/migrations/0019_catalog_refresh.sql";
+
 const HEAD = `-- CodeKid 2.0 · Fase 4 · Catálogo de actividades y niveles educativos.
 -- SOLO AÑADE (tablas nuevas, una columna opcional en progress y un disparador) y relaja el límite de nivel de 1-20 a 1-99
 -- para poder sumar mundos nuevos (21-25). La siembra la genera scripts/catalog/seed.ts desde src/catalog: no editar a mano.

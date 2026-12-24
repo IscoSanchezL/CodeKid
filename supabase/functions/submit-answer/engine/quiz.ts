@@ -106,14 +106,14 @@ export const QUIZ: Quiz[] = [
   { kind: "spatial", level: 23, challenge: 2, title: "Media vuelta", size: 5, start: { x: 2, y: 2 }, dir: 1, commands: ["L", "L"], ask: "dir" },
   { kind: "spatial", level: 23, challenge: 3, title: "Tres pasos", size: 5, start: { x: 0, y: 2 }, dir: 1, commands: ["F", "F", "F"], ask: "cell" },
   { kind: "spatial", level: 23, challenge: 4, title: "Sube y gira", size: 5, start: { x: 1, y: 3 }, dir: 0, commands: ["F", "F", "R", "F"], ask: "cell" },
-  { kind: "spatial", level: 23, challenge: 5, title: "Un camino largo", size: 5, start: { x: 0, y: 0 }, dir: 1, commands: ["F", "F", "R", "F", "F", "L", "F"], ask: "cell" },
+  { kind: "spatial", level: 23, challenge: 5, title: "Un camino largo", size: 5, start: { x: 0, y: 0 }, dir: 1, commands: ["F", "F", "R", "F", "F"], ask: "cell" },
 
   // 24 · ¿Dónde termina? con bloques (Creadores)
   { kind: "predict", level: 24, challenge: 1, title: "Repite y avanza", rows: grid(7, 5, [0, 2], [6, 2]), startDir: 1, show: "blocks", program: [repeat(3, move())] },
   { kind: "predict", level: 24, challenge: 2, title: "Una escalera", rows: grid(7, 5, [0, 4], [6, 0]), startDir: 1, show: "blocks", program: [repeat(2, move(), left(), move(), right())] },
   { kind: "predict", level: 24, challenge: 3, title: "Un giro en medio", rows: grid(7, 5, [0, 1], [6, 4]), startDir: 1, show: "blocks", program: [move(), right(), repeat(2, move()), left(), move()] },
   { kind: "predict", level: 24, challenge: 4, title: "Cuadrados", rows: grid(7, 5, [1, 1], [6, 4]), startDir: 1, show: "blocks", program: [repeat(2, repeat(2, move()), right())] },
-  { kind: "predict", level: 24, challenge: 5, title: "Vuelta completa", rows: grid(7, 5, [1, 1], [6, 4]), startDir: 1, show: "blocks", program: [repeat(2, move(), move(), right(), move(), right()), move()] },
+  { kind: "predict", level: 24, challenge: 5, title: "Vuelta completa", rows: grid(7, 5, [1, 1], [6, 4]), startDir: 1, show: "blocks", program: [repeat(2, move(), move(), right()), move()] },
 
   // 25 · ¿Dónde termina? leyendo código (Innovadores)
   { kind: "predict", level: 25, challenge: 1, title: "Hasta la pared", rows: grid(8, 4, [0, 1], [7, 1]), startDir: 1, show: "js", program: [whileC("free", false, move())] },

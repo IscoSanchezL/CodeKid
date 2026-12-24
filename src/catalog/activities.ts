@@ -45,11 +45,11 @@ const WORLD_RULES: Record<number, Rule> = {
   3: { track: "creators", also: ["innovators"], base: 2, tier: "free" },
   4: { track: "creators", also: ["innovators"], base: 2, tier: "premium" },
   5: { track: "innovators", also: ["creators"], base: 3, tier: "premium", split: { upTo: 3, track: "creators" } },
-  6: { track: "innovators", also: ["creators"], base: 3, tier: "premium" },
-  7: { track: "innovators", also: ["creators"], base: 3, tier: "premium" },
+  6: { track: "innovators", also: [], base: 3, tier: "premium" },
+  7: { track: "innovators", also: [], base: 3, tier: "premium" },
   8: { track: "innovators", also: [], base: 4, tier: "premium" },
   9: { track: "innovators", also: [], base: 4, tier: "premium" },
-  10: { track: "innovators", also: ["creators"], base: 5, tier: "premium" },
+  10: { track: "innovators", also: [], base: 5, tier: "premium" },
 };
 
 const unique = <T>(xs: T[]) => [...new Set(xs)];
@@ -60,9 +60,9 @@ export function classifyRobot(level: number, challenge: number, par: number, cod
   const world = advanced ? level - 10 : level;
   const r = WORLD_RULES[world];
   const primary = r.split && challenge <= r.split.upTo ? r.split.track : r.track;
-  // Modo avanzado: siempre más difícil y para Innovadores (y Creadores en los primeros cuatro mundos).
+  // Modo avanzado: siempre más difícil y solo para Innovadores (13-16).
   const track: TrackId = advanced ? "innovators" : primary;
-  const also = advanced ? (world <= 4 ? ["creators" as TrackId] : []) : [r.track, ...r.also].filter((t) => t !== primary);
+  const also = advanced ? ([] as TrackId[]) : [r.track, ...r.also].filter((t) => t !== primary);
   const difficulty = clamp5(r.base + (challenge >= 4 ? 1 : 0) + (advanced ? 1 : 0));
   const minutes = Math.max(2, Math.min(15, Math.round(2 + par * 0.6 + difficulty * 0.6)));
   return {

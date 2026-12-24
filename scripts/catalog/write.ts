@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
-import { build, FILE } from "./seed";
+import { REFRESH_FILE, refreshSql } from "./seed";
 
-writeFileSync(FILE, build());
-console.log("escrito", FILE);
+// 0015 es una siembra ya aplicada y no se vuelve a generar; los cambios del catálogo van en migraciones nuevas.
+writeFileSync(REFRESH_FILE, refreshSql());
+console.log("escrito", REFRESH_FILE);

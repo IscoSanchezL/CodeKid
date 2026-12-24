@@ -46,7 +46,7 @@ describe("actividades de respuesta", () => {
         expect(checkAnswer(q, { x: end.x + 1, y: end.y })).toBe(false);
       }
     }
-    expect(simulate(getQuiz(23, 5) as SpatialQ)).toEqual({ x: 3, y: 2, dir: 1 });
+    expect(simulate(getQuiz(23, 5) as SpatialQ)).toEqual({ x: 2, y: 2, dir: 2 });
   });
 
   it("¿dónde termina?: el programa corre entero sin chocar y termina lejos de la salida", () => {
