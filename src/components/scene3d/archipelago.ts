@@ -378,7 +378,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
       g.add(flame);
       g.scale.setScalar((opts.tall ? 1.1 : 1.35) * (1 - k * 0.14));
       scene.add(g);
-      balloons.push({ g, flame, ph: k * 1.7, x0: R() * 100, sp: 0.8 + k * 0.45, y: 3.2 + k * 2.4 + (opts.tall ? 4 : 0), z0: cz - 9 - k * 5 });
+      balloons.push({ g, flame, ph: k * 1.7, x0: k * ((spanX + 20) / 3) + R() * 6, sp: 0.8 + k * 0.45, y: 2.4 + k * 1.7 + (opts.tall ? 3 : 0), z0: cz - 9 - k * 3.5 });
     }
   }
 
@@ -407,7 +407,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
         wings.push([r, l]);
       }
       scene.add(g);
-      flocks.push({ g, wings, x0: R() * 90, sp: 2.2 + f * 0.7, y: 5.5 + f * 2.6, z: cz - spanZ / 2 - 2 - f * 4 });
+      flocks.push({ g, wings, x0: R() * 90, sp: 2.2 + f * 0.7, y: 3 + f * 1.5, z: cz - spanZ / 2 - 2 - f * 4 });
     }
     const streak = track(new THREE.SpriteMaterial({ map: glow, color: "#ffffff", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, rotation: -0.5 }));
     for (let k = 0; k < 2; k++) {
@@ -1043,7 +1043,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
     clouds.forEach((c) => {
       if (!calm) c.g.position.x = cx + ((c.x0 - cx + t * c.v + spanX) % (spanX * 2 + 40)) - spanX - 20;
     });
-    const W = spanX + 50;
+    const W = spanX + 20;
     const night = stars.visible;
     balloons.forEach((b) => {
       const run = calm ? 0 : t * b.sp;
@@ -1055,7 +1055,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
     flocks.forEach((f) => {
       f.g.visible = !night;
       if (night || calm) return;
-      f.g.position.set(cx + ((f.x0 + t * f.sp) % (W + 30)) - (W + 30) / 2, f.y + Math.sin(t * 0.5 + f.x0) * 0.6, f.z);
+      f.g.position.set(cx + ((f.x0 + t * f.sp) % (W + 6)) - (W + 6) / 2, f.y + Math.sin(t * 0.5 + f.x0) * 0.6, f.z);
       f.wings.forEach(([r, l], q) => {
         const a = Math.sin(t * 8 + q * 0.7) * 0.65;
         r.rotation.x = a;

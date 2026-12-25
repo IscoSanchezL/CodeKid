@@ -50,7 +50,7 @@
     --sky-1: #0a1550;
     --sky-2: #16257a;
     --sky-3: #2b3f9e;
-    --cloud: rgba(150, 170, 255, 0.22);
+    --cloud: rgba(170, 190, 255, 0.07);
     --sun-a: #f4f8ff;
     --sun-b: #b9c8ff;
     --stars-o: 1;
@@ -76,7 +76,7 @@
   --sky-1: #0a1550;
   --sky-2: #16257a;
   --sky-3: #2b3f9e;
-  --cloud: rgba(150, 170, 255, 0.22);
+  --cloud: rgba(170, 190, 255, 0.07);
   --sun-a: #f4f8ff;
   --sun-b: #b9c8ff;
   --stars-o: 1;
@@ -262,7 +262,7 @@ html.tema-vt::view-transition-new(root) { z-index: 2; }
   position: absolute;
   border-radius: 999px;
   background: var(--cloud);
-  filter: blur(0.5px);
+  filter: blur(2px);
   animation: bd-drift 14s ease-in-out infinite alternate;
 }
 .bd-cloud::before,
@@ -2081,8 +2081,8 @@ a.ar-label:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 50px;
-  padding: 6px 8px 6px 6px;
+  min-height: 54px;
+  padding: 8px 8px 6px 6px;
   color: #fff;
   font-weight: 700;
   background: none;
@@ -2099,25 +2099,33 @@ a.ar-label:focus-visible {
   background: linear-gradient(180deg, var(--pf-top), var(--pf-bot));
   box-shadow: inset 6px 0 0 var(--pb), inset 0 1px 0 rgb(255 255 255 / 0.28);
 }
+/* Conector clásico: muesca trapezoidal arriba y lengüeta igual abajo, ambas a la izquierda, del color de la propia pieza */
 .pb[data-notch]::before {
-  -webkit-mask: radial-gradient(circle 8.6px at calc(100% - 66px) 8px, transparent 98%, #000);
-  mask: radial-gradient(circle 8.6px at calc(100% - 66px) 8px, transparent 98%, #000);
+  --trap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='8' viewBox='0 0 34 8'%3E%3Cpath d='M0 0H34L30 8H4Z'/%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(#000, #000), var(--trap);
+  mask-image: linear-gradient(#000, #000), var(--trap);
+  -webkit-mask-size: 100% 100%, 34px 8px;
+  mask-size: 100% 100%, 34px 8px;
+  -webkit-mask-position: 0 0, 40px 0;
+  mask-position: 0 0, 40px 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-out;
+  mask-composite: subtract;
 }
 .pb[data-knob]::after {
   content: "";
   position: absolute;
   z-index: -1;
-  right: 55px;
+  left: 40px;
   top: calc(100% - 1px);
-  width: 22px;
-  height: 18px;
-  --kc: color-mix(in srgb, var(--pb) 82%, #0b1a66);
-  background:
-    radial-gradient(circle 8px at 11px 9px, var(--kc) 98%, transparent),
-    linear-gradient(var(--kc), var(--kc)) 8px 0 / 6px 7px no-repeat;
+  width: 34px;
+  height: 9px;
+  background: var(--pf-bot);
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
 }
 .pb:hover { transform: translateX(3px); filter: drop-shadow(0 0 2px var(--pb)) drop-shadow(0 6px 6px rgb(0 0 0 / 0.35)); }
-.pb-compact { min-height: 38px; padding-block: 3px; gap: 6px; }
+.pb-compact { min-height: 44px; padding-block: 5px 3px; gap: 6px; }
 .pb[data-run] {
   transform: translateX(6px);
   --pf-top: color-mix(in srgb, var(--pb) 55%, #26409f);

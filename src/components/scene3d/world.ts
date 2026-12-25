@@ -390,13 +390,13 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
   const peaks: THREE.BufferGeometry[] = [];
   for (let i = 0; i < (quality.lite ? 0 : 18); i++) {
     const a = (i / 18) * Math.PI * 2 + R() * 0.3;
-    const dist = 26 + R() * 24;
-    const hgt = 6 + R() * 11;
-    const rad = 3.2 + R() * 4.5;
+    const dist = 34 + R() * 26;
+    const hgt = 4 + R() * 7;
+    const rad = 2.4 + R() * 3.2;
     const x = Math.cos(a) * dist;
     const z = Math.sin(a) * dist - 10;
     const g = prep(jitter(new THREE.ConeGeometry(rad, hgt, 7 + (i % 2), 4), 0.9, seed + i));
-    paint(g, mix(biome.mountains[1], biome.sky[2], 0.35), biome.mountains[0], { ao: 0.0, facet: 0.12, seed: i });
+    paint(g, mix(biome.mountains[1], biome.sky[2], 0.55), mix(biome.mountains[0], biome.sky[2], 0.3), { ao: 0.0, facet: 0.1, seed: i });
     still(g);
     put(g, { x, y: -11 + hgt / 2, z, ry: R() * 3 });
     peaks.push(g);
@@ -414,7 +414,7 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
   // Nubes: sprites con textura pintada (cúmulos con luz arriba y sombra suave), pocas y claras para no saturar el fondo
   const cloudTexs = [cloudTexture(7), cloudTexture(23), cloudTexture(41)];
   cloudTexs.forEach((t) => track(t));
-  const cloudTint = biome.night ? "#b9b0f0" : mix(biome.cloud, "#ffffff", 0.6);
+  const cloudTint = biome.night ? "#c4bdf5" : mix(biome.cloud, "#ffffff", 0.85);
   const cloudSprites: THREE.Sprite[] = [];
   const mkCloud = (k: number, w: number, opacity: number) => {
     const m = track(new THREE.SpriteMaterial({ map: cloudTexs[k % 3], color: cloudTint, transparent: true, opacity, depthWrite: false, fog: false, toneMapped: false }));
@@ -436,7 +436,7 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
   const nClouds = quality.lite ? 0 : quality.lowPower ? 4 : 7;
   for (let i = 0; i < nClouds; i++) {
     const high = i % 3;
-    const sp = mkCloud(i + 1, 7 + R() * 7, 0.85);
+    const sp = mkCloud(i + 1, 5 + R() * 5, 0.9);
     const side = i % 2 === 0 ? -1 : 1;
     const x0 = side * (bounds.maxX + 5 + R() * 18);
     sp.position.set(x0, high === 0 ? -7 - R() * 2 : high === 1 ? 2.5 + R() * 4 : -3.5 + R() * 3, bounds.minZ - 14 + R() * 12);
