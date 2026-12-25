@@ -378,7 +378,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
       g.add(flame);
       g.scale.setScalar((opts.tall ? 1.1 : 1.35) * (1 - k * 0.14));
       scene.add(g);
-      balloons.push({ g, flame, ph: k * 1.7, x0: R() * 100, sp: 0.8 + k * 0.45, y: 6.5 + k * 3.2 + (opts.tall ? 4 : 0), z0: cz - 5 - k * 7 });
+      balloons.push({ g, flame, ph: k * 1.7, x0: R() * 100, sp: 0.8 + k * 0.45, y: 3.2 + k * 2.4 + (opts.tall ? 4 : 0), z0: cz - 9 - k * 5 });
     }
   }
 
@@ -407,7 +407,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
         wings.push([r, l]);
       }
       scene.add(g);
-      flocks.push({ g, wings, x0: R() * 90, sp: 2.2 + f * 0.7, y: 9 + f * 3.4, z: cz - spanZ / 2 - 6 - f * 5 });
+      flocks.push({ g, wings, x0: R() * 90, sp: 2.2 + f * 0.7, y: 5.5 + f * 2.6, z: cz - spanZ / 2 - 2 - f * 4 });
     }
     const streak = track(new THREE.SpriteMaterial({ map: glow, color: "#ffffff", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, rotation: -0.5 }));
     for (let k = 0; k < 2; k++) {
@@ -420,6 +420,23 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
       shooters.push({ s: sp, t0: k * 4.5, every: 8 + k * 3, y: 22 + k * 6, z: cz - spanZ / 2 - 40 });
     }
   }
+
+  // destellos que centellean sobre el mar de nubes
+  const nGl = weak ? 50 : 110;
+  const glPos = new Float32Array(nGl * 3);
+  const glCol = new Float32Array(nGl * 3);
+  const glSeed = new Float32Array(nGl * 2);
+  for (let k = 0; k < nGl; k++) {
+    glPos.set([cx + (R() - 0.5) * (spanX + 50), -10.2 + R() * 1.4, cz + (R() - 0.5) * (spanZ + 50)], k * 3);
+    glSeed.set([R() * 6.28, 1.2 + R() * 2.4], k * 2);
+  }
+  const glGeo = track(new THREE.BufferGeometry());
+  glGeo.setAttribute("position", new THREE.BufferAttribute(glPos, 3));
+  glGeo.setAttribute("color", new THREE.BufferAttribute(glCol, 3));
+  const glints = new THREE.Points(glGeo, track(new THREE.PointsMaterial({ size: 0.9, map: spark, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
+  glints.frustumCulled = false;
+  scene.add(glints);
+  const glintTint = new THREE.Color("#fff3c8");
 
   const nMotes = weak ? 50 : 100;
   const mPos = new Float32Array(nMotes * 3);
@@ -643,7 +660,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(list.length * 3), 3));
     glowCol = new Float32Array(list.length * 3);
     g.setAttribute("color", new THREE.BufferAttribute(glowCol, 3));
-    glowPts = new THREE.Points(g, track(new THREE.PointsMaterial({ size: 0.95, map: glow, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+    glowPts = new THREE.Points(g, track(new THREE.PointsMaterial({ size: 1.5, map: glow, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
     glowPts.frustumCulled = false;
     scene.add(glowPts);
     colorStones();
@@ -1066,19 +1083,28 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
       waterTex.offset.y = -t * 0.9;
     }
 
+    glintTint.set(night ? "#a9c2ff" : "#fff3c8");
+    for (let k = 0; k < nGl; k++) {
+      const u = calm ? 0.25 : Math.max(0, Math.sin(t * glSeed[k * 2 + 1] + glSeed[k * 2]));
+      const v = u * u * u;
+      glCol.set([glintTint.r * v, glintTint.g * v, glintTint.b * v], k * 3);
+    }
+    (glGeo.attributes.color as THREE.BufferAttribute).needsUpdate = true;
+
     // islas
     islands.forEach((isl) => {
       isl.appear = Math.min(1, isl.appear + dt / 0.9);
       const e = 1 - (1 - isl.appear) ** 3;
       const over = isl.appear < 1 ? 1 + Math.sin(isl.appear * Math.PI) * 0.12 : 1;
       isl.hover += ((hoverIdx === isl.i ? 1 : 0) - isl.hover) * Math.min(1, dt * 10);
-      const s = Math.max(0.001, e * over) * (1 + isl.hover * 0.045);
+      const s = Math.max(0.001, e * over) * (1 + isl.hover * 0.07);
       isl.pivot.scale.setScalar(s);
-      isl.pivot.position.set(isl.base.x, isl.base.y + (calm ? 0 : Math.sin(t * 0.7 + isl.ph) * 0.1) + (1 - e) * -1.2, isl.base.z);
+      isl.pivot.position.set(isl.base.x, isl.base.y + (calm ? 0 : Math.sin(t * 0.7 + isl.ph) * 0.1) + (1 - e) * -1.2 + isl.hover * (0.38 + (calm ? 0 : Math.sin(t * 5) * 0.03)), isl.base.z);
       isl.world?.update(t, dt, calm);
       isl.hero?.update(t, dt);
       const d = isl.deco;
-      (d.hov.material as THREE.MeshBasicMaterial).opacity = isl.hover * 0.55;
+      (d.hov.material as THREE.MeshBasicMaterial).opacity = isl.hover * (0.7 + (calm ? 0 : Math.sin(t * 6) * 0.15));
+      d.hov.scale.set(isl.rx * (1.25 + isl.hover * 0.12), 1, isl.rz * (1.25 + isl.hover * 0.12));
       if (d.arrow.visible) {
         d.arrow.position.set(0, 2.5 + Math.abs(Math.sin(t * 3.2)) * 0.35, 0);
         d.arrow.rotation.y = t * 1.5;
@@ -1117,7 +1143,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
           dummy.updateMatrix();
           stones!.setMatrixAt(idx, dummy.matrix);
           pos.setXYZ(idx, p.x, p.y + by + 0.08, p.z);
-          const k2 = st === "next" ? 0.15 + 0.85 * Math.max(0, Math.sin(t * 3.4 - q * 0.8)) : st === "done" ? 0.45 + 0.15 * Math.sin(t * 1.6 + idx) : 0;
+          const k2 = st === "next" ? 0.2 + 1.1 * Math.max(0, Math.sin(t * 3.4 - q * 0.8)) : st === "done" ? 0.6 + 0.7 * Math.max(0, Math.sin(t * 2.2 - idx * 0.55)) : 0;
           gcol.set([gc.r * k2, gc.g * k2, gc.b * k2], idx * 3);
         }
       });
@@ -1209,9 +1235,11 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
       camera.updateProjectionMatrix();
     }
     const d = camera.userData.d as number;
-    const az = calm ? 0 : Math.sin(t * 0.2) * 0.03 + (opts.tall ? 0 : px * 0.05);
-    const el = ELEV + (calm || opts.tall ? 0 : -py * 0.025);
-    camera.position.set(cx + Math.sin(az) * d * Math.cos(el), cy + 0.2 + d * Math.sin(el), cz + 0.3 + Math.cos(az) * d * Math.cos(el));
+    // cámara que flota: deriva lenta en dos ritmos, vaivén vertical y un leve acercamiento
+    const az = calm ? 0 : Math.sin(t * 0.17) * 0.045 + Math.sin(t * 0.43) * 0.012 + (opts.tall ? 0 : px * 0.06);
+    const el = ELEV + (calm ? 0 : Math.sin(t * 0.29) * 0.012 + (opts.tall ? 0 : -py * 0.03));
+    const dz = calm ? d : d * (1 + Math.sin(t * 0.13) * 0.012);
+    camera.position.set(cx + Math.sin(az) * dz * Math.cos(el), cy + 0.2 + dz * Math.sin(el) + (calm ? 0 : Math.sin(t * 0.37) * 0.18), cz + 0.3 + Math.cos(az) * dz * Math.cos(el));
     camera.lookAt(cx, cy, cz + 0.2);
     camera.updateMatrixWorld();
     place();

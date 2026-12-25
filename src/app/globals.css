@@ -2062,8 +2062,8 @@ a.ar-label:focus-visible {
   content: "";
   position: absolute;
   left: 12px;
-  top: 38px;
-  bottom: -10px;
+  top: 36px;
+  bottom: -16px;
   width: 4px;
   border-radius: 4px;
   background: linear-gradient(180deg, rgb(94 227 255 / 0.85), rgb(94 227 255 / 0.25));
@@ -2072,30 +2072,57 @@ a.ar-label:focus-visible {
 }
 .prog-row[data-done]::before { background: linear-gradient(180deg, var(--pb), rgb(94 227 255 / 0.4)); }
 
-/* tarjeta de bloque */
+/* Pieza de rompecabezas: la lengüeta de abajo entra en la muesca del bloque siguiente (cara con máscara + contorno por drop-shadow) */
 .pb {
+  --pf-top: color-mix(in srgb, var(--pb) 20%, #26409f);
+  --pf-bot: color-mix(in srgb, var(--pb) 10%, #1b2c84);
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 46px;
-  padding: 5px 8px 5px 6px;
-  border-radius: 14px;
+  min-height: 50px;
+  padding: 6px 8px 6px 6px;
   color: #fff;
   font-weight: 700;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03)), #1a2a78;
-  border: 1.5px solid color-mix(in srgb, var(--pb) 50%, transparent);
-  box-shadow: inset 5px 0 0 var(--pb), 0 8px 16px -10px rgb(0 0 0 / 0.7);
-  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s, border-color 0.18s;
+  background: none;
+  filter: drop-shadow(0 0 1px color-mix(in srgb, var(--pb) 85%, #fff)) drop-shadow(0 6px 6px rgb(0 0 0 / 0.35));
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.18s;
   animation: pb-in 0.34s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-.pb:hover { transform: translateX(3px); border-color: var(--pb); }
-.pb-compact { min-height: 36px; padding-block: 2px; gap: 6px; }
+.pb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--pf-top), var(--pf-bot));
+  box-shadow: inset 6px 0 0 var(--pb), inset 0 1px 0 rgb(255 255 255 / 0.28);
+}
+.pb[data-notch]::before {
+  -webkit-mask: radial-gradient(circle 8.6px at calc(100% - 66px) 8px, transparent 98%, #000);
+  mask: radial-gradient(circle 8.6px at calc(100% - 66px) 8px, transparent 98%, #000);
+}
+.pb[data-knob]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 55px;
+  top: calc(100% - 1px);
+  width: 22px;
+  height: 18px;
+  --kc: color-mix(in srgb, var(--pb) 82%, #0b1a66);
+  background:
+    radial-gradient(circle 8px at 11px 9px, var(--kc) 98%, transparent),
+    linear-gradient(var(--kc), var(--kc)) 8px 0 / 6px 7px no-repeat;
+}
+.pb:hover { transform: translateX(3px); filter: drop-shadow(0 0 2px var(--pb)) drop-shadow(0 6px 6px rgb(0 0 0 / 0.35)); }
+.pb-compact { min-height: 38px; padding-block: 3px; gap: 6px; }
 .pb[data-run] {
-  transform: translateX(5px);
-  border-color: #fff;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.05)), color-mix(in srgb, var(--pb) 55%, #1a2a78);
-  box-shadow: inset 5px 0 0 var(--pb), 0 0 0 2px var(--pb), 0 0 24px 2px color-mix(in srgb, var(--pb) 70%, transparent);
+  transform: translateX(6px);
+  --pf-top: color-mix(in srgb, var(--pb) 55%, #26409f);
+  --pf-bot: color-mix(in srgb, var(--pb) 40%, #1b2c84);
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px var(--pb));
 }
 .pb-grip { padding-left: 6px; font-size: 18px; line-height: 1; opacity: 0.4; }
 .pb-ico {
