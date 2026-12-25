@@ -1,3 +1,4 @@
+import { cloudTexture as cloudTex } from "./cloud-tex";
 import * as THREE from "three";
 import type { Look } from "@/avatar/look";
 import { createFuzzy3D, type Fuzzy3D } from "@/components/avatar3d/fuzzy3d";
@@ -48,7 +49,7 @@ type Opts = {
   night: boolean;
 };
 
-const SKY: [string, string, string] = ["#3a9cf0", "#8fd3ff", "#eef9ff"];
+const SKY: [string, string, string] = ["#2f86ec", "#7cc8ff", "#dff3ff"];
 
 function canvasTex(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, repeat = false) {
   const cv = document.createElement("canvas");
@@ -151,12 +152,14 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
   bgCv.height = 256;
   const bgTex = new THREE.CanvasTexture(bgCv);
   bgTex.colorSpace = THREE.SRGBColorSpace;
+  let horizon = "#fff1d6";
   const drawSky = (c: [string, string, string]) => {
     const x = bgCv.getContext("2d")!;
     const g = x.createLinearGradient(0, 0, 0, 256);
     g.addColorStop(0, c[0]);
-    g.addColorStop(0.5, c[1]);
-    g.addColorStop(1, c[2]);
+    g.addColorStop(0.38, c[1]);
+    g.addColorStop(0.78, c[2]);
+    g.addColorStop(1, horizon);
     x.fillStyle = g;
     x.fillRect(0, 0, 8, 256);
     bgTex.needsUpdate = true;
@@ -220,6 +223,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
   scene.add(stars);
   disposables.push(starGeo, stars.material as THREE.Material);
   function setNightNow(on: boolean) {
+    horizon = on ? "#8fa0f0" : "#fff1d6";
     drawSky(on ? ["#0d1a5c", "#2342a8", "#5a7be0"] : SKY);
     (scene.fog as THREE.Fog).color.set(on ? "#5a7be0" : SKY[2]);
     hemi.color.set(on ? "#b4c4ff" : "#cfeeff");
@@ -230,7 +234,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
     rim.color.set(on ? "#7f6bff" : "#9fd6ff");
     rim.intensity = on ? 0.7 : 0.5;
     renderer.toneMappingExposure = on ? 1.12 : 1.05;
-    cloudMat.color.set(on ? "#a9b8f0" : "#ffffff");
+    cloudMats.forEach(({ m, base }) => m.color.set(on ? (base === cirrusMat ? "#a9b8f0" : "#b3c0f4") : "#ffffff"));
     fogMat.color.set(on ? "#a3b2ea" : "#ffffff");
     (sunSprite.material as THREE.SpriteMaterial).color.set(on ? "#dbe6ff" : "#fff2c0");
     sunSprite.scale.setScalar(on ? 22 : 38);
@@ -252,37 +256,51 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
     }
     puffGeo.setAttribute("color", new THREE.BufferAttribute(arr, 3));
   }
-  const cloudMat = track(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true, opacity: 0.72, depthWrite: false }));
+  // nubes esponjosas: sprites con textura pintada (3 formas distintas) en capas de profundidad
+  const cloudTexs = [cloudTex(7), cloudTex(23), cloudTex(41)];
+  cloudTexs.forEach((t) => disposables.push(t));
+  const cloudMat = track(new THREE.SpriteMaterial({ map: cloudTexs[0], transparent: true, opacity: 1, depthWrite: false, fog: false, toneMapped: false }));
+  const cirrusMat = track(new THREE.SpriteMaterial({ map: cloudTexs[1], transparent: true, opacity: 0.34, depthWrite: false, fog: false, toneMapped: false }));
+  const mkCloud = (k: number, w: number, opacity: number, base: THREE.SpriteMaterial) => {
+    const m = base.clone();
+    m.map = cloudTexs[k % 3];
+    m.opacity = opacity;
+    disposables.push(m);
+    cloudMats.push({ m, base });
+    const sp = new THREE.Sprite(m);
+    sp.scale.set(w, w * 0.5, 1);
+    return sp;
+  };
+  const cloudMats: { m: THREE.SpriteMaterial; base: THREE.SpriteMaterial }[] = [];
   let seed = 11;
   const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const nSea = weak ? 22 : 38;
-  const sea = new THREE.InstancedMesh(puffGeo, cloudMat, nSea);
-  const m4 = new THREE.Matrix4();
-  for (let k = 0; k < nSea; k++) {
-    const s = 1.0 + R() * 1.5;
-    m4.compose(new THREE.Vector3(cx + (R() - 0.5) * (spanX + 60), -12 + R() * 2, cz + (R() - 0.5) * (spanZ + 70)), new THREE.Quaternion(), new THREE.Vector3(s * 1.6, s * 0.6, s));
-    sea.setMatrixAt(k, m4);
-  }
-  scene.add(sea);
 
-  const clouds: { g: THREE.Group; v: number; x0: number }[] = [];
-  const nClouds = weak ? 5 : 8;
+  // mar de nubes bajo las islas
+  const nSea = weak ? 14 : 26;
+  for (let k = 0; k < nSea; k++) {
+    const sp = mkCloud(k, 8 + R() * 10, 0.55 + R() * 0.25, cloudMat);
+    sp.position.set(cx + (R() - 0.5) * (spanX + 70), -13 + R() * 3.5, cz + (R() - 0.5) * (spanZ + 80));
+    scene.add(sp);
+  }
+  // velos altos, casi transparentes, al fondo
+  for (let k = 0; k < (weak ? 3 : 6); k++) {
+    const sp = mkCloud(k + 1, 34 + R() * 26, 0.2 + R() * 0.14, cirrusMat);
+    sp.scale.y *= 0.4;
+    sp.position.set(cx + (R() - 0.5) * (spanX + 120), 20 + R() * 16, cz - spanZ / 2 - 50 - R() * 30);
+    scene.add(sp);
+  }
+
+  // nubes que pasan, a distintos ritmos y alturas
+  const clouds: { g: THREE.Object3D; v: number; x0: number }[] = [];
+  const nClouds = weak ? 8 : 16;
   for (let k = 0; k < nClouds; k++) {
-    const g = new THREE.Group();
-    const n = 6 + Math.floor(R() * 3);
-    for (let q = 0; q < n; q++) {
-      const puff = new THREE.Mesh(puffGeo, cloudMat);
-      const rr = 0.45 + R() * 0.45 - Math.abs(q - n / 2) * 0.03;
-      puff.position.set((q - n / 2) * 0.7 + R() * 0.2, R() * 0.25 + (q % 2) * 0.18, (R() - 0.5) * 0.6);
-      puff.scale.set(rr * 1.3, rr * 0.7, rr);
-      g.add(puff);
-    }
-    const x0 = cx + (R() - 0.5) * (spanX + 40);
+    const far = k % 3 === 0;
     const up = k % 2 === 0;
-    g.position.set(x0, up ? 3 + R() * 5 : -10 + R() * 2, up ? cz - spanZ / 2 - 12 - R() * 10 : cz + (R() - 0.5) * (spanZ + 20));
-    g.scale.setScalar(0.9 + R() * 0.7);
-    scene.add(g);
-    clouds.push({ g, v: 0.25 + R() * 0.4, x0 });
+    const sp = mkCloud(k, far ? 11 + R() * 7 : 5 + R() * 5, far ? 0.85 : 0.97, cloudMat);
+    const x0 = cx + (R() - 0.5) * (spanX + 40);
+    sp.position.set(x0, up ? 4 + R() * 9 : -9 + R() * 3, far ? cz - spanZ / 2 - 30 - R() * 14 : up ? cz - spanZ / 2 - 12 - R() * 10 : cz + (R() - 0.5) * (spanZ + 20));
+    scene.add(sp);
+    clouds.push({ g: sp, v: (far ? 0.12 : 0.3) + R() * 0.35, x0 });
   }
 
   // montañas lejanas azuladas (profundidad)
@@ -311,7 +329,7 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
   }
 
   // globos aerostáticos
-  const balloons: { g: THREE.Group; r: number; a0: number; sp: number; y: number; z0: number }[] = [];
+  const balloons: { g: THREE.Group; x0: number; sp: number; y: number; z0: number; flame: THREE.Sprite; ph: number }[] = [];
   {
     const prof: THREE.Vector2[] = [];
     for (let k = 0; k <= 12; k++) {
@@ -339,7 +357,8 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
     const basketMat = track(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
     const ropeMat = track(new THREE.MeshBasicMaterial({ color: "#6b4426" }));
     const ropeG = track(new THREE.CylinderGeometry(0.008, 0.008, 0.62, 4));
-    for (let k = 0; k < 2; k++) {
+    const flameMat = track(new THREE.SpriteMaterial({ map: glow, color: "#ffb347", transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    for (let k = 0; k < 3; k++) {
       const g = new THREE.Group();
       const e = new THREE.Mesh(env, envMat);
       e.position.y = 1.0;
@@ -353,9 +372,52 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
         rope.rotation.set(sz * 0.12, 0, -sx * 0.12);
         g.add(rope);
       }
-      g.scale.setScalar(opts.tall ? 1.1 : 1.35);
+      const flame = new THREE.Sprite(flameMat);
+      flame.position.y = 0.2;
+      flame.scale.setScalar(0.34);
+      g.add(flame);
+      g.scale.setScalar((opts.tall ? 1.1 : 1.35) * (1 - k * 0.14));
       scene.add(g);
-      balloons.push({ g, r: spanX * (0.5 + k * 0.08), a0: k * 3.1 + 0.6, sp: 0.018 + k * 0.006, y: 7 + k * 2.5 + (opts.tall ? 4 : 0), z0: cz - 6 - k * 4 });
+      balloons.push({ g, flame, ph: k * 1.7, x0: R() * 100, sp: 0.8 + k * 0.45, y: 6.5 + k * 3.2 + (opts.tall ? 4 : 0), z0: cz - 5 - k * 7 });
+    }
+  }
+
+  // bandadas de pájaros (de día) y estrellas fugaces (de noche)
+  const flocks: { g: THREE.Group; wings: [THREE.Mesh, THREE.Mesh][]; x0: number; sp: number; y: number; z: number }[] = [];
+  const shooters: { s: THREE.Sprite; t0: number; every: number; y: number; z: number }[] = [];
+  {
+    const wg = track(new THREE.BufferGeometry());
+    wg.setAttribute("position", new THREE.BufferAttribute(new Float32Array([0, 0, 0, 0.18, 0, 0.95, -0.34, 0, 0.12]), 3));
+    wg.computeVertexNormals();
+    const bm = track(new THREE.MeshBasicMaterial({ color: "#1d2b5e", side: THREE.DoubleSide, fog: false }));
+    for (let f = 0; f < (weak ? 2 : 3); f++) {
+      const g = new THREE.Group();
+      const wings: [THREE.Mesh, THREE.Mesh][] = [];
+      const n = 5 + (f % 3) * 2;
+      for (let q = 0; q < n; q++) {
+        const b = new THREE.Group();
+        const r = new THREE.Mesh(wg, bm);
+        const l = new THREE.Mesh(wg, bm);
+        l.scale.z = -1;
+        b.add(r, l);
+        const row = Math.ceil(q / 2);
+        b.position.set(-row * 1.1, (q % 2 ? 1 : -1) * row * 0.12, (q % 2 ? 1 : -1) * row * 0.9);
+        b.scale.setScalar(0.55);
+        g.add(b);
+        wings.push([r, l]);
+      }
+      scene.add(g);
+      flocks.push({ g, wings, x0: R() * 90, sp: 2.2 + f * 0.7, y: 9 + f * 3.4, z: cz - spanZ / 2 - 6 - f * 5 });
+    }
+    const streak = track(new THREE.SpriteMaterial({ map: glow, color: "#ffffff", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, rotation: -0.5 }));
+    for (let k = 0; k < 2; k++) {
+      const m = streak.clone();
+      disposables.push(m);
+      const sp = new THREE.Sprite(m);
+      sp.scale.set(9, 0.45, 1);
+      sp.visible = false;
+      scene.add(sp);
+      shooters.push({ s: sp, t0: k * 4.5, every: 8 + k * 3, y: 22 + k * 6, z: cz - spanZ / 2 - 40 });
     }
   }
 
@@ -964,10 +1026,33 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
     clouds.forEach((c) => {
       if (!calm) c.g.position.x = cx + ((c.x0 - cx + t * c.v + spanX) % (spanX * 2 + 40)) - spanX - 20;
     });
-    balloons.forEach((b, k) => {
-      const a = b.a0 + (calm ? 0 : t * b.sp);
-      b.g.position.set(cx + Math.cos(a) * b.r, b.y + Math.sin(t * 0.6 + k) * 0.25, b.z0 + Math.sin(a) * 6);
-      b.g.rotation.y = Math.sin(t * 0.3 + k) * 0.4;
+    const W = spanX + 50;
+    const night = stars.visible;
+    balloons.forEach((b) => {
+      const run = calm ? 0 : t * b.sp;
+      b.g.position.set(cx + ((b.x0 + run) % W) - W / 2, b.y + Math.sin(t * 0.7 + b.ph) * 0.45, b.z0 + Math.sin(t * 0.2 + b.ph) * 2.5);
+      b.g.rotation.z = calm ? 0 : Math.sin(t * 0.8 + b.ph) * 0.07;
+      b.g.rotation.y = calm ? 0 : Math.sin(t * 0.3 + b.ph) * 0.5;
+      b.flame.scale.setScalar(0.3 + (calm ? 0 : Math.sin(t * 17 + b.ph * 5) * 0.05 + Math.sin(t * 9 + b.ph) * 0.04));
+    });
+    flocks.forEach((f) => {
+      f.g.visible = !night;
+      if (night || calm) return;
+      f.g.position.set(cx + ((f.x0 + t * f.sp) % (W + 30)) - (W + 30) / 2, f.y + Math.sin(t * 0.5 + f.x0) * 0.6, f.z);
+      f.wings.forEach(([r, l], q) => {
+        const a = Math.sin(t * 8 + q * 0.7) * 0.65;
+        r.rotation.x = a;
+        l.rotation.x = -a;
+      });
+    });
+    shooters.forEach((o) => {
+      const ph = ((t - o.t0) % o.every) / 1.1;
+      const on = night && !calm && ph >= 0 && ph < 1;
+      o.s.visible = on;
+      if (on) {
+        o.s.position.set(cx + spanX * 0.45 - ph * (spanX * 0.9), o.y - ph * 14, o.z);
+        (o.s.material as THREE.SpriteMaterial).opacity = Math.sin(ph * Math.PI) * 0.95;
+      }
     });
     if (!calm) {
       for (let k = 0; k < nMotes; k++) {
@@ -1228,7 +1313,6 @@ export function createArchipelago(host: HTMLElement, init: { look: Look }, opts:
       canvas.removeEventListener("click", onClick);
       fx.forEach((f) => f.dispose());
       islands.forEach((i) => (i.hero?.dispose(), i.world?.dispose()));
-      sea.dispose();
       stones?.dispose();
       disposables.forEach((o) => o.dispose());
       robot.dispose();

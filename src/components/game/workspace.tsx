@@ -430,7 +430,7 @@ function BlockList({
       {blocks.map((b, i) => (
         <Fragment key={b.id}>
           <Slot containerId={containerId} index={i} />
-          <BlockRow block={b} n={containerId === null ? i + 1 : undefined} first={i === 0 || isContainer(blocks[i - 1])} last={i === blocks.length - 1} />
+          <BlockRow block={b} n={containerId === null ? i + 1 : undefined} last={i === blocks.length - 1} />
         </Fragment>
       ))}
       <Slot containerId={containerId} index={blocks.length} empty={empty} />
@@ -438,7 +438,7 @@ function BlockList({
   );
 }
 
-function BlockRow({ block, n, first, last }: { block: Block; n?: number; first: boolean; last: boolean }) {
+function BlockRow({ block, n, last }: { block: Block; n?: number; last: boolean }) {
   const ctx = useWs();
   const t = useT();
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({

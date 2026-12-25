@@ -39,9 +39,12 @@ function skyTexture(b: Biome) {
   cv.height = 256;
   const c = cv.getContext("2d")!;
   const g = c.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, b.sky[0]);
-  g.addColorStop(0.5, b.sky[1]);
-  g.addColorStop(1, b.sky[2]);
+  // tonos más suaves (menos saturados) y un velo cálido en el horizonte
+  const soft = (c: string, k: number) => (b.night ? c : mix(c, "#e8eefb", k));
+  g.addColorStop(0, soft(b.sky[0], 0.2));
+  g.addColorStop(0.4, soft(b.sky[1], 0.26));
+  g.addColorStop(0.8, soft(b.sky[2], 0.1));
+  g.addColorStop(1, b.night ? b.sky[2] : "#fff3df");
   c.fillStyle = g;
   c.fillRect(0, 0, 8, 256);
   const t = new THREE.CanvasTexture(cv);

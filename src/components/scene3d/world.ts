@@ -4,7 +4,8 @@ import type { Level } from "@/engine/types";
 import type { Biome } from "./biomes";
 import { Instancer, loadModels, type Template, type Tint } from "./assets3d";
 import { KITS, modelsOf, type Kit, type Pick } from "./catalog";
-import { col, flat, hash2, merge, mix, paint, prep, put, rng, slab, jitter, still } from "./geo";
+import { cloudTexture } from "./cloud-tex";
+import { flat, hash2, merge, mix, paint, prep, put, rng, slab, jitter, still } from "./geo";
 import { landmark as procLandmark, tree as procTree } from "./props";
 import { buildTerrain, grainTexture, type Terrain } from "./terrain";
 
@@ -410,53 +411,37 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
   const peakG = merge(peaks);
   if (peakG) group.add(new THREE.Mesh(track(peakG), track(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }))));
 
-  // Nubes: esferas suaves, blancas arriba y azuladas abajo (volumen sin depender de la luz del sol)
-  const puffGeo = track(new THREE.IcosahedronGeometry(1, 2));
-  {
-    const nrm = puffGeo.attributes.normal as THREE.BufferAttribute;
-    const cols3 = new Float32Array(nrm.count * 3);
-    const hi = col(biome.cloud);
-    const lo = col(mix(biome.cloud, biome.night ? "#6a58c8" : "#b4cdee", 0.55));
-    const cc = new THREE.Color();
-    for (let i = 0; i < nrm.count; i++) {
-      const k = Math.min(1, Math.max(0, nrm.getY(i) * 0.55 + 0.5));
-      cc.copy(lo).lerp(hi, k * k * (3 - 2 * k));
-      cols3.set([cc.r, cc.g, cc.b], i * 3);
-    }
-    puffGeo.setAttribute("color", new THREE.BufferAttribute(cols3, 3));
-  }
-  const cloudMat = track(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-  const nSea = quality.lite ? 0 : quality.lowPower ? 40 : 70;
-  const seaMesh = new THREE.InstancedMesh(puffGeo, cloudMat, nSea);
-  const sm = new THREE.Matrix4();
+  // Nubes: sprites con textura pintada (cúmulos con luz arriba y sombra suave), pocas y claras para no saturar el fondo
+  const cloudTexs = [cloudTexture(7), cloudTexture(23), cloudTexture(41)];
+  cloudTexs.forEach((t) => track(t));
+  const cloudTint = biome.night ? "#b9b0f0" : mix(biome.cloud, "#ffffff", 0.6);
+  const cloudSprites: THREE.Sprite[] = [];
+  const mkCloud = (k: number, w: number, opacity: number) => {
+    const m = track(new THREE.SpriteMaterial({ map: cloudTexs[k % 3], color: cloudTint, transparent: true, opacity, depthWrite: false, fog: false, toneMapped: false }));
+    const sp = new THREE.Sprite(m);
+    sp.scale.set(w, w * 0.5, 1);
+    cloudSprites.push(sp);
+    return sp;
+  };
+  const nSea = quality.lite ? 0 : quality.lowPower ? 10 : 18;
   for (let i = 0; i < nSea; i++) {
     const a = R() * Math.PI * 2;
-    const dist = 12 + R() * 48;
-    const s = 1.8 + R() * 3.6;
-    sm.compose(new THREE.Vector3(Math.cos(a) * dist, -11.2 + R() * 2.4, Math.sin(a) * dist - 8), new THREE.Quaternion(), new THREE.Vector3(s * 1.5, s * 0.6, s));
-    seaMesh.setMatrixAt(i, sm);
+    const dist = 16 + R() * 46;
+    const sp = mkCloud(i, 8 + R() * 10, 0.45 + R() * 0.3);
+    sp.position.set(Math.cos(a) * dist, -11.5 + R() * 2.4, Math.sin(a) * dist - 8);
+    group.add(sp);
   }
-  group.add(seaMesh);
 
-  const clouds: { g: THREE.Group; v: number; x0: number }[] = [];
-  const nClouds = quality.lite ? 0 : quality.lowPower ? 7 : 11;
+  const clouds: { g: THREE.Object3D; v: number; x0: number }[] = [];
+  const nClouds = quality.lite ? 0 : quality.lowPower ? 4 : 7;
   for (let i = 0; i < nClouds; i++) {
-    const cg = new THREE.Group();
-    const n = 5 + Math.floor(R() * 3);
-    for (let k = 0; k < n; k++) {
-      const puff = new THREE.Mesh(puffGeo, cloudMat);
-      const rr = 0.55 + R() * 0.55;
-      puff.position.set((k - n / 2) * 0.85 + R() * 0.3, R() * 0.4 + (k % 2) * 0.25, (R() - 0.5) * 0.8);
-      puff.scale.set(rr * 1.25, rr * 0.82, rr);
-      cg.add(puff);
-    }
+    const high = i % 3;
+    const sp = mkCloud(i + 1, 7 + R() * 7, 0.85);
     const side = i % 2 === 0 ? -1 : 1;
     const x0 = side * (bounds.maxX + 5 + R() * 18);
-    const high = i % 3;
-    cg.position.set(x0, high === 0 ? -7 - R() * 2 : high === 1 ? 1.5 + R() * 3.5 : -3.5 + R() * 3, bounds.minZ - 12 + R() * 14);
-    cg.scale.setScalar(0.9 + R() * 0.9);
-    group.add(cg);
-    clouds.push({ g: cg, v: 0.12 + R() * 0.2, x0 });
+    sp.position.set(x0, high === 0 ? -7 - R() * 2 : high === 1 ? 2.5 + R() * 4 : -3.5 + R() * 3, bounds.minZ - 14 + R() * 12);
+    group.add(sp);
+    clouds.push({ g: sp, v: 0.12 + R() * 0.2, x0 });
   }
 
   // Islotes vecinos con su propio terreno; el primero se une a la isla con un puente y otro tiene una cascada
@@ -685,7 +670,6 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
     terrain.dispose();
     islets.forEach((i) => i.terrain.dispose());
     pathM.dispose();
-    seaMesh.dispose();
   }
 
   return {
