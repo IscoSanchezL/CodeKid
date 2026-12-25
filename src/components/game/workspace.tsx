@@ -36,7 +36,7 @@ import {
 import type { Block, BlockType } from "@/engine/types";
 import { BlockParams } from "./block-params";
 import { cn } from "@/lib/utils";
-import { BlockIcon, blockLabel } from "./program-editor";
+import { BlockIcon, blockAccent, blockLabel } from "./program-editor";
 import { useT, type TFn } from "@/i18n";
 
 type Drag = {
@@ -209,12 +209,12 @@ export function Workspace({
           used={countBlocks(program)}
         />
 
-        <Card className="plank relative flex min-h-48 flex-col overflow-hidden p-0 max-lg:max-h-[62vh] lg:min-h-0 lg:flex-1">
-          <h2 className="flex shrink-0 items-center justify-between gap-2 px-4 pb-2 pt-4 font-bold">
+        <Card className="prog relative flex min-h-48 flex-col overflow-hidden p-0 max-lg:max-h-[62vh] lg:min-h-0 lg:flex-1">
+          <h2 className="prog-head flex shrink-0 items-center justify-between gap-2 px-4 pb-3 pt-4 font-extrabold">
             <span className="flex items-center gap-2">
               {t("ws.program")}
               {total > 0 && (
-                <span className="rounded-full bg-[#0b1440]/15 px-2 py-0.5 text-xs font-extrabold tabular-nums">
+                <span className="rounded-full bg-[#22d3ee] px-2.5 py-0.5 text-xs font-black tabular-nums text-[#04103a] shadow-[0_0_14px_rgba(34,211,238,0.55)]">
                   {total}
                 </span>
               )}
@@ -222,7 +222,7 @@ export function Workspace({
             {program.length > 0 && editing && (
               <button
                 type="button"
-                className="rounded-lg px-2 py-1 text-sm font-semibold text-danger hover:bg-danger/10"
+                className="rounded-full border border-[#ff8a9a]/50 px-3 py-1 text-xs font-bold text-[#ffb3be] transition hover:bg-[#ff5c73]/20"
                 onClick={() => {
                   onChange([]);
                   setContainer(null);
@@ -235,9 +235,9 @@ export function Workspace({
           <div ref={scroller} onScroll={measure} className="relative min-h-0 flex-1 overflow-y-auto px-4 pb-4">
             <BlockList blocks={program} containerId={null} />
             {program.length > 0 && (
-              <div aria-hidden className="mt-2 flex items-center gap-2 pl-1 text-xs font-bold text-[#0b1440]/55">
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-[#0b1440]/15"><Flag aria-hidden className="h-3.5 w-3.5" strokeWidth={2.6} /></span>
-                <span className="h-px flex-1 bg-[#0b1440]/20" />
+              <div aria-hidden className="mt-1 flex items-center gap-2 pl-0.5 text-xs font-bold text-white/70">
+                <span className="pr-flag grid h-7 w-7 place-items-center rounded-full"><Flag aria-hidden className="h-3.5 w-3.5" strokeWidth={2.8} /></span>
+                <span className="text-[11px] uppercase tracking-[0.2em]">Meta</span>
               </div>
             )}
           </div>
@@ -245,7 +245,7 @@ export function Workspace({
             <button
               type="button"
               onClick={() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" })}
-              className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#0b1440] px-4 py-1.5 text-xs font-extrabold text-white shadow-lg"
+              className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#22d3ee] px-4 py-1.5 text-xs font-extrabold text-[#04103a] shadow-[0_0_18px_rgba(34,211,238,0.6)]"
             >
               <ArrowDown aria-hidden className="mr-1 inline h-3.5 w-3.5" strokeWidth={3} />{t("ws.more")}
             </button>
@@ -399,11 +399,11 @@ function Slot({
       className={cn(
         "flex list-none items-center justify-center rounded-lg text-center text-xs font-semibold transition-colors",
         empty ? "min-h-16 border-2 border-dashed p-3" : live ? "h-3" : "h-0",
-        live && !empty && "border-2 border-dashed border-[#0b1440]/30",
-        empty && !live && "border-[#0b1440]/35 text-[#0b1440]/70",
-        live && "border-[#0b1440]/40",
-        isOver && "border-brand bg-brand/30 text-[#0b1440]",
-        isOver && !empty && "h-5",
+        live && !empty && "border-2 border-dashed border-white/25",
+        empty && !live && "border-white/25 text-white/65",
+        live && "border-white/35",
+        isOver && "border-[#22d3ee] bg-[#22d3ee]/25 text-white shadow-[0_0_16px_rgba(34,211,238,0.5)]",
+        isOver && !empty && "h-6",
       )}
     >
       {empty}
@@ -467,32 +467,21 @@ function BlockRow({ block, n, first, last }: { block: Block; n?: number; first: 
       }}
       data-spine={n !== undefined && !last ? "1" : undefined}
       data-done={running ? "1" : undefined}
+      style={{ "--pb": blockAccent(block.type) } as React.CSSProperties}
       className={cn("prog-row flex list-none items-start gap-2 transition-opacity", isDragging && "opacity-30")}
     >
       {n !== undefined && (
         <span
           aria-hidden
-          className={cn(
-            "mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-extrabold tabular-nums transition-colors",
-            running ? "bg-[#0b1440] text-white" : "bg-[#0b1440]/15 text-[#0b1440]/80",
-          )}
+          className={cn("pr-node mt-1.5", running && "pr-node-on")}
         >
           {running ? <Play aria-hidden className="h-3.5 w-3.5 fill-current" /> : n}
         </span>
       )}
       <div className="min-w-0 flex-1">
       <div
-        data-first={first || undefined}
-        data-last={last || undefined}
-        className={cn(
-          "step-block flex items-center gap-2 block-chip rounded-xl px-3 font-semibold transition-all",
-          ctx.compact ? "step-compact py-1 text-sm" : "py-2",
-          l.color,
-          container && "rounded-b-md",
-          !last && !container && !ctx.drag && "rounded-b-md",
-          !first && !ctx.drag && "rounded-t-md",
-          running && "scale-[1.02] ring-4 ring-[#0b1440]/60 shadow-[0_0_18px_4px_rgba(255,255,255,0.65)]",
-        )}
+        data-run={running || undefined}
+        className={cn("pb", ctx.compact ? "pb-compact text-sm" : "")}
       >
         <span
           {...listeners}
@@ -503,11 +492,11 @@ function BlockRow({ block, n, first, last }: { block: Block; n?: number; first: 
             ctx.editing && "cursor-grab",
           )}
         >
-          <span aria-hidden className="text-lg leading-none opacity-60">
-            ⠿
+          <span aria-hidden className="pb-grip">⠿</span>
+          <span className={cn("pb-ico", l.color)}>
+            <BlockIcon type={block.type} className="h-[1.15em] w-[1.15em]" />
           </span>
-          <BlockIcon type={block.type} />
-          <span>{t(`block.${block.type}`)}</span>
+          <span className="pb-name">{t(`block.${block.type}`)}</span>
         </span>
 
         <BlockParams
@@ -522,7 +511,7 @@ function BlockRow({ block, n, first, last }: { block: Block; n?: number; first: 
               value={block.times}
               disabled={!ctx.editing}
               onChange={(e) => ctx.onTimes(block.id, Number(e.target.value))}
-              className="rounded-lg bg-black/15 px-1 py-0.5"
+              className="pb-select"
             >
               {[2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
                 <option key={n} value={n}>
@@ -542,7 +531,7 @@ function BlockRow({ block, n, first, last }: { block: Block; n?: number; first: 
               if (open && ctx.container === block.id) ctx.setContainer(null);
               setFolded(open);
             }}
-            className="grid h-7 w-7 place-items-center rounded-lg bg-black/15 text-xs hover:bg-black/30"
+            className="pb-btn"
           >
             {open ? <ChevronDown aria-hidden className="h-4 w-4" strokeWidth={3} /> : <ChevronRight aria-hidden className="h-4 w-4" strokeWidth={3} />}
           </button>
@@ -552,7 +541,7 @@ function BlockRow({ block, n, first, last }: { block: Block; n?: number; first: 
           aria-label={t("ws.remove", { name: t(`block.${block.type}`) })}
           disabled={!ctx.editing}
           onClick={() => ctx.onRemove(block.id)}
-          className="grid h-7 w-7 place-items-center rounded-lg bg-black/15 hover:bg-black/30 disabled:opacity-40"
+          className="pb-btn disabled:opacity-40"
         >
           ×
         </button>
@@ -562,29 +551,19 @@ function BlockRow({ block, n, first, last }: { block: Block; n?: number; first: 
         <button
           type="button"
           onClick={() => setFolded(false)}
-          className={cn("mt-1 w-full rounded-b-xl px-3 py-1 text-left text-xs font-bold text-white/95", l.color)}
+          className="pb-fold"
         >
           {t("ws.inside", { n: countBlocks(block.body) })}
         </button>
       )}
       {container && open && (
-        <div className={cn("relative mt-0 flex rounded-b-xl rounded-tr-xl", l.color, ctx.container === block.id && "ring-2 ring-warn")}>
-          {/* la «C» del bloque: el lomo de color envuelve lo que hay dentro */}
-          <div className="w-3 shrink-0" aria-hidden />
-          <div
-            className={cn(
-              "my-1 mb-2 mr-2 min-w-0 flex-1 rounded-lg p-2",
-              ctx.container === block.id ? "bg-[#fff6d6]" : "bg-[#fff3c4]/90",
-            )}
-          >
+        <div className={cn("pb-lane", ctx.container === block.id && "pb-lane-on")}>
+          <div className="min-w-0 flex-1">
             <button
               type="button"
               disabled={!ctx.editing}
               onClick={() => ctx.setContainer(ctx.container === block.id ? null : block.id)}
-              className={cn(
-                "mb-1 rounded-md px-2 py-0.5 text-xs font-bold",
-                ctx.container === block.id ? "bg-warn text-[#0b1440]" : "bg-[#0b1440]/10 text-[#0b1440]/75 hover:bg-[#0b1440]/20",
-              )}
+              className={cn("pb-lane-btn", ctx.container === block.id && "pb-lane-btn-on")}
             >
               {ctx.container === block.id ? t("ws.addInsideOn") : t("ws.addInside")}
             </button>

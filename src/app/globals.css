@@ -2015,7 +2015,170 @@ a.ar-label:focus-visible {
   }
 }
 
-/* Bloques del programa: piezas que encajan. Se tocan; la lengüeta de arriba entra en la muesca del siguiente. */
+/* «Mi programa»: consola de misión. Un riel luminoso une los pasos; cada bloque es una tarjeta de cristal con su color de acento. */
+.prog {
+  color: #eef2ff !important;
+  border: 2px solid rgb(140 170 255 / 0.35) !important;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 100% 26px,
+    radial-gradient(120% 55% at 50% -8%, rgb(80 120 255 / 0.32), transparent 62%),
+    linear-gradient(180deg, #16236a 0%, #0a1240 100%) !important;
+  box-shadow: 0 20px 40px -22px rgb(0 8 50 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.14) !important;
+}
+.prog .text-muted { color: rgb(220 228 255 / 0.7); }
+.prog-head { color: #fff; letter-spacing: 0.01em; }
+
+.pr-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #dfe7ff;
+  background: radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.25), transparent 50%), #1f2f86;
+  border: 2px solid rgb(150 180 255 / 0.55);
+  box-shadow: 0 0 0 3px #0e1a58;
+  transition: box-shadow 0.2s;
+}
+.pr-node-on {
+  color: #04103a;
+  background: var(--pb);
+  border-color: #fff;
+  box-shadow: 0 0 0 3px #0e1a58, 0 0 18px 3px var(--pb);
+  animation: pr-pulse 1s ease-in-out infinite;
+}
+@keyframes pr-pulse { 50% { transform: scale(1.12); } }
+.pr-flag { color: #04103a; background: #ffd75e; box-shadow: 0 0 0 3px #0e1a58, 0 0 16px rgb(255 215 94 / 0.6); }
+
+/* riel: línea luminosa de nodo en nodo */
+.prog-row { position: relative; }
+.prog-row[data-spine]::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 38px;
+  bottom: -10px;
+  width: 4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgb(94 227 255 / 0.85), rgb(94 227 255 / 0.25));
+  box-shadow: 0 0 10px rgb(94 227 255 / 0.45);
+  pointer-events: none;
+}
+.prog-row[data-done]::before { background: linear-gradient(180deg, var(--pb), rgb(94 227 255 / 0.4)); }
+
+/* tarjeta de bloque */
+.pb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 5px 8px 5px 6px;
+  border-radius: 14px;
+  color: #fff;
+  font-weight: 700;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03)), #1a2a78;
+  border: 1.5px solid color-mix(in srgb, var(--pb) 50%, transparent);
+  box-shadow: inset 5px 0 0 var(--pb), 0 8px 16px -10px rgb(0 0 0 / 0.7);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s, border-color 0.18s;
+  animation: pb-in 0.34s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.pb:hover { transform: translateX(3px); border-color: var(--pb); }
+.pb-compact { min-height: 36px; padding-block: 2px; gap: 6px; }
+.pb[data-run] {
+  transform: translateX(5px);
+  border-color: #fff;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.05)), color-mix(in srgb, var(--pb) 55%, #1a2a78);
+  box-shadow: inset 5px 0 0 var(--pb), 0 0 0 2px var(--pb), 0 0 24px 2px color-mix(in srgb, var(--pb) 70%, transparent);
+}
+.pb-grip { padding-left: 6px; font-size: 18px; line-height: 1; opacity: 0.4; }
+.pb-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+.pb-compact .pb-ico { width: 26px; height: 26px; border-radius: 8px; }
+.pb-name { font-size: 15px; letter-spacing: 0.005em; }
+.pb-select {
+  border-radius: 9px;
+  padding: 2px 4px;
+  color: #fff;
+  background: rgb(255 255 255 / 0.14);
+  border: 1px solid rgb(255 255 255 / 0.22);
+}
+.pb select option, .pb-select option { color: #0b1440; background: #fff; }
+.pb select:not(.pb-select), .pb input {
+  border-radius: 9px;
+  color: #fff;
+  background: rgb(255 255 255 / 0.14) !important;
+  border: 1px solid rgb(255 255 255 / 0.22);
+}
+.pb-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  font-size: 15px;
+  color: #fff;
+  background: rgb(255 255 255 / 0.12);
+  transition: background 0.15s;
+}
+.pb-btn:hover:not(:disabled) { background: rgb(255 92 115 / 0.55); }
+
+/* contenedor (repetir, si…): carril con el color del bloque que envuelve lo de dentro */
+.pb-lane {
+  display: flex;
+  margin: 3px 0 2px 22px;
+  padding: 6px 6px 6px 10px;
+  border-left: 4px solid var(--pb);
+  border-radius: 4px 12px 12px 8px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--pb) 16%, transparent), rgb(0 0 0 / 0.22));
+}
+.pb-lane-on { box-shadow: 0 0 0 2px color-mix(in srgb, var(--pb) 70%, transparent), 0 0 18px -2px var(--pb); }
+.pb-lane-btn {
+  margin-bottom: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: rgb(235 240 255 / 0.9);
+  background: rgb(255 255 255 / 0.12);
+  border: 1px dashed rgb(255 255 255 / 0.35);
+}
+.pb-lane-btn-on { color: #04103a; background: #ffd75e; border-style: solid; border-color: #ffd75e; }
+.pb-fold {
+  display: block;
+  width: calc(100% - 22px);
+  margin: 3px 0 2px 22px;
+  padding: 4px 10px;
+  border-left: 4px solid var(--pb);
+  border-radius: 4px 10px 10px 8px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: color-mix(in srgb, var(--pb) 28%, #12205f);
+}
+@keyframes pb-in {
+  0% { transform: translateX(-14px) scale(0.96); opacity: 0.2; }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb, .pr-node-on { animation: none; }
+}
+
+/* Fichas encajadas (solo la demo de la portada). Se tocan; la lengüeta de arriba entra en la muesca del siguiente. */
 .step-block {
   position: relative;
   --tab: 9px;
@@ -2076,24 +2239,7 @@ a.ar-label:focus-visible {
 .step-block {
   border-radius: 16px;
 }
-/* columna que une los números del programa: puntos que van de ficha en ficha */
-.prog-row {
-  position: relative;
-}
-.prog-row[data-spine]::before {
-  content: "";
-  position: absolute;
-  left: 13px;
-  top: 34px;
-  bottom: -8px;
-  width: 3px;
-  border-radius: 3px;
-  background: repeating-linear-gradient(180deg, rgb(11 20 64 / 0.38) 0 4px, transparent 4px 8px);
-  pointer-events: none;
-}
-.prog-row[data-done]::before {
-  background: repeating-linear-gradient(180deg, #0b1440 0 4px, transparent 4px 8px);
-}
+
 /* Globo de diálogo del robot guía de la portada */
 .robot-say {
   position: relative;

@@ -47,6 +47,13 @@ const LABELS = {
   },
 } as const;
 
+/** Color de acento de cada bloque (riel, borde y brillo del panel «Mi programa»). */
+const ACCENT: Record<BlockType, string> = {
+  move: "#22d3ee", left: "#ff9b4a", right: "#22c55e", repeat: "#10b981", if: "#8b5cf6", while: "#7c3aed", def: "#0ea5a4",
+  call: "#14b8a6", setvar: "#ec4899", addvar: "#f472b6", movevar: "#3b82f6", list: "#f59e0b", foreach: "#d97706", turnitem: "#fbbf24",
+};
+export const blockAccent = (type: BlockType) => ACCENT[type];
+
 export function blockLabel(type: BlockType) {
   return LABELS[type];
 }
