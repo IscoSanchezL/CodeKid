@@ -388,24 +388,27 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
 
   // ── Paisaje lejano: montañas, mar de nubes, nubes, islotes con puente y cascada ─────────────────
   const peaks: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < (quality.lite ? 0 : 18); i++) {
-    const a = (i / 18) * Math.PI * 2 + R() * 0.3;
-    const dist = 34 + R() * 26;
-    const hgt = 4 + R() * 7;
-    const rad = 2.4 + R() * 3.2;
-    const x = Math.cos(a) * dist;
-    const z = Math.sin(a) * dist - 10;
-    const g = prep(jitter(new THREE.ConeGeometry(rad, hgt, 7 + (i % 2), 4), 0.9, seed + i));
-    paint(g, mix(biome.mountains[1], biome.sky[2], 0.55), mix(biome.mountains[0], biome.sky[2], 0.3), { ao: 0.0, facet: 0.1, seed: i });
-    still(g);
-    put(g, { x, y: -11 + hgt / 2, z, ry: R() * 3 });
-    peaks.push(g);
-    if (biome.snowCaps && hgt > 8) {
-      const cap = prep(jitter(new THREE.ConeGeometry(rad * 0.4, hgt * 0.36, 7 + (i % 2), 2), 0.5, seed + i + 50));
-      flat(cap, "#ffffff", { facet: 0.05 });
-      still(cap);
-      put(cap, { x, y: -11 + hgt * 0.83, z, ry: R() * 3 });
-      peaks.push(cap);
+  // Sin cordilleras: con la cámara inclinada se leían como placas facetadas pegadas al cielo; el fondo queda en cielo, nubes y bruma
+  const RIDGE_Z = [-48, -74, -100];
+  for (let L = 0; L < 0; L++) {
+    const n = 9 - L;
+    for (let i = 0; i < n; i++) {
+      const hgt = (8 + R() * 9) * (1 + L * 0.35);
+      const rad = hgt * (0.8 + R() * 0.35);
+      const x = -95 + (i / (n - 1)) * 190 + (R() - 0.5) * 14;
+      const z = RIDGE_Z[L] + R() * 8;
+      const g = prep(jitter(new THREE.ConeGeometry(rad, hgt, 8, 3), 0.7, seed + L * 20 + i));
+      paint(g, mix(biome.mountains[1], biome.sky[2], 0.3 + L * 0.2), mix(biome.mountains[0], biome.sky[2], 0.12 + L * 0.2), { ao: 0.0, facet: 0.1, seed: i + L * 9 });
+      still(g);
+      put(g, { x, y: -15 + hgt / 2, z, ry: R() * 3 });
+      peaks.push(g);
+      if (biome.snowCaps && hgt > 12) {
+        const cap = prep(jitter(new THREE.ConeGeometry(rad * 0.38, hgt * 0.34, 8, 2), 0.4, seed + L * 20 + i + 50));
+        flat(cap, mix("#ffffff", biome.sky[2], 0.1 + L * 0.2), { facet: 0.05 });
+        still(cap);
+        put(cap, { x, y: -15 + hgt * 0.84, z, ry: R() * 3 });
+        peaks.push(cap);
+      }
     }
   }
   const peakG = merge(peaks);
@@ -416,8 +419,8 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
   cloudTexs.forEach((t) => track(t));
   const cloudTint = biome.night ? "#c4bdf5" : mix(biome.cloud, "#ffffff", 0.85);
   const cloudSprites: THREE.Sprite[] = [];
-  const mkCloud = (k: number, w: number, opacity: number) => {
-    const m = track(new THREE.SpriteMaterial({ map: cloudTexs[k % 3], color: cloudTint, transparent: true, opacity, depthWrite: false, fog: false, toneMapped: false }));
+  const mkCloud = (k: number, w: number, opacity: number, mist = false) => {
+    const m = track(new THREE.SpriteMaterial({ map: cloudTexs[k % 3], color: mist ? mix(biome.sky[2], "#ffffff", 0.35) : cloudTint, transparent: true, opacity, depthWrite: false, fog: false, toneMapped: false }));
     const sp = new THREE.Sprite(m);
     sp.scale.set(w, w * 0.5, 1);
     cloudSprites.push(sp);
@@ -430,6 +433,15 @@ export function buildWorld(level: Level, biome: Biome, quality: Quality): World 
     const sp = mkCloud(i, 8 + R() * 10, 0.45 + R() * 0.3);
     sp.position.set(Math.cos(a) * dist, -11.5 + R() * 2.4, Math.sin(a) * dist - 8);
     group.add(sp);
+  }
+
+  // bruma baja en el horizonte
+  if (!quality.lite) {
+    for (let i = 0; i < 8; i++) {
+      const sp = mkCloud(i, 34 + R() * 16, 0.5, true);
+      sp.position.set(-100 + i * 28 + R() * 10, -10.5 + R() * 1.5, RIDGE_Z[0] + R() * 40);
+      group.add(sp);
+    }
   }
 
   const clouds: { g: THREE.Object3D; v: number; x0: number }[] = [];
